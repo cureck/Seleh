@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): restyled.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -31,14 +33,16 @@ VCWidgetItem
     property bool isSolo: false
     property bool isCollapsed: frameObj ? frameObj.isCollapsed : false
 
-    color: dropActive ? UISettings.activeDropArea : (frameObj ? frameObj.backgroundColor : "darkgray")
+    defaultSurface: UISettings.bgStrong
+    color: dropActive ? UISettings.activeDropArea : surfaceColor
+    radius: UISettings.radiusLarge
+    border.width: 1
+    border.color: UISettings.borderSoft
     clip: true
 
     onFrameObjChanged:
     {
         setCommonProperties(frameObj)
-        if (isSolo)
-            frameRoot.border.color = "red"
     }
 
     onIsCollapsedChanged:
@@ -60,9 +64,18 @@ VCWidgetItem
     {
         id: frameHeader
         width: parent.width
-        height: UISettings.listItemHeight
+        height: UISettings.listItemHeight * 1.15
         color: "transparent"
         visible: frameObj ? frameObj.showHeader : false
+
+        // divider under the header
+        Rectangle
+        {
+            y: parent.height - 1
+            width: parent.width
+            height: 1
+            color: UISettings.borderSoft
+        }
 
         RowLayout
         {
@@ -79,9 +92,13 @@ VCWidgetItem
                 height: parent.height
                 radius: 0
                 border.width: 0
+                bgColor: "transparent"
+                // shown while editing, and on a collapsed frame so it can be opened again:
+                // an operator cannot fold a frame away by accident
+                visible: isCollapsed || (virtualConsole && virtualConsole.editMode)
                 tooltip: qsTr("Expand/Collapse this frame")
                 faSource: checked ? FontAwesome.fa_up_right_and_down_left_from_center : FontAwesome.fa_down_left_and_up_right_to_center
-                faColor: UISettings.fgMain
+                faColor: UISettings.fgMedium
                 checkable: true
                 checked: isCollapsed
                 //checkedColor: bgColor
@@ -89,26 +106,34 @@ VCWidgetItem
             }
 
             // header bar and caption
-            Rectangle
+            Item
             {
                 height: parent.height
-                //radius: 3
-                gradient: Gradient
-                {
-                    GradientStop { position: 0; color: isSolo ? "#BC0A0A" : "#666666" }
-                    GradientStop { position: 1; color: isSolo ? "#370303" : "#000000" }
-                }
                 Layout.fillWidth: true
 
+                // a solo frame keeps one key lit at a time: marked like a radio button
                 Text
                 {
-                    x: 2
-                    width: parent.width - 4
+                    visible: isSolo
+                    x: parent.width - width - UISettings.radius * 2
+                    height: parent.height
+                    verticalAlignment: Text.AlignVCenter
+                    font.family: UISettings.fontAwesomeFontName
+                    font.pixelSize: parent.height * 0.36
+                    text: FontAwesome.fa_circle_dot
+                    color: UISettings.fgMedium
+                }
+                Text
+                {
+                    x: UISettings.radius * 2
+                    width: parent.width - x - parent.height
                     height: parent.height
                     font: frameObj ? frameObj.font : Qt.font({ family: UISettings.robotoFontName })
                     text: frameObj ? frameObj.caption : ""
                     verticalAlignment: Text.AlignVCenter
-                    color: frameObj ? frameObj.foregroundColor : "white"
+                    elide: Text.ElideRight
+                    color: frameRoot.textColor
+                    opacity: 0.85
                 }
             }
 
@@ -120,9 +145,11 @@ VCWidgetItem
                 radius: 0
                 border.width: 0
                 checkable: true
+                bgColor: "transparent"
+                checkedColor: "transparent"
                 tooltip: qsTr("Enable/Disable this frame")
-                faSource: FontAwesome.fa_check
-                faColor: "lime"
+                faSource: checked ? FontAwesome.fa_circle_check : FontAwesome.fa_circle
+                faColor: checked ? UISettings.activeDropArea : UISettings.fgMedium
                 imgMargins: 1
                 checked: frameObj ? !frameObj.isDisabled : true
                 visible: frameObj ? frameObj.showEnable : true
@@ -142,6 +169,7 @@ VCWidgetItem
                     height: parent.height
                     radius: 0
                     border.width: 0
+                    bgColor: "transparent"
                     tooltip: qsTr("Previous page")
                     faSource: FontAwesome.fa_angle_left
                     faColor: UISettings.fgMain
@@ -170,6 +198,7 @@ VCWidgetItem
                     height: parent.height
                     radius: 0
                     border.width: 0
+                    bgColor: "transparent"
                     tooltip: qsTr("Next page")
                     faSource: FontAwesome.fa_angle_right
                     faColor: UISettings.fgMain
@@ -247,7 +276,7 @@ VCWidgetItem
         height: parent.height - y
         z: 5
         visible: frameObj ? frameObj.isDisabled : false
-        opacity: 0.4
-        color: "black"
+        opacity: 0.55
+        color: UISettings.bgStronger
     }
 }

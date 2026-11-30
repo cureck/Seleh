@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): restyled.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -26,6 +28,7 @@ VCWidgetItem
     id: labelRoot
     property VCLabel labelObj: null
     clip: true
+    defaultSurface: "transparent"
 
     onLabelObjChanged:
     {
@@ -42,7 +45,7 @@ VCWidgetItem
         verticalAlignment: Text.AlignVCenter
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.Wrap
-        lineHeight: 0.8
-        color: labelObj ? labelObj.foregroundColor : "#111"
+        lineHeight: 0.95
+        color: labelRoot.textColor
     }
 }

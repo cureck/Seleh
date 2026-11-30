@@ -32,48 +32,35 @@ VCWidgetItem
     property int sliderValue: sliderObj ? sliderObj.value : 0
     property int sliderMode: sliderObj ? sliderObj.sliderMode : VCSlider.Adjust
 
-    radius: 2
-
+    radius: UISettings.radius * 1.5
     onSliderObjChanged: setCommonProperties(sliderObj)
 
     Gradient
     {
         id: submasterHandleGradient
-        GradientStop { position: 0; color: "#4c4c4c" }
-        GradientStop { position: 0.45; color: "#2c2c2c" }
-        GradientStop { position: 0.50; color: "#000" }
-        GradientStop { position: 0.55; color: "#111111" }
-        GradientStop { position: 1.0; color: "#131313" }
+        GradientStop { position: 0; color: "#5C6675" }
+        GradientStop { position: 1.0; color: "#3E4652" }
     }
 
     Gradient
     {
         id: submasterHandleGradientHover
-        GradientStop { position: 0; color: "#6c6c6c" }
-        GradientStop { position: 0.45; color: "#4c4c4c" }
-        GradientStop { position: 0.50; color: "#ffff00" }
-        GradientStop { position: 0.55; color: "#313131" }
-        GradientStop { position: 1.0; color: "#333333" }
+        GradientStop { position: 0; color: "#75808F" }
+        GradientStop { position: 1.0; color: "#525C6B" }
     }
 
     Gradient
     {
         id: grandMasterHandleGradient
-        GradientStop { position: 0; color: "#A81919" }
-        GradientStop { position: 0.45; color: "#DB2020" }
-        GradientStop { position: 0.50; color: "#000" }
-        GradientStop { position: 0.55; color: "#DB2020" }
-        GradientStop { position: 1.0; color: "#A81919" }
+        GradientStop { position: 0; color: "#FF7C7C" }
+        GradientStop { position: 1.0; color: "#D94848" }
     }
 
     Gradient
     {
         id: grandMasterHandleGradientHover
-        GradientStop { position: 0; color: "#DB2020" }
-        GradientStop { position: 0.45; color: "#F51C1C" }
-        GradientStop { position: 0.50; color: "#FFF" }
-        GradientStop { position: 0.55; color: "#F51C1C" }
-        GradientStop { position: 1.0; color: "#DB2020" }
+        GradientStop { position: 0; color: "#FF9A9A" }
+        GradientStop { position: 1.0; color: "#E86060" }
     }
 
     Rectangle
@@ -92,7 +79,7 @@ VCWidgetItem
         {
             x: 1
             y: 1
-            color: "#00FF00"
+            color: UISettings.activeDropArea
             height: sliderObj ? parent.height * (sliderObj.monitorValue / 255) : 0
             width: parent.width - 2
         }
@@ -101,8 +88,8 @@ VCWidgetItem
     ColumnLayout
     {
         anchors.fill: parent
-        spacing: 2
-
+        anchors.margins: UISettings.radius
+        spacing: UISettings.radius
         // value text box
         Text
         {
@@ -111,7 +98,7 @@ VCWidgetItem
             font: sliderObj ? sliderObj.font : Qt.font({ family: UISettings.robotoFontName })
             text: sliderObj ? (sliderObj.valueDisplayStyle === VCSlider.DMXValue ?
                                sliderValue : Math.round((sliderValue * 100.0) / 255.0) + "%") : sliderValue
-            color: sliderObj ? sliderObj.foregroundColor : "white"
+            color: sliderRoot.textColor
         }
 
         // the central fader
@@ -132,7 +119,10 @@ VCWidgetItem
                             (sliderMode === VCSlider.GrandMaster ? grandMasterHandleGradient : defaultGradient)
             handleGradientHover: sliderMode === VCSlider.Submaster ? submasterHandleGradientHover :
                                  (sliderMode === VCSlider.GrandMaster ? grandMasterHandleGradientHover : defaultGradientHover)
-            trackColor: sliderMode === VCSlider.Submaster ? "#77DD73" : defaultTrackColor
+            trackColor: sliderMode === VCSlider.Submaster ? UISettings.activeDropArea :
+                        (sliderMode === VCSlider.GrandMaster ? "#FF6B6B" : defaultTrackColor)
+            handleLineColor: sliderMode === VCSlider.Submaster ? UISettings.activeDropArea :
+                             (sliderMode === VCSlider.GrandMaster ? "#3A0E0E" : "#14161A")
 
             onMoved: if (sliderObj) sliderObj.value = valueAt(position)
         }
@@ -161,7 +151,7 @@ VCWidgetItem
             height: UISettings.listItemHeight
             font: sliderObj ? sliderObj.font : Qt.font({ family: UISettings.robotoFontName })
             text: sliderObj ? sliderObj.caption : ""
-            color: sliderObj ? sliderObj.foregroundColor : "white"
+            color: sliderRoot.textColor
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.Wrap
 
@@ -190,7 +180,7 @@ VCWidgetItem
             Layout.alignment: Qt.AlignHCenter
             faSource: FontAwesome.fa_xmark
             faColor: UISettings.fgLight
-            bgColor: sliderObj && sliderObj.isOverriding ? "red" : UISettings.bgLight
+            bgColor: sliderObj && sliderObj.isOverriding ? "#D94848" : UISettings.bgLight
             enabled: sliderObj ? !sliderObj.isDisabled : true
             onClicked: if (sliderObj) sliderObj.isOverriding = false
         }

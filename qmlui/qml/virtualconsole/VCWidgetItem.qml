@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): restyled.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -29,15 +31,45 @@ Rectangle
     y: wObj ? wObj.geometry.y : 0
     width: wObj ? wObj.geometry.width : 100
     height: wObj ? wObj.geometry.height : 100
-    color: wObj ? wObj.backgroundColor : "darkgray"
-    border.width: 2
-    border.color: UISettings.bgLight
+    color: surfaceColor
+    radius: UISettings.radius
+    border.width: 0
     z: wObj ? wObj.zIndex : 0
     visible: wObj ? wObj.isVisible : true
 
     property VCWidget wObj: null
     property bool isSelected: false
     property real minimumSize: UISettings.iconSizeMedium * 0.7
+
+    /* Selah: a widget that carries no colour of its own takes the default
+       surface of its type, and its text is picked to stay readable */
+    property color defaultSurface: UISettings.bgControl
+    property color surfaceColor: wObj ? (wObj.hasCustomBackgroundColor ? wObj.backgroundColor : defaultSurface) : "darkgray"
+    property color textColor: pickTextColor(wObj, surfaceColor)
+
+    function luminance(c)
+    {
+        return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b
+    }
+
+    function contrastOn(c)
+    {
+        if (c.a < 0.5)
+            return UISettings.fgMain
+        return luminance(c) > 0.6 ? "#14161A" : UISettings.fgMain
+    }
+
+    function pickTextColor(obj, surface)
+    {
+        if (!obj || !obj.hasCustomForegroundColor)
+            return contrastOn(surface)
+        // a project made for the grey QLC+ widgets may ask for dark text on a
+        // widget that has no colour of its own: keep it readable on the dark surface
+        var fg = obj.foregroundColor
+        if (!obj.hasCustomBackgroundColor && luminance(fg) < 0.25 && (surface.a < 0.5 || luminance(surface) < 0.25))
+            return UISettings.fgMain
+        return fg
+    }
     property int handleSize:Math.min(UISettings.iconSizeMedium, Math.min(height / 2.5, width / 2.5))
 
     Drag.source: wRoot
@@ -114,8 +146,9 @@ Rectangle
         id: resizeLayer
         anchors.fill: parent
         color: "transparent"
-        border.width: isSelected ? 3 : 2
-        border.color: isSelected ? "yellow" : UISettings.bgLight
+        radius: wRoot.radius
+        border.width: isSelected ? 2 : 1
+        border.color: isSelected ? UISettings.selection : UISettings.bgLighter
         // this must be above the widget root but
         // underneath the widget children (if any)
         z: isSelected ? 99 : 1

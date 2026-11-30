@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): flat key with a lit ring, touch feedback.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -26,19 +28,21 @@ VCWidgetItem
 {
     id: buttonRoot
     property VCButton buttonObj: null
-
     property int btnState: buttonObj ? buttonObj.state : VCButton.Inactive
     property int btnAction: buttonObj ? buttonObj.actionType : VCButton.Toggle
-    property string activeColor: buttonObj.flashOverrides || buttonObj.flashForceLTP ? "#FF0000" : "#00FF00"
+    property color activeColor: buttonObj && (buttonObj.flashOverrides || buttonObj.flashForceLTP) ? "#FF6B6B" : UISettings.accent
 
-    radius: 4
+    // true while a finger or the mouse holds the key down
+    property bool isDown: false
+    property bool isLit: btnState === VCButton.Active
+    property real ringWidth: Math.max(3, screenPixelDensity * UISettings.scalingFactor * 0.9)
+
+    radius: UISettings.radius * 1.5
     border.width: 0
+    color: isDown ? Qt.darker(surfaceColor, 1.35) : (isLit ? Qt.lighter(surfaceColor, 1.15) : surfaceColor)
+    scale: isDown ? 0.97 : 1.0
 
-    gradient: Gradient
-    {
-        GradientStop { position: 0 ; color: Qt.lighter(buttonRoot.color, 1.3) }
-        GradientStop { position: 1 ; color: buttonRoot.color }
-    }
+    Behavior on scale { NumberAnimation { duration: 70 } }
 
     function checkActionType()
     {
@@ -67,67 +71,93 @@ VCWidgetItem
         setBgImageMargins(4)
         checkActionType()
     }
+
     onBtnActionChanged: checkActionType()
 
+    // hairline edge that lifts an idle key off the surface behind it
+    Rectangle
+    {
+        anchors.fill: parent
+        radius: buttonRoot.radius
+        color: "transparent"
+        border.width: 1
+        border.color: Qt.lighter(buttonRoot.surfaceColor, 1.6)
+        opacity: 0.55
+        visible: btnState === VCButton.Inactive
+    }
+
+    // ring: lit while the attached function runs
     Rectangle
     {
         id: activeBorder
-        x: 1
-        y: 1
-        width: parent.width - 2
-        height: parent.height - 2
+        anchors.fill: parent
+        radius: buttonRoot.radius
         color: "transparent"
-        border.width: screenPixelDensity * UISettings.scalingFactor * 0.8
-        border.color: btnState === VCButton.Active ? activeColor : btnState === VCButton.Monitoring ? "orange" : "#A0A0A0"
-        radius: 3
+        visible: btnState !== VCButton.Inactive
+        border.width: ringWidth
+        border.color: activeColor
+        opacity: btnState === VCButton.Monitoring ? 0.55 : 1.0
 
+        // dark gap, so the ring reads on a key of any colour
         Rectangle
         {
-            id: bodyBg
-            x: 3
-            y: 3
-            width: parent.width - 6
-            height: parent.height - 6
-            radius: 2
+            anchors.fill: parent
+            anchors.margins: ringWidth
+            radius: Math.max(0, buttonRoot.radius - ringWidth)
             color: "transparent"
-            clip: true
+            border.width: Math.max(2, ringWidth * 0.6)
+            border.color: Qt.rgba(0, 0, 0, 0.55)
+        }
+    }
 
-            ColorAnimation on color
-            {
-                id: blink
-                from: "black"
-                to: "transparent"
-                duration: 250
-                running: false
-            }
+    Item
+    {
+        id: bodyBg
+        anchors.fill: parent
+        anchors.margins: ringWidth + 2
+        clip: true
 
-            Text
-            {
-                x: 2
-                z: 2
-                width: parent.width - 4
-                height: parent.height
-                font: buttonObj ? buttonObj.font : Qt.font({ family: UISettings.robotoFontName })
-                text: buttonObj ? buttonObj.caption : ""
-                verticalAlignment: Text.AlignVCenter
-                horizontalAlignment: Text.AlignHCenter
-                wrapMode: Text.Wrap
-                lineHeight: 0.8
-                color: buttonObj ? buttonObj.foregroundColor : "#111"
-            }
+        Text
+        {
+            z: 2
+            anchors.fill: parent
+            font: buttonObj ? buttonObj.font : Qt.font({ family: UISettings.robotoFontName })
+            text: buttonObj ? buttonObj.caption : ""
+            verticalAlignment: Text.AlignVCenter
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.Wrap
+            lineHeight: 0.95
+            color: buttonRoot.textColor
+        }
 
-            Image
-            {
-                id: buttonIcon
-                visible: buttonObj ? (buttonObj.actionType != VCButton.Toggle) : false
-                x: parent.width - 23
-                y: 3
-                z: 1
-                width: 20
-                height: 20
-                source: ""
-                sourceSize: Qt.size(width, height)
-            }
+        Image
+        {
+            id: buttonIcon
+            visible: buttonObj ? (buttonObj.actionType != VCButton.Toggle) : false
+            width: Math.max(16, Math.min(parent.width, parent.height) * 0.24)
+            height: width
+            x: parent.width - width
+            z: 1
+            opacity: 0.8
+            source: ""
+            sourceSize: Qt.size(width, height)
+        }
+    }
+
+    // brief flash that confirms a touch
+    Rectangle
+    {
+        anchors.fill: parent
+        radius: buttonRoot.radius
+        color: "transparent"
+
+        ColorAnimation on color
+        {
+            id: blink
+            from: Qt.rgba(1, 1, 1, 0.4)
+            to: "transparent"
+            duration: 260
+            running: false
         }
     }
 
@@ -135,6 +165,7 @@ VCWidgetItem
     {
         anchors.fill: parent
         enabled: buttonObj && !buttonObj.isDisabled
+
         onClicked:
         {
             if (virtualConsole.editMode)
@@ -155,17 +186,20 @@ VCWidgetItem
             if (virtualConsole.editMode)
                 return;
 
+            buttonRoot.isDown = true
             if (buttonObj.actionType === VCButton.Flash)
                 buttonObj.requestStateChange(true)
         }
         onReleased:
         {
+            buttonRoot.isDown = false
             if (virtualConsole.editMode)
                 return;
 
             if (buttonObj.actionType === VCButton.Flash)
                 buttonObj.requestStateChange(false)
         }
+        onCanceled: buttonRoot.isDown = false
     }
 
     MultiPointTouchArea
@@ -180,11 +214,13 @@ VCWidgetItem
             if (virtualConsole.editMode)
                 return;
 
+            buttonRoot.isDown = true
             if (buttonObj.actionType === VCButton.Flash)
                 buttonObj.requestStateChange(true)
         }
         onReleased:
         {
+            buttonRoot.isDown = false
             if (virtualConsole.editMode)
                 return;
 
@@ -198,6 +234,7 @@ VCWidgetItem
                 blink.start()
             }
         }
+        onCanceled: buttonRoot.isDown = false
     }
 
     DropArea

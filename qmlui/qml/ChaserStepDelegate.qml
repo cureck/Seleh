@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): restyled.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -48,6 +50,10 @@ Rectangle
     property int highlightIndex: -1
     property int highlightEditTime: -1
     property int nextIndex: -1
+
+    // Selah: colour of the selected (running) row and of its left marker
+    property color selectionColor: UISettings.highlight
+    property color markerColor: "transparent"
 
     property int col1Width: 25
     property int col2Width: UISettings.bigItemHeight * 1.5
@@ -108,8 +114,16 @@ Rectangle
     {
         anchors.fill: parent
         radius: 3
-        color: UISettings.highlight
+        color: stepDelegate.selectionColor
         visible: isSelected
+
+        Rectangle
+        {
+            width: Math.max(4, UISettings.radius)
+            height: parent.height
+            radius: 2
+            color: stepDelegate.markerColor
+        }
     }
 
     // Highlight the time being edited
@@ -159,7 +173,7 @@ Rectangle
         {
             width: col1Width
             height: parent.height
-            color: nextIndex === indexInList ? "orange" : "transparent"
+            color: nextIndex === indexInList ? UISettings.highlight : "transparent"
             label: indexInList + 1
             labelColor: stepDelegate.labelColor
             fontSize: labelFontSize
@@ -173,7 +187,7 @@ Rectangle
             id: funcIconName
             visible: showFunctionName
             width: col2Width
-            height: 35
+            height: Math.min(stepDelegate.height, UISettings.listItemHeight)
             anchors.verticalCenter: parent.verticalCenter
             tLabel: func ? func.name : ""
             tLabelColor: stepDelegate.labelColor

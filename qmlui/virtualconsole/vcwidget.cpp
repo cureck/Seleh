@@ -51,7 +51,8 @@ VCWidget::VCWidget(Doc *doc, QObject *parent)
     , m_intensity(1.0)
     , m_isEditing(false)
 {
-    m_font = QFont("Roboto Condensed");
+    /* Selah: widgets without a font of their own use the interface typeface */
+    m_font = QFont("Selah Sans");
 }
 
 bool VCWidget::supportsPresets() const
@@ -81,7 +82,7 @@ void VCWidget::setDocModified()
 
 void VCWidget::setupLookAndFeel(qreal pixelDensity, int page)
 {
-    setDefaultFontSize(pixelDensity * 2.7);
+    setDefaultFontSize(pixelDensity * 3.2); // Selah: was 2.7, larger for touch
     setPage(page);
 }
 
@@ -524,7 +525,7 @@ bool VCWidget::hasCustomFont() const
 
 void VCWidget::resetFont()
 {
-    m_font = QFont("Roboto Condensed");
+    m_font = QFont("Selah Sans");
     m_font.setPixelSize(16);
     m_hasCustomFont = false;
     setDocModified();

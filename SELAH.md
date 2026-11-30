@@ -19,6 +19,7 @@ the same licence. Files changed for Selah carry a "Modified for Selah" or
 | Typeface | Selah Sans (a modified Instrument Sans, tabular figures) for the interface | `resources/fonts/` |
 | Icons | Line icon set that replaces the QLC+ artwork | `resources/icons/selah/` |
 | Shared controls | Navigation, buttons, menus, fields, dialogs restyled | `qmlui/qml/*.qml`, `qmlui/qml/popup/CustomPopupDialog.qml` |
+| Virtual Console | Widgets redrawn for touch: flat keys with a lit ring, wider faders, calmer frames, larger cue rows and a wide GO key; widgets without a colour of their own take Selah defaults | `qmlui/qml/virtualconsole/`, `qmlui/qml/QLCPlusFader.qml`, `qmlui/qml/ChaserWidget.qml`, `qmlui/virtualconsole/vcwidget.*` |
 | Theme file | User theme is saved as `selahUiStyle.json`, so a QLC+ 5 theme on the same computer is not picked up | `qmlui/uimanager.cpp` |
 | Builds | Mac build pipeline for this repository; the upstream matrix is skipped here | `.github/workflows/selah.yml`, `build.yml` |
 
@@ -35,6 +36,26 @@ refer to it by name.
 - Warm amber (`accent`, `selection`, toolbar marks): what is current or live.
   The colour is a nod to the bastard amber gel.
 - Surfaces are neutral graphite so fixture and channel colours read true.
+
+## Virtual Console on a touch screen
+
+- A key shows a warm ring while its function runs (dimmer when something else
+  started the function, red for a flash that overrides). The ring has a dark gap
+  so it reads on a key of any colour.
+- Keys darken and shrink slightly while held, and flash briefly when tapped.
+- Text on a widget without a foreground colour of its own is picked light or
+  dark to suit the widget colour.
+- Frames: the expand/collapse button shows only while editing or on a collapsed
+  frame, so a frame cannot be folded away by a stray touch. A solo frame is
+  marked with a radio-button glyph in its header.
+- Cue list: rows are taller, the running cue has a warm tint and marker, the
+  transport grows with the widget height and "next cue" is a wide GO key.
+- Widget defaults (used only when the project sets no colour or font): frames
+  and cue lists `bgStrong`, keys and sliders `bgControl`, labels transparent,
+  font Selah Sans.
+- macOS has no built-in touch screen support: a touch monitor needs a driver
+  such as Touch-Base UPDD and then acts as a one-finger mouse, which is what
+  these widgets are sized for.
 
 ## Icons
 

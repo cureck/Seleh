@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): restyled.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -38,25 +40,21 @@ Slider
     property color trackColor: defaultTrackColor
     property real scaleFactor: 1.0
 
-    property color defaultTrackColor: "#38b0ff"
+    property color defaultTrackColor: UISettings.highlight
+    // the grip line across the cap
+    property color handleLineColor: "#14161A"
     property Gradient defaultGradient:
         Gradient
         {
-            GradientStop { position: 0; color: "#ccc" }
-            GradientStop { position: 0.45; color: "#555" }
-            GradientStop { position: 0.50; color: "#000" }
-            GradientStop { position: 0.55; color: "#555" }
-            GradientStop { position: 1.0; color: "#888" }
+            GradientStop { position: 0; color: "#F4F6F9" }
+            GradientStop { position: 1.0; color: "#BFC7D2" }
         }
 
     property Gradient defaultGradientHover:
         Gradient
         {
-            GradientStop { position: 0; color: "#eee" }
-            GradientStop { position: 0.45; color: "#999" }
-            GradientStop { position: 0.50; color: "red" }
-            GradientStop { position: 0.55; color: "#999" }
-            GradientStop { position: 1.0; color: "#ccc" }
+            GradientStop { position: 0; color: "#FFFFFF" }
+            GradientStop { position: 1.0; color: "#DDE3EB" }
         }
 
     background:
@@ -66,17 +64,16 @@ Slider
             x: slider.topPadding + slider.availableWidth / 2 - width / 2
             //implicitWidth: 5
             implicitHeight: slider.height
-            width: 5
+            width: Math.max(6, Math.round(slider.handle.width * 0.2))
             height: slider.availableHeight
-            radius: 2
+            radius: width / 2
             color: trackColor
-
             Rectangle
             {
                 width: parent.width
                 height: slider.visualPosition * parent.height
-                color: "#bdbebf"
-                radius: 2
+                color: UISettings.bgLight
+                radius: parent.radius
             }
         }
 
@@ -87,10 +84,19 @@ Slider
             x: slider.topPadding + slider.availableWidth / 2 - width / 2
             // shrink to fit the available width, up to the default size
             implicitWidth: Math.min(UISettings.iconSizeDefault * slider.scaleFactor, slider.width)
-            implicitHeight: implicitWidth * 0.75
+            implicitHeight: implicitWidth * 0.62
             gradient: pressed ? handleGradientHover : handleGradient
-            border.color: "#5c5c5c"
+            border.color: UISettings.borderColorDark
             border.width: 1
-            radius: 4
+            radius: UISettings.radius * 1.2
+
+            Rectangle
+            {
+                anchors.centerIn: parent
+                width: parent.width * 0.6
+                height: Math.max(2, Math.round(parent.height * 0.1))
+                radius: height / 2
+                color: slider.handleLineColor
+            }
         }
 }

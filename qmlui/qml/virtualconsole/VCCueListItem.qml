@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): restyled.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -35,44 +37,22 @@ VCWidgetItem
 
     property int progressStatus: VCCueList.ProgressIdle
     property real progressValue: 0
-    property string progressText: ""
 
+    // the transport grows with the widget, so it can be sized for fingers
+    property real transportHeight: Math.max(UISettings.iconSizeMedium, Math.min(height * 0.15, UISettings.iconSizeDefault * 2.4))
+    property string progressText: ""
     clip: true
+    defaultSurface: UISettings.bgStrong
 
     onCueListObjChanged:
     {
         setCommonProperties(cueListObj)
     }
 
-    onPlaybackStatusChanged:
-    {
-        if (cueListObj.playbackLayout === VCCueList.PlayPauseStop)
-        {
-            if (playbackStatus === VCCueList.Playing)
-                playbackBtn.bgColor = "darkorange"
-            else if (playbackStatus === VCCueList.Paused)
-                playbackBtn.bgColor = "green"
-            else
-                playbackBtn.bgColor = UISettings.bgLight
-
-            if (playbackStatus === VCCueList.Stopped)
-                stopBtn.bgColor = UISettings.bgLight
-            else
-                stopBtn.bgColor = "red"
-        }
-        else
-        {
-            if (playbackStatus === VCCueList.Stopped)
-                playbackBtn.bgColor = UISettings.bgLight
-            else
-                playbackBtn.bgColor = "red"
-
-            if (playbackStatus === VCCueList.Paused)
-                stopBtn.bgColor = "darkorange"
-            else
-                stopBtn.bgColor = UISettings.bgLight
-        }
-    }
+    /* Selah: the transport keys stay neutral and only their glyphs take a colour,
+       so the GO key is the one coloured key of the widget */
+    property bool isStopped: playbackStatus === VCCueList.Stopped
+    property bool isPaused: playbackStatus === VCCueList.Paused
 
     ColumnLayout
     {
@@ -103,14 +83,14 @@ VCWidgetItem
             {
                 if (sideFaderMode === VCCueList.Steps)
                 {
-                    bottomLabelBox.color = UISettings.highlight
+                    bottomLabelBox.color = "#C9772F"
                     bottomLabel.label = "#" + (playbackIndex + 1)
                 }
                 else
                 {
-                    topLabelBox.color = primaryTop ? UISettings.highlight : "orange"
+                    topLabelBox.color = primaryTop ? "#C9772F" : UISettings.highlight
                     topLabel.label = "#" + ((primaryTop ? playbackIndex : nextStepIndex) + 1)
-                    bottomLabelBox.color = primaryTop ? "orange" : UISettings.highlight
+                    bottomLabelBox.color = primaryTop ? UISettings.highlight : "#C9772F"
                     bottomLabel.label = "#" + ((primaryTop ? nextStepIndex : playbackIndex) + 1)
                 }
             }
@@ -182,10 +162,11 @@ VCWidgetItem
 
     ColumnLayout
     {
-        width: contentWidth
-        height: parent.height
-        x: sideFaderLayout.visible ? sideFaderLayout.width : 0
-        spacing: 2
+        width: contentWidth - UISettings.radius * 2
+        height: parent.height - UISettings.radius * 2
+        x: (sideFaderLayout.visible ? sideFaderLayout.width : 0) + UISettings.radius
+        y: UISettings.radius
+        spacing: UISettings.radius
 
         ChaserWidget
         {
@@ -194,6 +175,11 @@ VCWidgetItem
             Layout.fillWidth: true
             Layout.fillHeight: true
             model: cueListObj ? cueListObj.stepsList : null
+            // larger rows for touch; the running cue is marked in the warm accent
+            rowHeight: UISettings.listItemHeight * 1.35
+            stepFontSize: UISettings.textSizeDefault * 0.9
+            liveColor: Qt.rgba(1, 0.70, 0.48, 0.22)
+            liveMarkerColor: UISettings.accent
             playbackIndex: cueListObj ? cueListObj.playbackIndex : -1
             nextIndex: sideFaderMode === VCCueList.Crossfade ? sideFaderLayout.nextStepIndex : -1
             //tempoType: chaserEditor.tempoType
@@ -239,14 +225,14 @@ VCWidgetItem
             //padding: 2
 
             background: Rectangle {
-                implicitWidth: contentWidth
+                implicitWidth: controlsRow.width
                 implicitHeight: UISettings.iconSizeMedium / 2
                 color: UISettings.bgControl
                 radius: 3
             }
 
             contentItem: Item {
-                implicitWidth: contentWidth
+                implicitWidth: controlsRow.width
                 implicitHeight: UISettings.iconSizeMedium / 2
 
                 Rectangle {
@@ -254,7 +240,7 @@ VCWidgetItem
                     height: parent.height
                     radius: 2
                     color: progressStatus === VCCueList.ProgressIdle ? "transparent" :
-                           progressStatus === VCCueList.ProgressFadeIn ? "#477f07" : "#0f76c5";
+                           progressStatus === VCCueList.ProgressFadeIn ? "#C9772F" : UISettings.bgHover;
                 }
 
                 RobotoText
@@ -269,51 +255,85 @@ VCWidgetItem
         Row
         {
             id: controlsRow
-            height: UISettings.iconSizeMedium
+            Layout.fillWidth: true
+            Layout.preferredHeight: cueListRoot.transportHeight
+            spacing: UISettings.radius
             enabled: cueListObj ? !cueListObj.isDisabled : true
+
+            property real unit: (width - spacing * 3) / 100
 
             IconButton
             {
                 id: playbackBtn
-                width: contentWidth / 4
-                height: UISettings.iconSizeMedium
+                width: controlsRow.unit * 17
+                height: cueListRoot.transportHeight
                 faSource: (cueListObj && cueListObj.playbackLayout === VCCueList.PlayPauseStop) ?
                            (cueListRoot.playbackStatus === VCCueList.Stopped ||
                             cueListRoot.playbackStatus === VCCueList.Paused ? FontAwesome.fa_play : FontAwesome.fa_pause) :
                            (cueListRoot.playbackStatus === VCCueList.Stopped ? FontAwesome.fa_play : FontAwesome.fa_stop)
-                faColor: UISettings.fgMain
-                tooltip: (cueListObj && cueListObj.playbackLayout === VCCueList.PlayPauseStop) ? qsTr("Play/Pause") : qsTr("Play/Stop")
+                faColor: cueListRoot.isPaused ? UISettings.accent : UISettings.fgMain
                 onClicked: if (cueListObj) cueListObj.playClicked()
             }
             IconButton
             {
                 id: stopBtn
-                width: contentWidth / 4
-                height: UISettings.iconSizeMedium
+                width: controlsRow.unit * 17
+                height: cueListRoot.transportHeight
                 faSource: (cueListObj && cueListObj.playbackLayout === VCCueList.PlayStopPause) ? FontAwesome.fa_pause : FontAwesome.fa_stop
-                faColor: UISettings.fgMain
-                tooltip: (cueListObj && cueListObj.playbackLayout === VCCueList.PlayStopPause) ? qsTr("Pause") : qsTr("Stop")
+                faColor: cueListRoot.isStopped ? UISettings.fgMedium : "#FF6B6B"
                 onClicked: if (cueListObj) cueListObj.stopClicked()
             }
             IconButton
             {
                 id: previousBtn
-                width: contentWidth / 4
-                height: UISettings.iconSizeMedium
-                faSource: FontAwesome.fa_circle_left
-                faColor: "lightcyan"
-                tooltip: qsTr("Previous cue")
+                width: controlsRow.unit * 20
+                height: cueListRoot.transportHeight
+                faSource: FontAwesome.fa_backward_step
+                faColor: UISettings.fgMain
                 onClicked: if (cueListObj) cueListObj.previousClicked()
             }
-            IconButton
+            // next cue: the key an operator presses most, so it is the largest and the warmest
+            Rectangle
             {
                 id: nextBtn
-                width: contentWidth / 4
-                height: UISettings.iconSizeMedium
-                faSource: FontAwesome.fa_circle_right
-                faColor: "lightcyan"
-                tooltip: qsTr("Next cue")
-                onClicked: if (cueListObj) cueListObj.nextClicked()
+                width: controlsRow.unit * 46
+                height: cueListRoot.transportHeight
+                radius: UISettings.radius * 1.5
+                color: goArea.pressed ? Qt.darker(UISettings.accent, 1.3) : UISettings.accent
+                opacity: enabled ? 1 : 0.4
+                scale: goArea.pressed ? 0.98 : 1.0
+
+                Behavior on scale { NumberAnimation { duration: 70 } }
+
+                Row
+                {
+                    anchors.centerIn: parent
+                    spacing: nextBtn.height * 0.2
+
+                    Text
+                    {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: qsTr("GO")
+                        font.family: UISettings.robotoFontName
+                        font.bold: true
+                        font.pixelSize: nextBtn.height * 0.46
+                        color: UISettings.fgOnAccent
+                    }
+                    Text
+                    {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: FontAwesome.fa_forward_step
+                        font.family: UISettings.fontAwesomeFontName
+                        font.pixelSize: nextBtn.height * 0.36
+                        color: UISettings.fgOnAccent
+                    }
+                }
+                MouseArea
+                {
+                    id: goArea
+                    anchors.fill: parent
+                    onClicked: if (cueListObj) cueListObj.nextClicked()
+                }
             }
         }
     } // ColumnLayout

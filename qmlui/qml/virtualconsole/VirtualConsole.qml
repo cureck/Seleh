@@ -103,7 +103,7 @@ Rectangle
         {
             id: vcToolbar
             width: parent.width
-            height: UISettings.iconSizeMedium
+            height: UISettings.iconSizeDefault * 1.1 // Selah: taller page tabs for touch
             z: 10
             gradient: Gradient
             {

@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): restyled.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -47,6 +49,13 @@ Column
      *  available width, in this order: number, name, fade in, hold, fade out,
      *  duration. Set from outside to restore a previously saved layout. */
     property var columnsWidths: []
+
+    /* Selah: row size and the colours of the running step can be set by the
+       Virtual Console cue list, which is used by touch */
+    property real rowHeight: UISettings.listItemHeight
+    property real stepFontSize: UISettings.textSizeDefault * 0.75
+    property color liveColor: UISettings.highlight
+    property color liveMarkerColor: "transparent"
 
     signal indexChanged(int index)
     signal stepValueChanged(int index, int value, int type)
@@ -513,7 +522,7 @@ Column
             {
                 id: itemRoot
                 width: cStepsList.width
-                height: UISettings.listItemHeight
+                height: widgetRoot.rowHeight
 
                 property alias itemDelegate: csDelegate
 
@@ -581,6 +590,10 @@ Column
                     {
                         id: csDelegate
                         width: widgetRoot.width
+                        height: itemRoot.height
+                        labelFontSize: widgetRoot.stepFontSize
+                        selectionColor: widgetRoot.liveColor
+                        markerColor: widgetRoot.liveMarkerColor
                         showFunctionName: !isSequence
                         functionID: model.funcID
                         isSelected: model.isSelected
