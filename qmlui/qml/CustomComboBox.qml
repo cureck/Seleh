@@ -342,7 +342,7 @@ ComboBox
                     color: UISettings.bgStrong
                     radius: UISettings.radius
                     border.width: 1
-                    border.color: UISettings.bgLight
+                    border.color: UISettings.borderSoft
                 }
         }
 }

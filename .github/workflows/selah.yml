@@ -10,6 +10,11 @@ on:
     branches: ["selah/**", "main"]
   workflow_dispatch:
 
+# a newer push to the same branch replaces a build still in progress
+concurrency:
+  group: selah-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   macos:
     runs-on: macos-15
@@ -144,12 +149,12 @@ jobs:
             cd platforms/macos/dmg
             ./create-dmg --volname "Selah ${{env.APPVERSION}}" \
             --volicon $OUTDIR/resources/icons/selah.icns \
-            --background background.png \
+            --background background-selah.png \
             --window-size 400 300 \
             --window-pos 200 100 \
             --icon-size 64 \
-            --icon "Selah.app" 0 150 \
-            --app-drop-link 200 150 \
+            --icon "Selah.app" 100 160 \
+            --app-drop-link 300 160 \
             $OUTDIR/Selah_macOS.dmg \
             ~/Selah.app
 

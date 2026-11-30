@@ -692,7 +692,7 @@ Rectangle
                         height: 1
                         width: timelineHeader.contentWidth
                         y: (index * trackHeight) + trackHeight - 1
-                        color: UISettings.bgLight
+                        color: UISettings.borderSoft
                     }
             }
 

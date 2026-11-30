@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): restyled.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -277,7 +279,7 @@ Rectangle
                                         height: width
                                         radius: 3
                                         border.width: 1
-                                        border.color: UISettings.bgLight
+                                        border.color: UISettings.borderSoft
                                         visible: modelData && modelData.colorIndex >= 0
                                         color: modelData && modelData.color ? modelData.color : "transparent"
                                     }
