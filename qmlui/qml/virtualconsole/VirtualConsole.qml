@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): restyled.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -203,7 +205,7 @@ Rectangle
                 {
                     width: UISettings.iconSizeMedium * 2
                     implicitHeight: vcToolbar.height - 2
-                    fontColor: UISettings.bgStrong
+                    fontColor: UISettings.fgLight
                     onZoomOutClicked: { virtualConsole.setPageScale(-0.1) }
                     onZoomInClicked: { virtualConsole.setPageScale(0.1) }
                 }

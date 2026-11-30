@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): restyled.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -34,13 +36,15 @@ Button
     padding: 0
     topPadding: 0
     bottomPadding: 0
+    leftPadding: UISettings.radius * 1.5
+    rightPadding: UISettings.radius * 2
 
     property string imgSource: ""
     property string faSource: ""
-    property color faColor: UISettings.bgStrong
+    property color faColor: UISettings.fgLight
     property string entryText: ""
     property real mFontSize: UISettings.textSizeDefault * 0.70
-    property int iconSize: imgSource ? height - 4 - topPadding - bottomPadding : 0
+    property int iconSize: imgSource ? Math.round((height - topPadding - bottomPadding) * 0.62) : 0
     property int iconRotation: 0
 
     property Gradient bgGradient: defBgGradient
@@ -64,22 +68,21 @@ Button
     Gradient
     {
         id: defPressedGradient
-        GradientStop { position: 0; color: UISettings.bgLight }
-        GradientStop { position: 1; color: UISettings.bgMedium }
+        GradientStop { position: 0; color: UISettings.bgHover }
+        GradientStop { position: 1; color: UISettings.bgHover }
     }
 
     contentItem:
         Row
         {
             id: entryContents
-            width: btnIcon.width + btnLabel.width
-            spacing: 4
+            width: (btnIcon.visible ? btnIcon.width + spacing : 0) + (faIcon.visible ? faIcon.width + spacing : 0) + btnLabel.width
+            spacing: UISettings.radius * 1.5
 
             Image
             {
                 id: btnIcon
                 visible: control.imgSource
-                x: 2
                 anchors.verticalCenter: parent.verticalCenter
                 height: control.iconSize
                 width: control.iconSize
@@ -95,7 +98,7 @@ Button
                 anchors.verticalCenter: parent.verticalCenter
                 color: faColor
                 font.family: UISettings.fontAwesomeFontName
-                font.pixelSize: control.height * 0.80
+                font.pixelSize: control.height * 0.55
                 text: faSource
             }
 
@@ -106,12 +109,13 @@ Button
                 label: control.entryText
                 fontSize: control.mFontSize
                 fontBold: true
+                labelColor: (control.checkable && !control.checked && !control.hovered) ? UISettings.fgLight : UISettings.fgMain
 
                 Rectangle
                 {
                     id: selRect
-                    y: parent.height - height - 2
-                    height: UISettings.listItemHeight * 0.1
+                    y: parent.height - height - 1
+                    height: Math.max(2, UISettings.listItemHeight * 0.09)
                     width: parent.width
                     radius: height / 2
                     color: checked ? checkedColor : "transparent"
@@ -121,10 +125,18 @@ Button
         }
 
     background:
-        Rectangle
+        Item
         {
-            gradient: pressed ? pressedGradient : ((checked || hovered) ? selGradient : bgGradient)
             opacity: enabled ? 1 : 0.3
+
+            Rectangle
+            {
+                anchors.fill: parent
+                anchors.topMargin: UISettings.radius * 0.75
+                anchors.bottomMargin: UISettings.radius * 0.75
+                radius: UISettings.radius
+                gradient: pressed ? pressedGradient : (hovered ? selGradient : bgGradient)
+            }
         }
 
 

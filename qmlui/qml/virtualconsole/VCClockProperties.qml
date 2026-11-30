@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): restyled.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -205,7 +207,7 @@ Rectangle
                                         anchors.top: parent.top
                                         anchors.right: parent.right
                                         faSource: FontAwesome.fa_trash_can
-                                        faColor: "darkred"
+                                        faColor: "#FF6B6B"
                                         tooltip: qsTr("Remove this schedule")
                                         onClicked:
                                         {

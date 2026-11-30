@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): restyled.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -164,7 +166,7 @@ Item
                 width: height
                 height: rowRoot.rowH - 4
                 faSource: FontAwesome.fa_trash_can
-                faColor: "darkred"
+                faColor: "#FF6B6B"
                 tooltip: qsTr("Remove this target fixture")
                 onClicked: rowRoot.removeClicked(rowData.fxId)
             }

@@ -1,3 +1,5 @@
+> **Selah.** This repository is a fork of QLC+ that ships the QML user interface under the name Selah, with a new look. See [SELAH.md](SELAH.md) for what is different. The original QLC+ README follows.
+
 <p align="center">
   <a href="https://www.qlcplus.org/">
     <img src="resources/icons/png/qlcplus.png" alt="QLC+ Logo" height="60" />

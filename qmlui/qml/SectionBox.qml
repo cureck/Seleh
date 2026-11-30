@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): restyled.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -43,23 +45,28 @@ Rectangle
             id: cPropsHeader
             width: parent.width
             height: UISettings.listItemHeight
-            color: headerMouseArea.containsMouse ? UISettings.highlight : UISettings.sectionHeader
+            color: headerMouseArea.containsMouse ? UISettings.bgHover : UISettings.sectionHeader
 
             RobotoText
             {
-                anchors.centerIn: parent
+                x: UISettings.listItemHeight
+                anchors.verticalCenter: parent.verticalCenter
                 label: boxRoot.sectionLabel
                 height: UISettings.listItemHeight
-                fontSize: UISettings.textSizeDefault
+                fontSize: UISettings.textSizeDefault * 0.9
+                fontBold: true
+                labelColor: UISettings.fgLight
             }
             Text
             {
-                x: parent.width - UISettings.listItemHeight
+                x: UISettings.listItemHeight * 0.3
+                width: UISettings.listItemHeight * 0.5
+                horizontalAlignment: Text.AlignHCenter
                 anchors.verticalCenter: parent.verticalCenter
                 font.family: UISettings.fontAwesomeFontName
-                font.pixelSize: UISettings.textSizeDefault * 1.2
-                text: boxRoot.isExpanded ? FontAwesome.fa_square_minus : FontAwesome.fa_square_plus
-                color: "white"
+                font.pixelSize: UISettings.textSizeDefault * 0.7
+                text: boxRoot.isExpanded ? FontAwesome.fa_chevron_down : FontAwesome.fa_chevron_right
+                color: UISettings.fgMedium
             }
 
             MouseArea

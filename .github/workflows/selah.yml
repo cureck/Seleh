@@ -1,0 +1,186 @@
+name: Selah macOS build
+
+# Builds the Selah application bundle and disk image for macOS.
+# Adapted from the "build-macos" job of build.yml (QLC+ 5 / QML UI only).
+# Signing and notarization run only when the Apple secrets are present;
+# without them the app is ad-hoc signed (macOS asks for a one-time approval).
+
+on:
+  push:
+    branches: ["selah/**", "main"]
+  workflow_dispatch:
+
+jobs:
+  macos:
+    runs-on: macos-15
+    name: Selah macOS app
+    env:
+      QT_VERSION: "6.10.2"
+      MACOS_KEYCHAIN: build.keychain
+      MACOS_KEYCHAIN_PASSWORD: ${{ secrets.MACOS_KEYCHAIN_PASSWORD }}
+      MACOS_CERT_P12: ${{ secrets.MACOS_CERT_P12 }}
+      MACOS_CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
+      MACOS_CODESIGN_IDENTITY: ${{ secrets.MACOS_CODESIGN_IDENTITY }}
+      MACOS_NOTARY_KEY_P8: ${{ secrets.MACOS_NOTARY_KEY_P8 }}
+      MACOS_NOTARY_KEY_ID: ${{ secrets.MACOS_NOTARY_KEY_ID }}
+      MACOS_NOTARY_ISSUER: ${{ secrets.MACOS_NOTARY_ISSUER }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          submodules: false
+
+      - name: Set ENV variables
+        shell: bash
+        run: |
+          echo "BUILD_DATE=`date -u '+%Y%m%d'`" >> $GITHUB_ENV
+          echo "GIT_REV=`git rev-parse --short HEAD`" >> $GITHUB_ENV
+          echo "QTDIR=${{ github.workspace }}/qt/Qt/${{ env.QT_VERSION }}/macos" >> $GITHUB_ENV
+          echo "NPROC=`sysctl -n hw.ncpu`" >> $GITHUB_ENV
+
+      - name: Dependencies
+        run: |
+          brew update
+          brew install mad libsndfile libftdi
+          brew link --overwrite python@3.14
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          dir: "${{ github.workspace }}/qt/"
+          target: 'desktop'
+          arch: 'clang_64'
+          modules: 'qt3d qtimageformats qtmultimedia qtserialport qtwebsockets'
+
+      - name: Setup ccache
+        uses: hendrikmuhs/ccache-action@v1.2.23
+        with:
+          key: selah-macos
+
+      - name: Configure
+        shell: bash
+        run: |-
+          cmake -S . -B build -DCMAKE_PREFIX_PATH="${{ env.QTDIR }}/lib/cmake" -DCMAKE_OSX_DEPLOYMENT_TARGET=10.15 -Dqmlui=ON -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+
+      - name: Build
+        shell: bash
+        run: |-
+          sed -i '' "s/\(#define APPVERSION \".*\)\"/\1 ${{env.GIT_REV}}\"/" engine/src/qlcconfig.h
+          cd build
+          make -j${{ env.NPROC }}
+
+      - name: Install
+        shell: bash
+        run: |-
+          cd build
+          make install/fast
+
+      - name: Set APPVERSION
+        shell: bash
+        run: |-
+          APPVERSION=$(awk -F\" '/^#define APPVERSION/ {gsub(/ /,"-",$2); print $2}' engine/src/qlcconfig.h)
+          echo "APPVERSION=$APPVERSION" >> $GITHUB_ENV
+
+      - name: Fix dylib dependencies
+        shell: bash
+        run: |-
+          platforms/macos/fix_dylib_deps.sh ~/QLC+.app/Contents/Frameworks/libsndfile.1.dylib
+          platforms/macos/fix_dylib_deps.sh ~/QLC+.app/Contents/MacOS/qlcplus5
+          ${{ env.QTDIR }}/bin/macdeployqt ~/QLC+.app -qmldir=qmlui/qml
+
+      - name: Rename the bundle
+        # the build installs into ~/QLC+.app; resources are found relative to
+        # the executable, so the finished bundle can simply be renamed
+        shell: bash
+        run: |-
+          mv ~/QLC+.app ~/Selah.app
+          /usr/libexec/PlistBuddy -c "Print :CFBundleName" ~/Selah.app/Contents/Info.plist
+          ls ~/Selah.app/Contents/Resources | head -20
+
+      - name: Import macOS signing certificate
+        shell: bash
+        if: ${{ env.MACOS_CERT_P12 != '' && env.MACOS_CODESIGN_IDENTITY != '' }}
+        run: |-
+          echo "${MACOS_CERT_P12}" | base64 --decode > $RUNNER_TEMP/macos_cert.p12
+          security create-keychain -p "${MACOS_KEYCHAIN_PASSWORD}" "${MACOS_KEYCHAIN}"
+          security set-keychain-settings -lut 3600 "${MACOS_KEYCHAIN}"
+          security unlock-keychain -p "${MACOS_KEYCHAIN_PASSWORD}" "${MACOS_KEYCHAIN}"
+          security list-keychains -d user -s "${MACOS_KEYCHAIN}" $(security list-keychains -d user | tr -d '"')
+          security import $RUNNER_TEMP/macos_cert.p12 -k "${MACOS_KEYCHAIN}" -P "${MACOS_CERT_PASSWORD}" -T /usr/bin/codesign -T /usr/bin/security
+          curl -fsSL https://www.apple.com/certificateauthority/DeveloperIDG2CA.cer -o $RUNNER_TEMP/DeveloperIDG2CA.cer
+          security import $RUNNER_TEMP/DeveloperIDG2CA.cer -k "${MACOS_KEYCHAIN}" || true
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "${MACOS_KEYCHAIN_PASSWORD}" "${MACOS_KEYCHAIN}"
+          rm -f $RUNNER_TEMP/macos_cert.p12 $RUNNER_TEMP/DeveloperIDG2CA.cer
+          security find-identity -v -p codesigning "${MACOS_KEYCHAIN}"
+
+      - name: Sign app bundle
+        shell: bash
+        if: ${{ env.MACOS_CERT_P12 != '' && env.MACOS_CODESIGN_IDENTITY != '' }}
+        timeout-minutes: 20
+        run: |-
+          platforms/macos/sign_app.sh ~/Selah.app "${MACOS_CODESIGN_IDENTITY}"
+
+      - name: Ad-hoc sign app bundle
+        # Apple Silicon refuses to start code without a signature. With no
+        # Developer ID available, give the bundle an ad-hoc one.
+        shell: bash
+        if: ${{ env.MACOS_CERT_P12 == '' || env.MACOS_CODESIGN_IDENTITY == '' }}
+        run: |-
+          codesign --force --deep --sign - ~/Selah.app
+          codesign --verify --deep --verbose=2 ~/Selah.app || true
+
+      - name: Create DMG
+        # Retry loop to work around 'Resource busy' errors with 'hdiutil'. See
+        # https://github.com/actions/runner-images/issues/7522
+        uses: nick-fields/retry@v4
+        with:
+          timeout_minutes: 30
+          max_attempts: 12
+          retry_wait_seconds: 1
+          command: |
+            OUTDIR=$PWD
+            cd platforms/macos/dmg
+            ./create-dmg --volname "Selah ${{env.APPVERSION}}" \
+            --volicon $OUTDIR/resources/icons/selah.icns \
+            --background background.png \
+            --window-size 400 300 \
+            --window-pos 200 100 \
+            --icon-size 64 \
+            --icon "Selah.app" 0 150 \
+            --app-drop-link 200 150 \
+            $OUTDIR/Selah_macOS.dmg \
+            ~/Selah.app
+
+      - name: Sign DMG
+        shell: bash
+        if: ${{ env.MACOS_CERT_P12 != '' && env.MACOS_CODESIGN_IDENTITY != '' }}
+        run: |-
+          codesign --force --timestamp --sign "${MACOS_CODESIGN_IDENTITY}" "Selah_macOS.dmg"
+
+      - name: Notarize and staple DMG
+        shell: bash
+        if: ${{ env.MACOS_CERT_P12 != '' && env.MACOS_CODESIGN_IDENTITY != '' && env.MACOS_NOTARY_KEY_P8 != '' }}
+        timeout-minutes: 45
+        run: |-
+          echo "${MACOS_NOTARY_KEY_P8}" > $RUNNER_TEMP/AuthKey.p8
+          xcrun notarytool submit \
+            --key $RUNNER_TEMP/AuthKey.p8 \
+            --key-id "${MACOS_NOTARY_KEY_ID}" \
+            --issuer "${MACOS_NOTARY_ISSUER}" \
+            --wait --timeout 40m "Selah_macOS.dmg"
+          xcrun stapler staple "Selah_macOS.dmg"
+          rm -f $RUNNER_TEMP/AuthKey.p8
+
+      - name: Store DMG artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: Selah-${{env.APPVERSION}}-${{env.BUILD_DATE}}-${{env.GIT_REV}}-macOS
+          path: Selah_macOS.dmg
+
+      - name: Cleanup keychain
+        shell: bash
+        if: ${{ always() && env.MACOS_CERT_P12 != '' }}
+        run: |-
+          security delete-keychain "${MACOS_KEYCHAIN}" || true

@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): restyled.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -32,7 +34,7 @@ RadioButton
     focusPolicy: Qt.StrongFocus
 
     property color bgColor: UISettings.bgControl
-    property color hoverColor: UISettings.bgLight
+    property color hoverColor: UISettings.bgHover
     property color pressColor: UISettings.highlightPressed
     property string tooltip: ""
 
@@ -54,15 +56,18 @@ RadioButton
         background:
             Rectangle
             {
-                color: UISettings.bgMedium
+                color: UISettings.bgStronger
+                radius: UISettings.radius
                 border.width: 1
-                border.color: UISettings.bgLight
+                border.color: UISettings.borderSoft
             }
         contentItem:
             Text
             {
               text: tooltip
-              color: "white"
+              color: UISettings.fgMain
+              font.family: UISettings.robotoFontName
+              font.pixelSize: UISettings.textSizeDefault * 0.75
           }
     }
 
@@ -70,10 +75,10 @@ RadioButton
         Rectangle
         {
             id: cbBody
-            color: hovered ? hoverColor : bgColor
-            radius: 5
-            border.color: controlRoot.focus ? UISettings.highlight : UISettings.bgStrong
-            border.width: 2
+            color: controlRoot.checked ? UISettings.highlight : (hovered ? hoverColor : bgColor)
+            radius: UISettings.radius
+            border.color: controlRoot.checked ? UISettings.highlight : (controlRoot.activeFocus ? UISettings.highlight : UISettings.bgLighter)
+            border.width: 1
         }
 
     indicator:
@@ -81,9 +86,9 @@ RadioButton
         {
             visible: checked
             anchors.centerIn: parent
-            color: "lime"
+            color: "white"
             font.family: UISettings.fontAwesomeFontName
-            font.pixelSize: controlRoot.height * 0.80
+            font.pixelSize: controlRoot.height * 0.58
             text: FontAwesome.fa_check
         }
 }

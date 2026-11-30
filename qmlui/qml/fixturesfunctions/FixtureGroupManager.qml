@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): restyled.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -468,7 +470,7 @@ Rectangle
                 width: parent.width - height - 6
                 color: UISettings.fgMain
                 Component.onCompleted: text = modelProvider ? modelProvider.searchFilter : fixtureManager.searchFilter
-                font.family: "Roboto Condensed"
+                font.family: UISettings.robotoFontName
                 font.pixelSize: parent.height - 6
                 selectionColor: UISettings.highlightPressed
                 selectByMouse: true

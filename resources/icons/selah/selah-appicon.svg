@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Selah application icon: a fermata (the musical sign for a held pause) on a bastard-amber tile.
+       Drawn on the macOS icon grid: 824 px tile centred on a 1024 px canvas. -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFC59B"/>
+      <stop offset="1" stop-color="#FF9F62"/>
+    </linearGradient>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#tile)"/>
+  <path d="M261 653a251 251 0 0 1 502 0" fill="none" stroke="#1B1410" stroke-width="90" stroke-linecap="round"/>
+  <circle cx="512" cy="618" r="69" fill="#1B1410"/>
+</svg>

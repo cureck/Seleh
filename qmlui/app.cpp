@@ -190,6 +190,11 @@ void App::startup()
     if (QFontDatabase::addApplicationFont(":/RobotoMono-Regular.ttf") < 0)
         qWarning() << "Roboto mono cannot be loaded!";
 
+    /* Selah: the interface typeface (regular and bold) */
+    if (QFontDatabase::addApplicationFont(":/SelahSans-Regular.ttf") < 0 ||
+        QFontDatabase::addApplicationFont(":/SelahSans-Bold.ttf") < 0)
+        qWarning() << "Selah Sans cannot be loaded!";
+
     if (QFontDatabase::addApplicationFont(":/FontAwesome7-Free-Solid-900.otf") < 0)
         qWarning() << "FontAwesome cannot be loaded!";
 

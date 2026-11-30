@@ -27,7 +27,8 @@
 #include "qlcconfig.h"
 #include "uimanager.h"
 
-#define UISTYLEFILE "qlcplusUiStyle.json"
+/* Selah: own file name, so a QLC+ 5 style saved on the same computer is not picked up */
+#define UISTYLEFILE "selahUiStyle.json"
 
 UiManager::UiManager(QQuickView *view, Doc *doc, QObject *parent)
     : QObject(parent)

@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): restyled.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -36,17 +38,17 @@ Button
     rightPadding: 0
 
     property int counter: 1
-    property color bgColor: UISettings.bgLight
-    property color hoverColor: UISettings.hover
+    property color bgColor: UISettings.bgControl
+    property color hoverColor: UISettings.bgHover
     property color pressColor: UISettings.highlightPressed
     property color checkedColor: UISettings.highlight
 
     property alias border: contentBody.border
     property alias radius: contentBody.radius
     property string imgSource: ""
-    property int imgMargins: 6
+    property int imgMargins: Math.max(6, Math.round(Math.min(width, height) * 0.3))
     property string faSource: ""
-    property color faColor: UISettings.bgStrong
+    property color faColor: UISettings.fgLight
 
     property string tooltip: ""
 
@@ -62,8 +64,10 @@ Button
     Rectangle
     {
         anchors.fill: parent
-        color: "black"
-        opacity: 0.6
+        z: 2
+        radius: contentBody.radius
+        color: UISettings.bgStrong
+        opacity: 0.65
         visible: !parent.enabled
     }
 
@@ -76,15 +80,18 @@ Button
         background:
             Rectangle
             {
-                color: UISettings.bgMedium
+                color: UISettings.bgStronger
+                radius: UISettings.radius
                 border.width: 1
-                border.color: UISettings.bgLight
+                border.color: UISettings.borderSoft
             }
         contentItem:
             Text
             {
               text: tooltip
-              color: "white"
+              color: UISettings.fgMain
+              font.family: UISettings.robotoFontName
+              font.pixelSize: UISettings.textSizeDefault * 0.75
           }
     }
 
@@ -110,7 +117,7 @@ Button
                 anchors.centerIn: parent
                 color: faColor
                 font.family: UISettings.fontAwesomeFontName
-                font.pixelSize: control.height * 0.70
+                font.pixelSize: control.height * 0.5
                 text: faSource
             }
         }
@@ -120,9 +127,9 @@ Button
         {
             id: contentBody
             color: bgColor
-            radius: 5
-            border.color: "#1D1D1D"
-            border.width: 2
+            radius: UISettings.radius
+            border.color: UISettings.borderSoft
+            border.width: 1
 
             states: [
                 State

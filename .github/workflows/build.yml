@@ -4,6 +4,8 @@ on: ["push", "pull_request"]
 
 jobs:
   build-linux:
+    # Selah: the upstream build matrix runs only in the QLC+ repository; this fork builds with selah.yml
+    if: github.repository == 'mcallegari/qlcplus'
     #if: false
     runs-on: ubuntu-22.04
     name: QLCplus Linux ${{matrix.task}}
@@ -267,6 +269,8 @@ jobs:
           path: qlcplus-${{env.TASK}}-${{env.APPVERSION}}-${{env.BUILD_DATE}}-${{env.GIT_REV}}.AppImage
 
   build-windows:
+    # Selah: the upstream build matrix runs only in the QLC+ repository; this fork builds with selah.yml
+    if: github.repository == 'mcallegari/qlcplus'
     runs-on: windows-latest
     name: QLCplus Windows ${{matrix.task}}
     strategy:
@@ -463,6 +467,8 @@ jobs:
           path: ${{matrix.task}}-${{env.OUTFILE}}
 
   build-macos:
+    # Selah: the upstream build matrix runs only in the QLC+ repository; this fork builds with selah.yml
+    if: github.repository == 'mcallegari/qlcplus'
     runs-on: macos-15
     name: QLCplus macOS ${{matrix.task}}
     strategy:

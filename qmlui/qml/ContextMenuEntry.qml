@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): restyled.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -45,8 +47,7 @@ Rectangle
     signal exited
 
     color: bgColor
-    border.color: UISettings.bgLight
-    border.width: 1
+    radius: UISettings.radius
 
     states: [
         State
@@ -81,6 +82,7 @@ Rectangle
             anchors.verticalCenter: parent.verticalCenter
             height: iconHeight
             width: iconWidth
+            scale: 0.68
             source: imgSource
             sourceSize: Qt.size(width, height)
         }
@@ -93,7 +95,7 @@ Rectangle
             anchors.verticalCenter: parent.verticalCenter
             horizontalAlignment: Text.AlignHCenter
             font.family: UISettings.fontAwesomeFontName
-            font.pixelSize: baseMenuEntry.height * 0.80
+            font.pixelSize: baseMenuEntry.height * 0.5
             text: faSource
         }
 
@@ -102,7 +104,6 @@ Rectangle
             label: entryText
             height: baseMenuEntry.height
             fontSize: UISettings.textSizeDefault
-            fontBold: true
         }
     }
 
@@ -119,8 +120,9 @@ Rectangle
     Rectangle
     {
         anchors.fill: parent
-        color: "black"
-        opacity: 0.6
+        radius: baseMenuEntry.radius
+        color: UISettings.bgStrong
+        opacity: 0.65
         visible: !parent.enabled
     }
 }

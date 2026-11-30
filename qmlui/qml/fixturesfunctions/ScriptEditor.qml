@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): restyled.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -360,7 +362,7 @@ Rectangle
             ContextMenuEntry
             {
                 faSource: FontAwesome.fa_moon
-                faColor: "darkslateblue"
+                faColor: "skyblue"
                 entryText: qsTr("Blackout")
                 onClicked: addMethodMenu.insertMethod("Engine.setBlackout();")
             }

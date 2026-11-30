@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): restyled.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -207,6 +209,7 @@ ComboBox
                     width: contentItem.width
                     height: delegateHeight
                     visible: control.down || control.highlighted || control.visualFocus
+                    radius: UISettings.radius
                     color: highlighted ? UISettings.highlight : (hovered ? UISettings.bgControl : "transparent")
                 }
 
@@ -221,7 +224,6 @@ ComboBox
                     control.valueChanged(itemValue)
             }
 
-            Rectangle { height: 1; width: parent.width; y: parent.height - 1 }
         }
 
     indicator:
@@ -303,10 +305,10 @@ ComboBox
             visible: !control.flat || control.down
             implicitWidth: 150
             implicitHeight: delegateHeight
-            color: control.hovered ? UISettings.bgLight : UISettings.bgControl
+            color: control.hovered ? UISettings.bgHover : UISettings.bgControl
             border.width: 1
-            border.color: UISettings.bgStrong
-            radius: 3
+            border.color: control.down ? UISettings.highlight : UISettings.borderSoft
+            radius: UISettings.radius
         }
 
     popup:
@@ -337,9 +339,10 @@ ComboBox
             background:
                 Rectangle
                 {
-                    color: UISettings.bgLight
+                    color: UISettings.bgStrong
+                    radius: UISettings.radius
                     border.width: 1
-                    border.color: UISettings.bgLighter
+                    border.color: UISettings.bgLight
                 }
         }
 }

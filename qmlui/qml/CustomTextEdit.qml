@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): restyled.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -39,7 +41,7 @@ TextField
     font.pixelSize: UISettings.textSizeDefault
     selectByMouse: true
 
-    property int radius: 3
+    property int radius: UISettings.radius
     property alias bgColor: controlBg.color
 
     function selectAndFocus()
@@ -68,7 +70,7 @@ TextField
         {
             id: controlBg
             radius: controlRoot.radius
-            border.color: controlRoot.activeFocus ? UISettings.highlight : UISettings.bgStrong
+            border.color: controlRoot.activeFocus ? UISettings.highlight : UISettings.borderSoft
             color: UISettings.bgControl
         }
 
@@ -76,8 +78,9 @@ TextField
     {
         anchors.fill: parent
         z: 3
-        color: "black"
-        opacity: 0.5
+        radius: controlRoot.radius
+        color: UISettings.bgStrong
+        opacity: 0.6
         visible: !controlRoot.enabled
     }
 }

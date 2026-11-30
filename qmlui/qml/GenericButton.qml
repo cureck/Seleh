@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): restyled.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -27,8 +29,9 @@ Rectangle
     width: 150
     height: UISettings.iconSizeDefault
     color: gbMouseArea.containsMouse ? (gbMouseArea.pressed ? pressedColor : hoverColor) : bgColor
-    border.width: 2
-    border.color: UISettings.bgStrong
+    radius: UISettings.radius
+    border.width: 1
+    border.color: UISettings.borderSoft
 
     property bool useFontawesome: false // false means Roboto, true means FontAwesome
     property int fontSize: UISettings.textSizeDefault
@@ -40,8 +43,8 @@ Rectangle
     property alias label: btnText.text
     property color bgColor: UISettings.bgControl
     property color fgColor: UISettings.fgMain
-    property color hoverColor: UISettings.highlight
-    property color pressedColor: UISettings.highlightPressed
+    property color hoverColor: UISettings.bgHover
+    property color pressedColor: UISettings.highlight
     property bool repetition: false
     property bool autoHeight: false
     property int originalHeight
@@ -77,8 +80,9 @@ Rectangle
         visible: !btnRoot.enabled
         anchors.fill: parent
         z: 1
-        color: "black"
-        opacity: 0.6
+        radius: btnRoot.radius
+        color: UISettings.bgStrong
+        opacity: 0.65
     }
 
     Text

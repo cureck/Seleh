@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): restyled.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -367,7 +369,7 @@ Rectangle
                         width: UISettings.listItemHeight
                         height: width
                         faSource: FontAwesome.fa_xmark
-                        faColor: "darkred"
+                        faColor: "#FF6B6B"
                         tooltip: qsTr("Reset color 2")
                         visible: rgbMatrixEditor.algoColorsCount > 1 ? true : false
                         onClicked:
@@ -425,7 +427,7 @@ Rectangle
                         width: UISettings.listItemHeight
                         height: width
                         faSource: FontAwesome.fa_xmark
-                        faColor: "darkred"
+                        faColor: "#FF6B6B"
                         tooltip: qsTr("Reset color 3")
                         visible: rgbMatrixEditor.algoColorsCount > 2 ? true : false
                         onClicked:
@@ -464,7 +466,7 @@ Rectangle
                         width: UISettings.listItemHeight
                         height: width
                         faSource: FontAwesome.fa_xmark
-                        faColor: "darkred"
+                        faColor: "#FF6B6B"
                         tooltip: qsTr("Reset color 4")
                         visible: rgbMatrixEditor.algoColorsCount > 3 ? true : false
                         onClicked:
@@ -522,7 +524,7 @@ Rectangle
                         width: UISettings.listItemHeight
                         height: width
                         faSource: FontAwesome.fa_xmark
-                        faColor: "darkred"
+                        faColor: "#FF6B6B"
                         tooltip: qsTr("Reset color 5")
                         visible: rgbMatrixEditor.algoColorsCount > 4 ? true : false
                         onClicked:

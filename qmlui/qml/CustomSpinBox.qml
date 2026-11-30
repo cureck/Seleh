@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): restyled.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -61,16 +63,17 @@ SpinBox
     {
         anchors.fill: parent
         z: 3
-        color: "black"
-        opacity: 0.6
+        radius: UISettings.radius
+        color: UISettings.bgStrong
+        opacity: 0.65
         visible: !parent.enabled
     }
 
     background: Rectangle {
         implicitWidth: parent.width
         color: UISettings.bgControl
-        border.color: "#222"
-        radius: 3
+        border.color: control.activeFocus ? UISettings.highlight : UISettings.borderSoft
+        radius: UISettings.radius
     }
 
     contentItem: TextInput {
@@ -97,8 +100,8 @@ SpinBox
         x: parent.width - width
         implicitHeight: parent.height / 2
         implicitWidth: controlWidth
-        color: up.pressed ? UISettings.bgLight : UISettings.bgControl
-        border.color: UISettings.bgStrong
+        color: up.pressed ? UISettings.bgLight : (up.hovered ? UISettings.bgHover : "transparent")
+        radius: UISettings.radius
 
         Image
         {
@@ -116,8 +119,8 @@ SpinBox
         y: parent.height / 2
         implicitWidth: controlWidth
         implicitHeight: parent.height / 2
-        color: down.pressed ? UISettings.bgLight : UISettings.bgControl
-        border.color: UISettings.bgStrong
+        color: down.pressed ? UISettings.bgLight : (down.hovered ? UISettings.bgHover : "transparent")
+        radius: UISettings.radius
 
         Image
         {

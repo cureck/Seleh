@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): new default palette, typeface and shape tokens.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -23,42 +25,55 @@ import QtQuick
 
 QtObject
 {
-    property string robotoFontName: "Roboto Condensed"
+    /* The interface typeface. The property keeps its upstream name so that
+       the rest of the QML tree needs no change. Roboto Condensed is still
+       bundled, since Virtual Console widgets saved in projects refer to it */
+    property string robotoFontName: "Selah Sans"
     property string fontAwesomeFontName: "Font Awesome 7 Free"
 
     property real scalingFactor: 1.0
 
     /* Colors */
-    property color bgStronger:      "#161616"
-    property color bgStrong:        "#232323"
-    property color bgMedium:        "#333"
-    property color bgControl:       "#555"
-    property color bgLight:         "#6F6F6F"
-    property color bgLighter:       "#8F8F8F"
-    property color bgFixtureOdd:    "#414b41"
-    property color bgFixtureEven:   "#42444b"
+    property color bgStronger:      "#101216"
+    property color bgStrong:        "#171A1F"
+    property color bgMedium:        "#1F2329"
+    property color bgControl:       "#2D333B"
+    property color bgLight:         "#3E4652"
+    property color bgLighter:       "#5C6675"
+    property color bgFixtureOdd:    "#242B2A"
+    property color bgFixtureEven:   "#25282F"
 
-    property color fgMain:          "white"
-    property color fgMedium:        "#888"
-    property color fgLight:         "#aaa"
+    property color fgMain:          "#F1F3F6"
+    property color fgMedium:        "#8791A0"
+    property color fgLight:         "#B4BCC8"
 
-    property color sectionHeader:     "#31456B"
-    property color sectionHeaderDiv:  "#22304a"
-    property color highlight:         "#0978FF"
-    property color highlightPressed:  "#044089"
-    property color hover:             "#B6B6B6"
-    property color selection:         "yellow"
-    property color activeDropArea:    "#9DFF52"
-    property color borderColorDark:   "#111"
+    property color sectionHeader:     "#262E3A"
+    property color sectionHeaderDiv:  "#161A20"
+    property color highlight:         "#3A6BE0"
+    property color highlightPressed:  "#274CA6"
+    property color hover:             "#C9D1DC"
+    property color selection:         "#FFB27A"
+    property color activeDropArea:    "#6FE3A1"
+    property color borderColorDark:   "#0B0D10"
 
-    property color toolbarStartMain:  "#222"
-    property color toolbarStartSub:   "#333"
-    property color toolbarEnd:        "#111"
-    property color toolbarHoverStart: "#444"
-    property color toolbarHoverEnd:   "#171717"
+    property color toolbarStartMain:  "#171A1F"
+    property color toolbarStartSub:   "#171A1F"
+    property color toolbarEnd:        "#171A1F"
+    property color toolbarHoverStart: "#272C34"
+    property color toolbarHoverEnd:   "#272C34"
 
-    property color toolbarSelectionMain: "#12B4FF"
-    property color toolbarSelectionSub:  "yellow"
+    property color toolbarSelectionMain: "#FFB27A"
+    property color toolbarSelectionSub:  "#FFB27A"
+
+    /* Selah additions. "accent" is the warm colour that marks what is live
+       or current (a nod to the bastard amber gel); "highlight" above is the
+       cool colour for hover, focus and editing. */
+    property color accent:          "#FFB27A"
+    property color bgHover:         "#39414C"
+    property color borderSoft:      "#333A44"
+    property color fgOnAccent:      "#20140B"
+    property real  radius:          screenPixelDensity * scalingFactor * 1.1
+    property real  radiusLarge:     screenPixelDensity * scalingFactor * 2.2
 
     /* Sizes */
     property int  textSizeDefault:  screenPixelDensity * scalingFactor * 4.5

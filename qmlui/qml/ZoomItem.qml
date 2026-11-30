@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): restyled.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -27,14 +29,13 @@ Rectangle
     implicitWidth: UISettings.iconSizeDefault * 2
     implicitHeight: UISettings.iconSizeDefault
 
-    color: UISettings.bgLight
-
-    border.color: "#1D1D1D"
-    border.width: 2
-    radius: 5
+    color: UISettings.bgControl
+    border.color: UISettings.borderSoft
+    border.width: 1
+    radius: UISettings.radius
     clip: true
 
-    property color fontColor: "white"
+    property color fontColor: UISettings.fgLight
 
     signal zoomInClicked
     signal zoomOutClicked
@@ -44,15 +45,15 @@ Rectangle
         width: parent.width / 2
         height: parent.height
         color: zoMouseArea.pressed ? UISettings.highlight :
-                                     (zoMouseArea.containsMouse ? UISettings.bgLighter : "transparent")
-        radius: 5
+                                     (zoMouseArea.containsMouse ? UISettings.bgHover : "transparent")
+        radius: UISettings.radius
 
         Text
         {
             anchors.centerIn: parent
             color: fontColor
             font.family: UISettings.fontAwesomeFontName
-            font.pixelSize: parent.height * 0.75
+            font.pixelSize: parent.height * 0.5
             text: FontAwesome.fa_magnifying_glass_minus
         }
         MouseArea
@@ -67,11 +68,11 @@ Rectangle
     // vertical divider
     Rectangle
     {
-        x: (parent.width / 2) - 2
+        x: (parent.width / 2)
         z: 2
-        width: 4
+        width: 1
         height: parent.height
-        color: fontColor
+        color: UISettings.borderSoft
     }
 
     Rectangle
@@ -80,15 +81,15 @@ Rectangle
         width: parent.width / 2
         height: parent.height
         color: ziMouseArea.pressed ? UISettings.highlight :
-                                     (ziMouseArea.containsMouse ? UISettings.bgLighter : "transparent")
-        radius: 5
+                                     (ziMouseArea.containsMouse ? UISettings.bgHover : "transparent")
+        radius: UISettings.radius
 
         Text
         {
             anchors.centerIn: parent
             color: fontColor
             font.family: UISettings.fontAwesomeFontName
-            font.pixelSize: parent.height * 0.75
+            font.pixelSize: parent.height * 0.5
             text: FontAwesome.fa_magnifying_glass_plus
         }
         MouseArea

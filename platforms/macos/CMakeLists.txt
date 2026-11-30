@@ -7,6 +7,8 @@ include(../../variables.cmake)
 # install macOS files for a correct bundle
 install(FILES qt.conf DESTINATION ${INSTALLROOT}/${DATADIR})
 install(FILES ../../resources/icons/qlcplus.icns DESTINATION ${INSTALLROOT}/${DATADIR})
+# Selah: the application icon used by the QML UI bundle (see Info.plist.qmlui)
+install(FILES ../../resources/icons/selah.icns DESTINATION ${INSTALLROOT}/${DATADIR})
 install(FILES qlcplus.entitlements DESTINATION ${INSTALLROOT}/${DATADIR} RENAME .entitlements)
 
 if(qmlui)

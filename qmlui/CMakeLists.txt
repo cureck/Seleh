@@ -307,7 +307,8 @@ if(lupdate_only)
     )
 endif()
 
-qt_add_resources(qlcplusqmlui_resource_files qmlui.qrc ../resources/icons/svg/svgicons.qrc ../resources/fonts/fonts.qrc)
+# Selah: selahicons.qrc carries the same aliases as svgicons.qrc, pointing at the Selah icon set
+qt_add_resources(qlcplusqmlui_resource_files qmlui.qrc ../resources/icons/selah/selahicons.qrc ../resources/fonts/fonts.qrc)
 target_sources(${module_name} PUBLIC
     ${qlcplusqmlui_resource_files}
 )

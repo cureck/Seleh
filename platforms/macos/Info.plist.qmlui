@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleIconFile</key>
-	<string>qlcplus.icns</string>
+	<string>selah.icns</string>
 
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
@@ -21,10 +21,13 @@
 	<string>qlcplus5</string>
 
 	<key>CFBundleName</key>
-	<string>Q Light Controller Plus</string>
+	<string>Selah</string>
+
+	<key>CFBundleDisplayName</key>
+	<string>Selah</string>
 
 	<key>CFBundleIdentifier</key>
-	<string>org.qlcplus.macos</string>
+	<string>io.github.cureck.selah</string>
 
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
@@ -45,9 +48,9 @@
 	<array>
 		<dict>
 			<key>CFBundleTypeIconFile</key>
-			<string>qlcplus.icns</string>
+			<string>selah.icns</string>
 			<key>CFBundleTypeName</key>
-			<string>QLC+ Workspace</string>
+			<string>Selah / QLC+ Workspace</string>
 			<key>CFBundleTypeExtensions</key>
 			<array>
 				<string>qxw</string>

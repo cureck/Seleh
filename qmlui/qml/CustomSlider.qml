@@ -3,6 +3,8 @@
   CustomSlider.qml
 
   Copyright (c) Massimo Callegari
+
+  Modified for Selah (2026): restyled.
   Copied from StackOverflow and customized
 
   Licensed under the Apache License, Version 2.0 (the "License");
@@ -62,18 +64,20 @@ Slider
         {
             x: control.leftPadding + (control.horizontal ? control.visualPosition * (control.availableWidth - width) : (control.availableWidth - width) / 2)
             y: control.topPadding + (control.horizontal ? (control.availableHeight - height) / 2 : control.visualPosition * (control.availableHeight - height))
-            implicitWidth: UISettings.listItemHeight * 0.8
-            implicitHeight: UISettings.listItemHeight * 0.8
-            radius: implicitWidth / 5
-            color: UISettings.fgMain
+            implicitWidth: UISettings.listItemHeight * 0.7
+            implicitHeight: UISettings.listItemHeight * 0.7
+            radius: implicitWidth / 2
+            color: control.pressed ? "white" : UISettings.fgMain
+            border.width: 1
+            border.color: UISettings.borderColorDark
         }
 
     Rectangle
     {
         anchors.fill: parent
         z: 3
-        color: "black"
-        opacity: 0.6
+        color: UISettings.bgStrong
+        opacity: 0.65
         visible: !parent.enabled
     }
 }

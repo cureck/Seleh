@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): restyled.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -49,21 +51,24 @@ Dialog
         Label
         {
             text: control.title
-            color: "white"
+            color: UISettings.fgMain
             visible: control.title
             elide: Label.ElideRight
             font.family: UISettings.robotoFontName
             font.pixelSize: UISettings.textSizeDefault
             font.bold: true
-            padding: 12
+            padding: 14
             background:
-                Rectangle
+                Item
                 {
-                    color: UISettings.sectionHeader
-                    x: 2
-                    y: 2
-                    width: parent.width - 4
-                    height: parent.height - 2
+                    Rectangle
+                    {
+                        x: 1
+                        y: parent.height - 1
+                        width: parent.width - 2
+                        height: 1
+                        color: UISettings.borderSoft
+                    }
                 }
         }
 
@@ -71,8 +76,9 @@ Dialog
         Rectangle
         {
             color: UISettings.bgMedium
+            radius: UISettings.radiusLarge
             border.color: UISettings.bgLight
-            border.width: 2
+            border.width: 1
 
             focus: true
             Keys.onPressed: (event) =>
@@ -126,10 +132,7 @@ Dialog
                 Rectangle
                 {
                     implicitHeight: UISettings.iconSizeDefault
-                    color: UISettings.bgMedium
-                    x: 2
-                    y: 2
-                    width: parent.width - 4
+                    color: "transparent"
                 }
 
             delegate:
@@ -157,11 +160,16 @@ Dialog
                     background:
                         Rectangle
                         {
-                            color: buttonControl.hovered ?
-                                       buttonControl.down ? UISettings.highlightPressed : UISettings.highlight : UISettings.bgLight
+                            property bool primary: buttonControl.DialogButtonBox.buttonRole === DialogButtonBox.AcceptRole
+                                                   || buttonControl.DialogButtonBox.buttonRole === DialogButtonBox.YesRole
+                                                   || buttonControl.DialogButtonBox.buttonRole === DialogButtonBox.ApplyRole
+                            color: buttonControl.down ? UISettings.highlightPressed
+                                   : primary ? (buttonControl.hovered ? Qt.lighter(UISettings.highlight, 1.12) : UISettings.highlight)
+                                             : (buttonControl.hovered ? UISettings.bgHover : UISettings.bgControl)
                             opacity: enabled ? 1 : 0.3
-                            border.color: UISettings.bgStrong
-                            border.width: 2
+                            radius: UISettings.radius
+                            border.color: primary ? UISettings.highlight : UISettings.borderSoft
+                            border.width: 1
                         }
                 }
         }

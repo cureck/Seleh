@@ -73,7 +73,8 @@ int main(int argc, char *argv[])
     printVersion();
 
     QCommandLineParser parser;
-    parser.setApplicationDescription("Q Light Controller Plus");
+    // Selah: application description
+    parser.setApplicationDescription("Selah - lighting control, built on Q Light Controller Plus");
 
     parser.addHelpOption();
     parser.addVersionOption();

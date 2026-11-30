@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): restyled.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -32,9 +34,7 @@ ScrollBar
     background:
         Rectangle
         {
-            color: UISettings.bgMedium
-            border.width: 1
-            border.color: UISettings.bgMedium
+            color: "transparent"
         }
 
     contentItem:
@@ -42,14 +42,14 @@ ScrollBar
         {
             implicitWidth: UISettings.scrollBarWidth
             implicitHeight: UISettings.scrollBarWidth
-            color: (control.pressed ? UISettings.highlight : UISettings.bgControl)
+            color: "transparent"
 
             Rectangle
             {
-                anchors.centerIn: parent
-                width: control.orientation == Qt.Vertical ? parent.width * 0.8 : 5
-                height: control.orientation == Qt.Vertical ? 5 : parent.height * 0.8
-                color: UISettings.bgLight
+                anchors.fill: parent
+                anchors.margins: UISettings.scrollBarWidth * 0.22
+                radius: Math.min(width, height) / 2
+                color: control.pressed ? UISettings.highlight : (control.hovered ? UISettings.bgLighter : UISettings.bgLight)
             }
         }
 }

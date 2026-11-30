@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): restyled.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -71,7 +73,7 @@ Rectangle
                         anchors.top: parent.top
                         anchors.right: parent.right
                         faSource: FontAwesome.fa_xmark
-                        faColor: UISettings.bgControl
+                        faColor: UISettings.fgLight
                         tooltip: qsTr("Detach the current chaser")
                         onClicked: widgetRef.chaserID = -1
                     }
