@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): restyled.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -88,8 +90,8 @@ Rectangle
     /** Signal emitted when an external drag has been dropped */
     signal dragDropped(int xPos, int yPos, var dragEvent)
 
-    property color oddColor: "#2D84B0"
-    property color evenColor: "#2C58B0"
+    property color oddColor: "#3A6BE0"
+    property color evenColor: "#2F58B8"
 
     function calculateCellSize()
     {
@@ -155,7 +157,7 @@ Rectangle
             }
             else
             {
-                item.color = "#7F7F7F"
+                item.color = UISettings.bgControl
                 item.icon = ""
                 item.itemID = -1
             }
@@ -267,7 +269,7 @@ Rectangle
             delegate:
                 Rectangle
                 {
-                    color: "#7F7F7F"
+                    color: UISettings.bgControl
                     implicitHeight: cellSize
                     implicitWidth: cellSize
                     z: (gridSize.width * gridSize.height) - index
@@ -300,7 +302,7 @@ Rectangle
                         anchors.right: parent.right
                         height: labelsFontSize
                         label: index + 1
-                        labelColor: "black"
+                        labelColor: UISettings.fgLight
                         fontSize: labelsFontSize
                     }
 
