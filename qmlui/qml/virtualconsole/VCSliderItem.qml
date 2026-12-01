@@ -31,6 +31,10 @@ VCWidgetItem
     property VCSlider sliderObj: null
     property int sliderValue: sliderObj ? sliderObj.value : 0
     property int sliderMode: sliderObj ? sliderObj.sliderMode : VCSlider.Adjust
+    // Selah: a short slider that carries a colour or preset picker is drawn as one key.
+    // There is no room for a fader at that height, and the picker is what the widget is for
+    property bool pickerKey: sliderObj ? (sliderObj.clickAndGoType !== VCSlider.CnGNone &&
+                                          height < UISettings.iconSizeDefault * 3) : false
 
     radius: UISettings.radius * 1.5
     onSliderObjChanged: setCommonProperties(sliderObj)
@@ -93,6 +97,7 @@ VCWidgetItem
         // value text box
         Text
         {
+            visible: !sliderRoot.pickerKey
             Layout.alignment: Qt.AlignHCenter
             height: UISettings.listItemHeight
             font: sliderObj ? sliderObj.font : Qt.font({ family: UISettings.robotoFontName })
@@ -105,7 +110,7 @@ VCWidgetItem
         QLCPlusFader
         {
             id: slFader
-            visible: sliderObj ? sliderObj.widgetStyle === VCSlider.WSlider : false
+            visible: sliderObj ? (sliderObj.widgetStyle === VCSlider.WSlider && !sliderRoot.pickerKey) : false
             enabled: visible && !sliderObj.isDisabled
             Layout.alignment: Qt.AlignHCenter
             Layout.fillHeight: true
@@ -130,7 +135,7 @@ VCWidgetItem
         QLCPlusKnob
         {
             id: slKnob
-            visible: sliderObj ? sliderObj.widgetStyle === VCSlider.WKnob : false
+            visible: sliderObj ? (sliderObj.widgetStyle === VCSlider.WKnob && !sliderRoot.pickerKey) : false
             enabled: visible && !sliderObj.isDisabled
             Layout.alignment: Qt.AlignHCenter
             Layout.fillHeight: true
@@ -147,6 +152,7 @@ VCWidgetItem
         {
             id: sliderText
             //width: sliderRoot.width
+            visible: !sliderRoot.pickerKey
             Layout.fillWidth: true
             height: UISettings.listItemHeight
             font: sliderObj ? sliderObj.font : Qt.font({ family: UISettings.robotoFontName })
@@ -212,8 +218,17 @@ VCWidgetItem
             visible: cngType
             enabled: sliderObj ? !sliderObj.isDisabled : true
             width: UISettings.iconSizeDefault * 1.2
-            height: width
+            height: sliderRoot.pickerKey ? UISettings.iconSizeDefault * 0.5 : width
             Layout.alignment: Qt.AlignHCenter
+            Layout.fillWidth: sliderRoot.pickerKey
+            Layout.fillHeight: sliderRoot.pickerKey
+            bgColor: sliderRoot.pickerKey ? UISettings.bgLight : UISettings.bgControl
+
+            // as a key, the colour in use is a bar along the bottom edge and the name sits above it
+            property real swatchMargin: 5
+            property real swatchBar: Math.max(6, Math.round(height * 0.16))
+            property real swatchY: sliderRoot.pickerKey ? height - swatchMargin - swatchBar : swatchMargin
+            property real swatchHeight: sliderRoot.pickerKey ? swatchBar : height - swatchMargin * 2
 
             property int cngType: sliderObj ? sliderObj.clickAndGoType : VCSlider.CnGNone
             property string cngResource: sliderObj ? sliderObj.cngPresetResource : ""
@@ -257,8 +272,10 @@ VCWidgetItem
             MultiColorBox
             {
                 id: colorPreviewBox
-                anchors.fill: parent
-                anchors.margins: 5
+                x: clickAndGoButton.swatchMargin
+                y: clickAndGoButton.swatchY
+                width: parent.width - clickAndGoButton.swatchMargin * 2
+                height: clickAndGoButton.swatchHeight
                 primary: sliderObj ? sliderObj.cngPrimaryColor : "black"
                 secondary: sliderObj ? sliderObj.cngSecondaryColor : "black"
 
@@ -275,14 +292,31 @@ VCWidgetItem
             {
                 id: presetPreviewBox
                 visible: false
-                anchors.fill: parent
-                anchors.margins: 5
+                x: clickAndGoButton.swatchMargin
+                y: clickAndGoButton.swatchY
+                width: parent.width - clickAndGoButton.swatchMargin * 2
+                height: clickAndGoButton.swatchHeight
 
                 Image
                 {
                     id: presetImageBox
                     anchors.fill: parent
                 }
+            }
+
+            Text
+            {
+                visible: sliderRoot.pickerKey
+                x: clickAndGoButton.swatchMargin
+                y: 0
+                width: parent.width - clickAndGoButton.swatchMargin * 2
+                height: clickAndGoButton.swatchY
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                elide: Text.ElideRight
+                font: sliderObj ? sliderObj.font : Qt.font({ family: UISettings.robotoFontName })
+                text: sliderObj ? sliderObj.caption : ""
+                color: UISettings.fgMain
             }
 
             Loader

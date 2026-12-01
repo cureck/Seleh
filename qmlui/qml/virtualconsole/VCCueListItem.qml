@@ -39,7 +39,7 @@ VCWidgetItem
     property real progressValue: 0
 
     // the transport grows with the widget, so it can be sized for fingers
-    property real transportHeight: Math.max(UISettings.iconSizeMedium, Math.min(height * 0.15, UISettings.iconSizeDefault * 2.4))
+    property real transportHeight: Math.max(UISettings.iconSizeMedium, Math.min(height * 0.15, UISettings.iconSizeDefault * 2.1))
     property string progressText: ""
     clip: true
     defaultSurface: UISettings.bgStrong

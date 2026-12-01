@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): restyled.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -28,8 +30,19 @@ VCWidgetItem
 {
     id: animationRoot
     property VCAnimation animationObj: null
-
     clip: true
+
+    // side of a swatch and height of a preset key: sized for touch
+    property real keySize: UISettings.iconSizeDefault * 1.2
+    // width available to a row of preset keys. Taken from the widget itself and not from the
+    // Flow, whose own size depends on the keys (that would be a layout loop)
+    property real presetRowWidth: Math.max(0, animationRoot.width - UISettings.radius * 3)
+    // named presets share the row evenly: as many as fit at a finger-sized width, four at most
+    property real presetGap: UISettings.radius * 1.5
+    property int presetsPerRow: Math.max(1, Math.min(4, Math.floor((presetRowWidth + presetGap) /
+                                                                   (UISettings.iconSizeDefault * 2 + presetGap))))
+    property real presetKeyWidth: Math.max(UISettings.iconSizeDefault,
+                                           Math.floor((presetRowWidth - presetGap * (presetsPerRow - 1)) / presetsPerRow) - 1)
 
     function colorControlVisible(index)
     {
@@ -93,6 +106,9 @@ VCWidgetItem
     {
         id: itemsLayout
         anchors.fill: parent
+        anchors.margins: UISettings.radius * 1.5
+        columnSpacing: UISettings.radius * 1.5
+        rowSpacing: UISettings.radius * 1.5
         enabled: animationObj ? !animationObj.isDisabled : true
 
         // color tools are reparented to the page, so hide them explicitly
@@ -132,15 +148,15 @@ VCWidgetItem
             verticalAlignment: Text.AlignVCenter
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.Wrap
-            lineHeight: 0.8
-            color: animationObj ? animationObj.foregroundColor : "#111"
+            lineHeight: 0.95
+            color: animationRoot.textColor
         }
 
         RowLayout
         {
             Layout.fillWidth: true
-            height: UISettings.iconSizeDefault
-
+            height: animationRoot.keySize
+            spacing: UISettings.radius * 1.5
             Repeater
             {
                 id: colorsRepeater
@@ -149,7 +165,7 @@ VCWidgetItem
                 delegate: Item
                 {
                     required property int index
-                    width: UISettings.iconSizeDefault
+                    width: animationRoot.keySize
                     height: width
                     visible: animationRoot.colorControlVisible(index)
                     property alias colorTool: picker
@@ -158,9 +174,9 @@ VCWidgetItem
                     {
                         id: colorButton
                         anchors.fill: parent
-                        radius: 5
-                        border.color: colorMouseArea.containsMouse ? "white" : UISettings.bgLight
-                        border.width: 2
+                        radius: UISettings.radius * 1.5
+                        border.color: colorMouseArea.containsMouse ? "white" : UISettings.bgLighter
+                        border.width: 1
                         color: animationObj && animationObj.colors.length > index ? animationObj.colors[index] : "transparent"
 
                         MouseArea
@@ -197,7 +213,7 @@ VCWidgetItem
         {
             id: algoCombo
             Layout.fillWidth: true
-            height: UISettings.listItemHeight
+            height: animationRoot.keySize * 0.9
             visible: animationObj ? animationObj.visibilityMask & VCAnimation.PresetCombo : true
             textRole: ""
             model: animationObj ? animationObj.algorithms : null
@@ -214,7 +230,7 @@ VCWidgetItem
             id: presetsFlow
             Layout.fillWidth: true
             Layout.columnSpan: itemsLayout.columns
-            spacing: 3
+            spacing: UISettings.radius * 1.5
             visible: animationObj && animationObj.presetsList.length > 0
 
             Repeater
@@ -244,15 +260,19 @@ VCWidgetItem
         {
             property var presetData
 
-            // color presets are square swatches, label presets (Text/Animation) are wider
+            // colour presets are square swatches; named presets share the row width evenly,
+            // so they are large enough for a finger
             width: (presetData && presetData.colorIndex >= 0)
-                   ? UISettings.iconSizeDefault : UISettings.iconSizeDefault * 2
-            height: UISettings.iconSizeDefault
+                   ? animationRoot.keySize
+                   : animationRoot.presetKeyWidth
+            height: animationRoot.keySize
+            radius: UISettings.radius * 1.5
             label: presetData ? animationRoot.presetButtonLabel(presetData) : ""
             bgColor: (presetData && presetData.colorIndex >= 0 && presetData.color)
-                     ? presetData.color : UISettings.bgControl
-            border.color: (presetData && presetData.active) ? "white" : UISettings.bgLight
-            border.width: (presetData && presetData.active) ? 2 : 1
+                     ? presetData.color : UISettings.bgLight
+            // the running preset is marked in the warm accent, like a lit key
+            border.color: (presetData && presetData.active) ? UISettings.accent : UISettings.borderSoft
+            border.width: (presetData && presetData.active) ? Math.max(3, UISettings.radius * 0.75) : 1
 
             onClicked:
             {

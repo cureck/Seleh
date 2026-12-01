@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): restyled.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -29,6 +31,14 @@ VCWidgetItem
 {
     id: xyPadRoot
     property VCXYPad xyPadObj: null
+    // Selah: preset keys are sized from the widget and not from their Flow, whose own
+    // size depends on the keys (that would be a layout loop)
+    property real presetGap: UISettings.radius * 1.5
+    property real presetRowWidth: Math.max(0, width - 10)
+    property int presetsPerRow: Math.max(1, Math.min(5, Math.floor((presetRowWidth + presetGap) /
+                                                                   (UISettings.iconSizeDefault * 3 + presetGap))))
+    property real presetKeyWidth: Math.max(UISettings.iconSizeDefault,
+                                           Math.floor((presetRowWidth - presetGap * (presetsPerRow - 1)) / presetsPerRow) - 1)
     property point currPosition: xyPadObj ? xyPadObj.currentPosition : Qt.point(0, 0)
     property point horizRange: xyPadObj ? xyPadObj.horizontalRange : Qt.point(0, 255)
     property point vertRange: xyPadObj ? xyPadObj.verticalRange : Qt.point(0, 255)
@@ -598,25 +608,32 @@ VCWidgetItem
 
         Flow
         {
+            id: presetsFlow
             Layout.row: 3
             Layout.column: 0
             Layout.columnSpan: itemsLayout.columns
             Layout.fillWidth: true
-            spacing: 4
+            spacing: xyPadRoot.presetGap
             visible: xyPadObj && xyPadObj.presetsList && xyPadObj.presetsList.length > 0
 
             Repeater
             {
                 model: xyPadObj ? xyPadObj.presetsList : []
 
+                // Selah: finger-sized keys that share the row evenly; the preset in use
+                // carries the warm ring, like a lit key
                 GenericButton
                 {
-                    height: UISettings.listItemHeight
-                    width: Math.max(Math.ceil(height * 1.2), contentWidth + 5)
+                    height: UISettings.iconSizeDefault * 0.95
+                    width: xyPadRoot.presetKeyWidth
+                    radius: UISettings.radius * 1.5
                     iconSource: xyPadRoot.presetIcon(modelData.typeString)
+                    iconSize: Math.round(UISettings.iconSizeDefault * 0.42)
                     label: modelData.name
-                    fontSize: Math.round(UISettings.textSizeDefault * 0.8)
-                    bgColor: modelData.active ? UISettings.highlight : UISettings.bgControl
+                    fontSize: Math.round(UISettings.textSizeDefault * 0.85)
+                    bgColor: UISettings.bgLight
+                    border.color: modelData.active ? UISettings.accent : UISettings.borderSoft
+                    border.width: modelData.active ? Math.max(3, UISettings.radius * 0.75) : 1
                     onClicked:
                     {
                         if (xyPadObj)

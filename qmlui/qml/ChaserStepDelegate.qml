@@ -197,6 +197,7 @@ Rectangle
         RobotoText
         {
             id: fadeInText
+            visible: col3Width > 1
             width: col3Width
             height: parent.height
             label: stepFadeIn
@@ -205,11 +206,14 @@ Rectangle
             wrapText: true
             textHAlign: Text.AlignHCenter
         }
-        Rectangle { height: parent.height; width: screenPixelDensity * UISettings.scalingFactor * 0.6; color: UISettings.fgMedium }
+        // Selah: a column closed to zero width is left out, with its divider
+        // (the widths passed in are the header widths plus one)
+        Rectangle { visible: col3Width > 1; height: parent.height; width: screenPixelDensity * UISettings.scalingFactor * 0.6; color: UISettings.fgMedium }
 
         RobotoText
         {
             id: holdText
+            visible: col4Width > 1
             width: col4Width
             height: parent.height
             label: stepHold
@@ -218,11 +222,12 @@ Rectangle
             wrapText: true
             textHAlign: Text.AlignHCenter
         }
-        Rectangle { height: parent.height; width: screenPixelDensity * UISettings.scalingFactor * 0.6; color: UISettings.fgMedium }
+        Rectangle { visible: col4Width > 1; height: parent.height; width: screenPixelDensity * UISettings.scalingFactor * 0.6; color: UISettings.fgMedium }
 
         RobotoText
         {
             id: fadeOutText
+            visible: col5Width > 1
             width: col5Width
             height: parent.height
             label: stepFadeOut
@@ -231,11 +236,12 @@ Rectangle
             wrapText: true
             textHAlign: Text.AlignHCenter
         }
-        Rectangle { height: parent.height; width: screenPixelDensity * UISettings.scalingFactor * 0.6; color: UISettings.fgMedium }
+        Rectangle { visible: col5Width > 1; height: parent.height; width: screenPixelDensity * UISettings.scalingFactor * 0.6; color: UISettings.fgMedium }
 
         RobotoText
         {
             id: durationText
+            visible: col6Width > 1
             width: col6Width
             height: parent.height
             label: stepDuration
@@ -244,13 +250,14 @@ Rectangle
             wrapText: true
             textHAlign: Text.AlignHCenter
         }
-        Rectangle { height: parent.height; width: screenPixelDensity * UISettings.scalingFactor * 0.6; color: UISettings.fgMedium }
+        Rectangle { visible: col6Width > 1; height: parent.height; width: screenPixelDensity * UISettings.scalingFactor * 0.6; color: UISettings.fgMedium }
 
         RobotoText
         {
             id: noteText
             width: stepDelegate.width - x
             height: parent.height
+            leftMargin: UISettings.radius
             label: stepNote
             labelColor: stepDelegate.labelColor
             fontSize: labelFontSize

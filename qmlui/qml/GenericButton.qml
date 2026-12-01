@@ -35,6 +35,7 @@ Rectangle
 
     property bool useFontawesome: false // false means Roboto, true means FontAwesome
     property int fontSize: UISettings.textSizeDefault
+    property bool fontBold: false
     property string iconSource: ""
     property int iconSize: Math.max(12, Math.floor(height * 0.55))
     property int iconPadding: 6
@@ -96,6 +97,7 @@ Rectangle
         color: fgColor
         font.family: useFontawesome ? UISettings.fontAwesomeFontName : UISettings.robotoFontName
         font.pixelSize: fontSize
+        font.bold: fontBold
         horizontalAlignment: leftIcon.visible ? Text.AlignLeft : Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight

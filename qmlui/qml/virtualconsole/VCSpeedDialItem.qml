@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): restyled.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -31,7 +33,6 @@ VCWidgetItem
     property VCSpeedDial speedObj: null
     property int vMask: speedObj ? speedObj.visibilityMask : VCSpeedDial.Nothing
 
-    property color activeColor: "green"
     property var speedLabels: [ "", "", "1/16", "1/8", "1/4", "1/2", "1", "2", "4", "8", "16" ]
 
     property int currTime: speedObj ? speedObj.currentTime : 0
@@ -87,7 +88,7 @@ VCWidgetItem
         onTriggered:
         {
             if (tapButton.border.color == UISettings.bgMedium)
-                tapButton.border.color = "#00FF00"
+                tapButton.border.color = UISettings.accent
             else
                 tapButton.border.color = UISettings.bgMedium
         }
@@ -108,38 +109,75 @@ VCWidgetItem
         }
     }
 
+    // Selah: laid out for touch. Tap is the control used most, so it takes the full width and
+    // the most height. The factors and the multiplier row share four equal columns under it.
+    property real pad: UISettings.radius * 1.5
+    property real keyHeight: UISettings.iconSizeDefault * 1.1
+    property real keyFontSize: speedObj ? Math.max(UISettings.textSizeDefault, speedObj.font.pixelSize)
+                                        : UISettings.textSizeDefault
+    property real cellWidth: Math.max(1, Math.floor((width - pad * 5) / 4))
+    property real ringWidth: Math.max(3, UISettings.radius * 0.75)
+
+    component SpeedKey : GenericButton
+    {
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+        Layout.preferredWidth: speedRoot.cellWidth
+        Layout.preferredHeight: speedRoot.keyHeight
+        Layout.minimumHeight: UISettings.iconSizeDefault * 0.6
+        radius: UISettings.radius * 1.5
+        fontSize: speedRoot.keyFontSize
+        fontBold: true
+        bgColor: UISettings.bgLight
+    }
+
+    // a beat factor: the one in use carries the warm ring, like a lit key
+    component FactorKey : SpeedKey
+    {
+        property int factor: VCSpeedDial.One
+        property bool isCurrent: speedObj ? speedObj.currentFactor === factor : false
+
+        visible: vMask & VCSpeedDial.Beats
+        border.color: isCurrent ? UISettings.accent : UISettings.borderSoft
+        border.width: isCurrent ? speedRoot.ringWidth : 1
+        onClicked: if (speedObj) speedObj.currentFactor = factor
+    }
+
     GridLayout
     {
         id: itemsLayout
         anchors.fill: parent
+        anchors.margins: speedRoot.pad
+        columnSpacing: speedRoot.pad
+        rowSpacing: speedRoot.pad
         enabled: speedObj ? !speedObj.isDisabled : true
 
-        columns: tapButton.visible ? 6 : 4
+        columns: 4
 
-        // row 1 widget name text box
+        // widget name
         Text
         {
             visible: (speedObj && speedObj.caption.length) ? true : false
             Layout.columnSpan: itemsLayout.columns
             Layout.fillWidth: true
-            height: UISettings.listItemHeight
             font: speedObj ? speedObj.font : Qt.font({ family: UISettings.robotoFontName })
             text: speedObj ? speedObj.caption : ""
-            color: speedObj ? speedObj.foregroundColor : "white"
+            color: speedRoot.textColor
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
+            elide: Text.ElideRight
         }
 
-        // row 2
+        // rotary dial
         QLCPlusKnob
         {
             property int lastValue: 0
             property int threshold: 50
 
-            Layout.columnSpan: tapButton.visible ? 4 : itemsLayout.columns
-            Layout.rowSpan: tapButton.visible ? 2 : 1
+            Layout.columnSpan: itemsLayout.columns
             Layout.fillWidth: true
             Layout.fillHeight: true
+            Layout.preferredHeight: speedRoot.keyHeight * 3
             visible: vMask & VCSpeedDial.Dial
             drawOuterLevel: false
             from: 0
@@ -167,71 +205,19 @@ VCWidgetItem
             onMoved: updateCurrentTime()
         }
 
-        GenericButton
-        {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            label: "1/16"
-            visible: vMask & VCSpeedDial.Beats
-            bgColor: speedObj ? (speedObj.currentFactor === VCSpeedDial.OneSixteenth ? speedRoot.activeColor : UISettings.bgControl) : UISettings.bgControl
-            onClicked:
-            {
-                if (speedObj)
-                    speedObj.currentFactor = VCSpeedDial.OneSixteenth
-            }
-        }
-
-        GenericButton
-        {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            label: "1/8"
-            visible: vMask & VCSpeedDial.Beats
-            bgColor: speedObj ? (speedObj.currentFactor === VCSpeedDial.OneEighth ? speedRoot.activeColor : UISettings.bgControl) : UISettings.bgControl
-            onClicked:
-            {
-                if (speedObj)
-                    speedObj.currentFactor = VCSpeedDial.OneEighth
-            }
-        }
-
-        GenericButton
-        {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            label: "1/4"
-            visible: vMask & VCSpeedDial.Beats
-            bgColor: speedObj ? (speedObj.currentFactor === VCSpeedDial.OneFourth ? speedRoot.activeColor : UISettings.bgControl) : UISettings.bgControl
-            onClicked:
-            {
-                if (speedObj)
-                    speedObj.currentFactor = VCSpeedDial.OneFourth
-            }
-        }
-
-        GenericButton
-        {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            label: "1/2"
-            visible: vMask & VCSpeedDial.Beats
-            bgColor: speedObj ? (speedObj.currentFactor === VCSpeedDial.Half ? speedRoot.activeColor : UISettings.bgControl) : UISettings.bgControl
-            onClicked:
-            {
-                if (speedObj)
-                    speedObj.currentFactor = VCSpeedDial.Half
-            }
-        }
-
-        GenericButton
+        // tap: the ring blinks in the tapped tempo
+        SpeedKey
         {
             id: tapButton
-            Layout.columnSpan: vMask === VCSpeedDial.Tap ? itemsLayout.columns : 2
-            Layout.rowSpan: 2
-            Layout.fillHeight: true
-            Layout.fillWidth: true
+            Layout.columnSpan: itemsLayout.columns
+            Layout.preferredWidth: -1
+            Layout.preferredHeight: speedRoot.keyHeight * 2.4
+            Layout.minimumHeight: UISettings.iconSizeDefault
 
-            label: "TAP"
+            label: qsTr("Tap")
+            fontSize: speedRoot.keyFontSize * 1.6
+            border.width: speedRoot.ringWidth
+            border.color: UISettings.bgMedium
             visible: vMask & VCSpeedDial.Tap
 
             onClicked: function(mouseButton)
@@ -250,64 +236,17 @@ VCWidgetItem
             }
         }
 
-        // row 3
-        GenericButton
-        {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            label: "2"
-            visible: vMask & VCSpeedDial.Beats
-            bgColor: speedObj ? (speedObj.currentFactor === VCSpeedDial.Two ? speedRoot.activeColor : UISettings.bgControl) : UISettings.bgControl
-            onClicked:
-            {
-                if (speedObj)
-                    speedObj.currentFactor = VCSpeedDial.Two
-            }
-        }
+        // beat factors
+        FactorKey { label: "1/16"; factor: VCSpeedDial.OneSixteenth }
+        FactorKey { label: "1/8"; factor: VCSpeedDial.OneEighth }
+        FactorKey { label: "1/4"; factor: VCSpeedDial.OneFourth }
+        FactorKey { label: "1/2"; factor: VCSpeedDial.Half }
+        FactorKey { label: "2"; factor: VCSpeedDial.Two }
+        FactorKey { label: "4"; factor: VCSpeedDial.Four }
+        FactorKey { label: "8"; factor: VCSpeedDial.Eight }
+        FactorKey { label: "16"; factor: VCSpeedDial.Sixteen }
 
-        GenericButton
-        {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            label: "4"
-            visible: vMask & VCSpeedDial.Beats
-            bgColor: speedObj ? (speedObj.currentFactor === VCSpeedDial.Four ? speedRoot.activeColor : UISettings.bgControl) : UISettings.bgControl
-            onClicked:
-            {
-                if (speedObj)
-                    speedObj.currentFactor = VCSpeedDial.Four
-            }
-        }
-
-        GenericButton
-        {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            label: "8"
-            visible: vMask & VCSpeedDial.Beats
-            bgColor: speedObj ? (speedObj.currentFactor === VCSpeedDial.Eight ? speedRoot.activeColor : UISettings.bgControl) : UISettings.bgControl
-            onClicked:
-            {
-                if (speedObj)
-                    speedObj.currentFactor = VCSpeedDial.Eight
-            }
-        }
-
-        GenericButton
-        {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            label: "16"
-            visible: vMask & VCSpeedDial.Beats
-            bgColor: speedObj ? (speedObj.currentFactor === VCSpeedDial.Sixteen ? speedRoot.activeColor : UISettings.bgControl) : UISettings.bgControl
-            onClicked:
-            {
-                if (speedObj)
-                    speedObj.currentFactor = VCSpeedDial.Sixteen
-            }
-        }
-
-        // row 4
+        // time fields
         RowLayout
         {
             visible: vMask & VCSpeedDial.Hours | vMask & VCSpeedDial.Minutes | vMask & VCSpeedDial.Seconds | vMask & VCSpeedDial.Milliseconds
@@ -357,11 +296,9 @@ VCWidgetItem
             }
         }
 
-        // row 5
-        GenericButton
+        // multiplier row: slower, the factor and time in use, faster, back to 1x
+        SpeedKey
         {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
             label: "-"
             visible: vMask & VCSpeedDial.Multipliers
             onClicked:
@@ -371,20 +308,45 @@ VCWidgetItem
             }
         }
 
-        RobotoText
+        Item
         {
-            Layout.columnSpan: 2
             Layout.fillWidth: true
             Layout.fillHeight: true
-            textHAlign: Text.AlignHCenter
-            label: speedObj ? speedLabels[speedObj.currentFactor] + "x\n" + TimeUtils.timeToQlcString(speedObj.currentTime, QLCFunction.Time) : ""
+            Layout.preferredWidth: speedRoot.cellWidth
+            Layout.preferredHeight: speedRoot.keyHeight
             visible: vMask & VCSpeedDial.Multipliers
+
+            Column
+            {
+                anchors.centerIn: parent
+                width: parent.width
+
+                Text
+                {
+                    width: parent.width
+                    horizontalAlignment: Text.AlignHCenter
+                    font.family: UISettings.robotoFontName
+                    font.pixelSize: speedRoot.keyFontSize
+                    font.bold: true
+                    color: speedRoot.textColor
+                    text: speedObj ? speedLabels[speedObj.currentFactor] + "x" : ""
+                }
+                Text
+                {
+                    width: parent.width
+                    horizontalAlignment: Text.AlignHCenter
+                    font.family: UISettings.robotoFontName
+                    font.pixelSize: speedRoot.keyFontSize * 0.8
+                    fontSizeMode: Text.HorizontalFit
+                    minimumPixelSize: 9
+                    color: UISettings.fgMedium
+                    text: speedObj ? TimeUtils.timeToQlcString(speedObj.currentTime, QLCFunction.Time) : ""
+                }
+            }
         }
 
-        GenericButton
+        SpeedKey
         {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
             label: "+"
             visible: vMask & VCSpeedDial.Multipliers
             onClicked:
@@ -394,12 +356,9 @@ VCWidgetItem
             }
         }
 
-        IconButton
+        SpeedKey
         {
-            Layout.columnSpan: 2
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            faSource: FontAwesome.fa_xmark
+            label: "1x"
             visible: vMask & VCSpeedDial.Multipliers
             onClicked:
             {
@@ -407,10 +366,11 @@ VCWidgetItem
                     speedObj.currentFactor = VCSpeedDial.One
             }
         }
-        GenericButton
+
+        SpeedKey
         {
             Layout.columnSpan: itemsLayout.columns
-            Layout.fillWidth: true
+            Layout.preferredWidth: -1
             label: qsTr("Apply")
             visible: vMask & VCSpeedDial.Apply
             onClicked:
@@ -424,7 +384,7 @@ VCWidgetItem
         {
             Layout.columnSpan: itemsLayout.columns
             Layout.fillWidth: true
-            spacing: 4
+            spacing: speedRoot.pad
             visible: speedObj && speedObj.presetsList && speedObj.presetsList.length > 0
 
             Repeater
@@ -433,11 +393,16 @@ VCWidgetItem
 
                 GenericButton
                 {
-                    height: UISettings.listItemHeight
-                    width: Math.max(UISettings.iconSizeDefault * 3, implicitWidth)
+                    property bool isCurrent: speedObj && speedObj.currentTime === modelData.value
+
+                    height: speedRoot.keyHeight
+                    width: Math.max(UISettings.iconSizeDefault * 2, contentWidth + speedRoot.pad * 3)
+                    radius: UISettings.radius * 1.5
+                    fontSize: speedRoot.keyFontSize
                     label: modelData.name
-                    bgColor: speedObj && speedObj.currentTime === modelData.value ?
-                                speedRoot.activeColor : UISettings.bgControl
+                    bgColor: UISettings.bgLight
+                    border.color: isCurrent ? UISettings.accent : UISettings.borderSoft
+                    border.width: isCurrent ? speedRoot.ringWidth : 1
                     onClicked:
                     {
                         if (speedObj)
