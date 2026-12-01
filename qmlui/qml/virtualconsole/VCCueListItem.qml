@@ -4,7 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
-  Modified for Selah (2026): restyled.
+  Modified for Selah (2026): restyled; a tap on a cue arms it as the next
+  one for GO; optional record keys.
 
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
@@ -25,6 +26,7 @@ import QtQuick.Controls
 import QtQuick.Controls.Basic
 
 import org.qlcplus.classes 1.0
+import "."
 
 VCWidgetItem
 {
@@ -41,6 +43,124 @@ VCWidgetItem
     // the transport grows with the widget, so it can be sized for fingers
     property real transportHeight: Math.max(UISettings.iconSizeMedium, Math.min(height * 0.15, UISettings.iconSizeDefault * 2.1))
     property string progressText: ""
+
+    /* Selah: record keys (Update cue, New cue, Clear) */
+    property bool recordKeys: cueListObj ? cueListObj.recordEnabled : false
+    property real recordHeight: Math.max(UISettings.iconSizeMedium, transportHeight * 0.8)
+    property string recordNote: ""
+
+    function showRecordNote(text)
+    {
+        recordNote = text
+        recordNoteTimer.restart()
+    }
+
+    function recordBlocked()
+    {
+        var reason = cueListObj.recordBlockReason()
+        if (reason === "")
+            return false
+
+        recordPopups.item.info.message = reason
+        recordPopups.item.info.open()
+        return true
+    }
+
+    Timer
+    {
+        id: recordNoteTimer
+        interval: 3000
+        onTriggered: cueListRoot.recordNote = ""
+    }
+
+    Loader
+    {
+        id: recordPopups
+        active: cueListRoot.recordKeys
+        sourceComponent:
+            Item
+            {
+                property alias info: infoPopup
+                property alias update: updatePopup
+                property alias add: addPopup
+
+                CustomPopupDialog
+                {
+                    id: infoPopup
+                    parent: Overlay.overlay
+                    width: UISettings.bigItemHeight * 6
+                    title: qsTr("Not saved")
+                    standardButtons: Dialog.Ok
+                }
+
+                CustomPopupDialog
+                {
+                    id: updatePopup
+                    parent: Overlay.overlay
+                    width: UISettings.bigItemHeight * 6
+                    title: qsTr("Update cue")
+                    standardButtons: Dialog.Ok | Dialog.Cancel
+
+                    property int cueIndex: -1
+
+                    onAccepted:
+                    {
+                        if (cueListObj.playbackIndex !== cueIndex)
+                            return
+                        if (cueListObj.updateRunningStep())
+                            cueListRoot.showRecordNote(qsTr("Cue %1 updated. Save the project to keep it.").arg(cueIndex + 1))
+                    }
+                }
+
+                CustomPopupDialog
+                {
+                    id: addPopup
+                    parent: Overlay.overlay
+                    width: UISettings.bigItemHeight * 6
+                    title: qsTr("New cue")
+                    standardButtons: Dialog.Ok | Dialog.Cancel
+
+                    property string place: ""
+
+                    function ask(name, where)
+                    {
+                        place = where
+                        nameBox.text = name
+                        open()
+                        nameBox.selectAndFocus()
+                    }
+
+                    onAccepted:
+                    {
+                        var idx = cueListObj.addStepFromOutput(nameBox.text)
+                        if (idx < 0)
+                            return
+                        chWidget.scrollToItem(idx)
+                        cueListRoot.showRecordNote(qsTr("Cue %1 added. Save the project to keep it.").arg(idx + 1))
+                    }
+
+                    contentItem:
+                        ColumnLayout
+                        {
+                            spacing: UISettings.radius * 2
+
+                            RobotoText
+                            {
+                                Layout.fillWidth: true
+                                height: UISettings.listItemHeight
+                                label: addPopup.place
+                            }
+                            CustomTextEdit
+                            {
+                                id: nameBox
+                                Layout.fillWidth: true
+                                height: UISettings.listItemHeight * 1.3
+                                onAccepted: addPopup.accept()
+                            }
+                        }
+                }
+            }
+    }
     clip: true
     defaultSurface: UISettings.bgStrong
 
@@ -181,7 +301,11 @@ VCWidgetItem
             liveColor: Qt.rgba(1, 0.70, 0.48, 0.22)
             liveMarkerColor: UISettings.accent
             playbackIndex: cueListObj ? cueListObj.playbackIndex : -1
-            nextIndex: sideFaderMode === VCCueList.Crossfade ? sideFaderLayout.nextStepIndex : -1
+            // Selah: the row GO fires next is marked, and a tap on a row arms it
+            armMode: true
+            nextIndex: cueListObj ? cueListObj.goIndex : -1
+            onStepTapped: (index) => { if (cueListObj) cueListObj.stepTapped(index) }
+            onStepDoubleTapped: (index) => { if (cueListObj) cueListObj.stepDoubleTapped(index) }
             //tempoType: chaserEditor.tempoType
             isRunning: playbackStatus === VCCueList.Playing ? true : false
             columnsWidths: cueListObj ? cueListObj.columnsWidths : []
@@ -247,7 +371,7 @@ VCWidgetItem
                 {
                     anchors.centerIn: parent
                     fontSize: UISettings.textSizeDefault * 0.6
-                    label: progressText
+                    label: cueListRoot.recordNote !== "" ? cueListRoot.recordNote : progressText
                 }
             }
         }
@@ -334,6 +458,67 @@ VCWidgetItem
                     anchors.fill: parent
                     onClicked: if (cueListObj) cueListObj.nextClicked()
                 }
+            }
+        }
+
+        // Selah: record keys. They act on the running cue.
+        Row
+        {
+            id: recordRow
+            visible: cueListRoot.recordKeys
+            Layout.fillWidth: true
+            Layout.preferredHeight: cueListRoot.recordHeight
+            spacing: UISettings.radius
+            enabled: cueListObj ? !cueListObj.isDisabled : true
+
+            property real keyWidth: (width - spacing * 2) / 3
+            property int keyFont: Math.min(UISettings.textSizeDefault, cueListRoot.recordHeight * 0.34)
+
+            GenericButton
+            {
+                width: recordRow.keyWidth
+                height: cueListRoot.recordHeight
+                label: qsTr("Update cue")
+                fontBold: true
+                fontSize: recordRow.keyFont
+                enabled: !cueListRoot.isStopped
+                onClicked:
+                {
+                    if (cueListRoot.recordBlocked())
+                        return
+                    var idx = cueListObj.playbackIndex
+                    var popup = recordPopups.item.update
+                    popup.cueIndex = idx
+                    popup.message = qsTr("Replace cue %1, \"%2\", with the look on stage now?").arg(idx + 1).arg(cueListObj.stepName(idx))
+                    popup.open()
+                }
+            }
+            GenericButton
+            {
+                width: recordRow.keyWidth
+                height: cueListRoot.recordHeight
+                label: qsTr("New cue")
+                fontBold: true
+                fontSize: recordRow.keyFont
+                onClicked:
+                {
+                    if (cueListRoot.recordBlocked())
+                        return
+                    var idx = cueListObj.playbackIndex
+                    var where = (cueListRoot.isStopped || idx < 0) ?
+                                qsTr("Name for the new cue. It is added at the end of the list.") :
+                                qsTr("Name for the new cue. It is added after cue %1, \"%2\".").arg(idx + 1).arg(cueListObj.stepName(idx))
+                    recordPopups.item.add.ask(cueListObj.suggestedStepName(), where)
+                }
+            }
+            GenericButton
+            {
+                width: recordRow.keyWidth
+                height: cueListRoot.recordHeight
+                label: qsTr("Clear")
+                fontBold: true
+                fontSize: recordRow.keyFont
+                onClicked: if (cueListObj) cueListObj.clearProgrammer()
             }
         }
     } // ColumnLayout

@@ -4,6 +4,9 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): a cue can be armed as the next one for GO,
+  and a cue list can record the look on stage into its cues.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -20,7 +23,15 @@
 #include <QXmlStreamReader>
 #include <QXmlStreamWriter>
 
+#include "inputoutputmap.h"
 #include "chasereditor.h"
+#include "universe.h"
+#include "vcbutton.h"
+#include "vcslider.h"
+#include "fixture.h"
+#include "vcframe.h"
+#include "scene.h"
+#include "doc.h"
 #include "vccuelist.h"
 #include "listmodel.h"
 #include "qlcmacros.h"
@@ -45,6 +56,9 @@ VCCueList::VCCueList(Doc *doc, QObject *parent)
     , m_nextStepIndex(-1)
     , m_primaryTop(true)
     , m_chaserID(Function::invalidId())
+    , m_tapAction(TapArm)
+    , m_armedIndex(-1)
+    , m_recordEnabled(false)
     , m_playbackIndex(-1)
     , m_timer(new QTimer())
 {
@@ -67,6 +81,14 @@ VCCueList::VCCueList(Doc *doc, QObject *parent)
             this, SLOT(slotFunctionRemoved(quint32)));
     connect(m_doc, SIGNAL(functionNameChanged(quint32)),
             this, SLOT(slotFunctionNameChanged(quint32)));
+
+    /* everything the GO key depends on */
+    connect(this, SIGNAL(armedIndexChanged()), this, SIGNAL(goIndexChanged()));
+    connect(this, SIGNAL(playbackIndexChanged(int)), this, SIGNAL(goIndexChanged()));
+    connect(this, SIGNAL(playbackStatusChanged()), this, SIGNAL(goIndexChanged()));
+    connect(this, SIGNAL(nextStepIndexChanged()), this, SIGNAL(goIndexChanged()));
+    connect(this, SIGNAL(nextPrevBehaviorChanged()), this, SIGNAL(goIndexChanged()));
+    connect(this, SIGNAL(stepsListChanged()), this, SIGNAL(goIndexChanged()));
 }
 
 VCCueList::~VCCueList()
@@ -572,6 +594,7 @@ void VCCueList::slotStepsListChanged(quint32 fid)
 {
     if (fid == m_chaserID)
     {
+        setArmedIndex(-1);
         ChaserEditor::updateStepsList(m_doc, chaser(), m_stepsList);
         emit stepsListChanged();
     }
@@ -882,6 +905,12 @@ void VCCueList::nextClicked()
 
     Tardis::instance()->enqueueAction(Tardis::VCCueListNextClicked, id(), QVariant(), QVariant());
 
+    if (m_armedIndex >= 0 && m_armedIndex < ch->stepsCount())
+    {
+        jumpToStep(m_armedIndex);
+        return;
+    }
+
     if (ch->isRunning())
     {
         if (ch->isPaused())
@@ -972,7 +1001,317 @@ void VCCueList::slotFunctionStopped(quint32 fid)
 
 void VCCueList::slotCurrentStepChanged(int stepNumber)
 {
+    if (stepNumber == m_armedIndex)
+        setArmedIndex(-1);
+
     setPlaybackIndex(stepNumber);
+}
+
+/*********************************************************************
+ * Selah: cue jump
+ *********************************************************************/
+
+VCCueList::TapAction VCCueList::tapAction() const
+{
+    return m_tapAction;
+}
+
+void VCCueList::setTapAction(TapAction action)
+{
+    if (m_tapAction == action)
+        return;
+
+    m_tapAction = action;
+    emit tapActionChanged();
+}
+
+int VCCueList::armedIndex() const
+{
+    return m_armedIndex;
+}
+
+void VCCueList::setArmedIndex(int index)
+{
+    Chaser *ch = chaser();
+    if (ch == nullptr || index < 0 || index >= ch->stepsCount())
+        index = -1;
+
+    if (m_armedIndex == index)
+        return;
+
+    m_armedIndex = index;
+    emit armedIndexChanged();
+}
+
+int VCCueList::goIndex() const
+{
+    Chaser *ch = chaser();
+    if (ch == nullptr || ch->stepsCount() == 0)
+        return -1;
+
+    if (m_armedIndex >= 0 && m_armedIndex < ch->stepsCount())
+        return m_armedIndex;
+
+    VCCueList *self = const_cast<VCCueList *>(this);
+
+    if (ch->isRunning())
+        return ch->isPaused() ? self->getNextIndex() : m_nextStepIndex;
+
+    switch (m_nextPrevBehavior)
+    {
+        case DefaultRunFirst:
+            return self->getFirstIndex();
+        case RunNext:
+        case Select:
+            return self->getNextIndex();
+        default:
+        break;
+    }
+
+    return -1;
+}
+
+void VCCueList::stepTapped(int index)
+{
+    if (isDisabled())
+        return;
+
+    if (m_tapAction == TapJump)
+        jumpToStep(index);
+    else
+        setArmedIndex(index == m_armedIndex ? -1 : index);
+}
+
+void VCCueList::stepDoubleTapped(int index)
+{
+    if (isDisabled())
+        return;
+
+    if (m_tapAction == TapArmDoubleJump)
+        jumpToStep(index);
+}
+
+void VCCueList::jumpToStep(int index)
+{
+    Chaser *ch = chaser();
+    if (ch == nullptr || index < 0 || index >= ch->stepsCount())
+        return;
+
+    setArmedIndex(-1);
+
+    if (ch->isRunning())
+    {
+        if (ch->isPaused())
+        {
+            setPlaybackIndex(index);
+            return;
+        }
+
+        ChaserAction action;
+        action.m_action = ChaserSetStepIndex;
+        action.m_stepIndex = index;
+        action.m_masterIntensity = intensity();
+        action.m_stepIntensity = getPrimaryIntensity();
+        action.m_fadeMode = getFadeMode();
+        ch->setAction(action);
+    }
+    else
+    {
+        startChaser(index);
+    }
+}
+
+/*********************************************************************
+ * Selah: record the look on stage
+ *********************************************************************/
+
+bool VCCueList::recordEnabled() const
+{
+    return m_recordEnabled;
+}
+
+void VCCueList::setRecordEnabled(bool enable)
+{
+    if (m_recordEnabled == enable)
+        return;
+
+    m_recordEnabled = enable;
+    emit recordEnabledChanged();
+}
+
+QString VCCueList::stepName(int index) const
+{
+    Chaser *ch = chaser();
+    if (ch == nullptr)
+        return QString();
+
+    ChaserStep *step = ch->stepAt(index);
+    Function *f = step != nullptr ? m_doc->function(step->fid) : nullptr;
+
+    return f != nullptr ? f->name() : QString();
+}
+
+QString VCCueList::suggestedStepName() const
+{
+    Chaser *ch = chaser();
+    return tr("New look %1").arg(ch != nullptr ? ch->stepsCount() + 1 : 1);
+}
+
+QString VCCueList::recordBlockReason() const
+{
+    Chaser *ch = chaser();
+    if (ch == nullptr || ch->stepsCount() == 0)
+        return tr("This cue list has no cues to copy the channel list from.");
+
+    /* a cue played below full would be stored dimmed, then dimmed again */
+    if (ch->isRunning() && ch->getAttributeValue(Function::Intensity) < 0.995)
+        return tr("The cue level is below 100%. Bring it to full first, so the look is stored as it should play back.");
+
+    return QString();
+}
+
+int VCCueList::captureOutput(Scene *scene)
+{
+    if (scene == nullptr)
+        return 0;
+
+    /* values before the grand master, like the DMX dump */
+    QList<Universe*> ua = m_doc->inputOutputMap()->claimUniverses();
+    QByteArray preGM(ua.size() * UNIVERSE_SIZE, 0);
+    for (int i = 0; i < ua.count(); i++)
+        preGM.replace(i * UNIVERSE_SIZE, UNIVERSE_SIZE, ua.at(i)->preGMValues());
+    m_doc->inputOutputMap()->releaseUniverses(false);
+
+    int changed = 0;
+
+    for (const SceneValue &scv : scene->values())
+    {
+        Fixture *fixture = m_doc->fixture(scv.fxi);
+        if (fixture == nullptr)
+            continue;
+
+        quint32 address = fixture->channelAddress(scv.channel);
+        if (address >= quint32(preGM.size()))
+            continue;
+
+        uchar value = uchar(preGM.at(address));
+        if (value == scv.value)
+            continue;
+
+        /* no HTP check: when the scene is running, its own fader must take
+         * the new value even when it is lower than the old one */
+        scene->setValue(SceneValue(scv.fxi, scv.channel, value), false, false);
+        changed++;
+    }
+
+    return changed;
+}
+
+bool VCCueList::updateRunningStep()
+{
+    Chaser *ch = chaser();
+    if (ch == nullptr || !ch->isRunning() || !recordBlockReason().isEmpty())
+        return false;
+
+    ChaserStep *step = ch->stepAt(m_playbackIndex);
+    if (step == nullptr)
+        return false;
+
+    Scene *scene = qobject_cast<Scene *>(m_doc->function(step->fid));
+    if (scene == nullptr)
+        return false;
+
+    captureOutput(scene);
+    m_doc->setModified();
+
+    return true;
+}
+
+int VCCueList::addStepFromOutput(QString name)
+{
+    Chaser *ch = chaser();
+    if (ch == nullptr || !recordBlockReason().isEmpty())
+        return -1;
+
+    /* the running cue (or the last one) gives the list of channels, the
+     * timings and the folder of the new cue */
+    int sourceIndex = (ch->isRunning() && m_playbackIndex >= 0) ? m_playbackIndex : ch->stepsCount() - 1;
+    ChaserStep *source = ch->stepAt(sourceIndex);
+    if (source == nullptr)
+        return -1;
+
+    Scene *sourceScene = qobject_cast<Scene *>(m_doc->function(source->fid));
+    if (sourceScene == nullptr)
+        return -1;
+
+    Scene *scene = qobject_cast<Scene *>(sourceScene->createCopy(m_doc, true));
+    if (scene == nullptr)
+        return -1;
+
+    name = name.simplified();
+    scene->setName(name.isEmpty() ? suggestedStepName() : name);
+    captureOutput(scene);
+
+    ChaserStep step(*source);
+    step.fid = scene->id();
+    step.note = QString();
+
+    int index = sourceIndex + 1;
+    if (ch->addStep(step, index) == false)
+        return -1;
+
+    ChaserEditor::updateStepsList(m_doc, ch, m_stepsList);
+    emit stepsListChanged();
+
+    /* GO now leads to the new cue */
+    setArmedIndex(index);
+    m_doc->setModified();
+
+    return index;
+}
+
+void VCCueList::clearProgrammer()
+{
+    /* the console page this widget lives on */
+    VCFrame *page = nullptr;
+    for (QObject *p = parent(); p != nullptr; p = p->parent())
+    {
+        VCFrame *frame = qobject_cast<VCFrame *>(p);
+        if (frame != nullptr)
+            page = frame;
+    }
+
+    if (page == nullptr)
+        return;
+
+    for (VCWidget *widget : page->children(true))
+    {
+        if (widget == this)
+            continue;
+
+        if (widget->type() == VCWidget::ButtonWidget)
+        {
+            VCButton *button = qobject_cast<VCButton *>(widget);
+            /* lit keys: started here (Active) or anywhere else (Monitoring) */
+            if (button == nullptr || button->actionType() != VCButton::Toggle ||
+                button->state() == VCButton::Inactive)
+                    continue;
+
+            quint32 fid = button->functionID();
+            if (fid == m_chaserID || fid == m_doc->startupFunction())
+                continue;
+
+            Function *f = m_doc->function(fid);
+            if (f != nullptr && f->isRunning() && !f->startedAsChild())
+                f->stop(FunctionParent(FunctionParent::ManualVCWidget, button->id()));
+        }
+        else if (widget->type() == VCWidget::SliderWidget)
+        {
+            VCSlider *slider = qobject_cast<VCSlider *>(widget);
+            if (slider != nullptr && slider->isOverriding())
+                slider->setIsOverriding(false);
+        }
+    }
 }
 
 void VCCueList::slotProgressTimeout()
@@ -1104,6 +1443,17 @@ bool VCCueList::loadXML(QXmlStreamReader &root)
         {
             root.skipCurrentElement();
         }
+        else if (root.name() == KXMLQLCVCCueListTapAction)
+        {
+            int action = root.readElementText().toInt();
+            if (action < TapArm || action > TapArmDoubleJump)
+                action = TapArm;
+            setTapAction(TapAction(action));
+        }
+        else if (root.name() == KXMLQLCVCCueListRecord)
+        {
+            setRecordEnabled(root.readElementText().toInt() != 0);
+        }
         else if (root.name() == KXMLQLCVCCueListColumnsWidths)
         {
             QVariantList widths;
@@ -1148,6 +1498,12 @@ bool VCCueList::saveXML(QXmlStreamWriter *doc) const
     /* Next/Prev behavior */
     if (nextPrevBehavior() != DefaultRunFirst)
         doc->writeTextElement(KXMLQLCVCCueListNextPrevBehavior, QString::number(nextPrevBehavior()));
+
+    /* Selah: tap action and record keys */
+    if (tapAction() != TapArm)
+        doc->writeTextElement(KXMLQLCVCCueListTapAction, QString::number(tapAction()));
+    if (recordEnabled())
+        doc->writeTextElement(KXMLQLCVCCueListRecord, QStringLiteral("1"));
 
     /* Crossfade cue list */
     if (sideFaderMode() != None)

@@ -57,6 +57,13 @@ Column
     property color liveColor: UISettings.highlight
     property color liveMarkerColor: "transparent"
 
+    /* Selah: in arm mode a tap on a row does not select it. The row is
+       reported with stepTapped, the list scrolls under a finger and the
+       row at nextIndex is marked as the next cue. */
+    property bool armMode: false
+    signal stepTapped(int index)
+    signal stepDoubleTapped(int index)
+
     signal indexChanged(int index)
     signal stepValueChanged(int index, int value, int type)
     signal noteTextChanged(int index, string text)
@@ -542,13 +549,16 @@ Column
                     width: cStepsList.width
                     height: parent.height
 
-                    drag.target: csDragItem
+                    drag.target: widgetRoot.armMode ? null : csDragItem
                     drag.threshold: height / 4
 
                     property bool dragActive: drag.active
 
                     onPressed: (mouse) =>
                     {
+                        if (widgetRoot.armMode)
+                            return
+
                         var posInList = delegateRoot.mapToItem(widgetRoot, mouse.x, mouse.y)
                         csDragItem.parent = widgetRoot
                         csDragItem.x = posInList.x
@@ -569,7 +579,15 @@ Column
                         itemRoot.forceActiveFocus()
                     }
 
-                    onDoubleClicked: (mouse) => csDelegate.handleDoubleClick(mouse.x, mouse.y)
+                    onClicked: if (widgetRoot.armMode) widgetRoot.stepTapped(index)
+
+                    onDoubleClicked: (mouse) =>
+                    {
+                        if (widgetRoot.armMode)
+                            widgetRoot.stepDoubleTapped(index)
+                        else
+                            csDelegate.handleDoubleClick(mouse.x, mouse.y)
+                    }
 
                     onDragActiveChanged:
                     {
@@ -615,6 +633,7 @@ Column
                         highlightIndex: cStepsList.dragInsertIndex
                         highlightEditTime: editStepIndex === index ? editStepType : -1
                         nextIndex: widgetRoot.nextIndex
+                        nextRowLook: widgetRoot.armMode
 
                         onDoubleClicked: (ID, qItem, type) =>
                         {

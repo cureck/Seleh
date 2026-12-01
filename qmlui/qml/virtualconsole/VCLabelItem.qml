@@ -35,6 +35,10 @@ VCWidgetItem
         setCommonProperties(labelObj)
     }
 
+    /* Selah: a caption with line breaks (<br>) is a note, such as a list of
+       steps. It is set from the top left and may use <b> and <font color>. */
+    property bool isNote: labelObj ? labelObj.caption.indexOf("<br>") >= 0 : false
+
     Text
     {
         x: 2
@@ -42,10 +46,11 @@ VCWidgetItem
         height: parent.height
         font: labelObj ? labelObj.font : Qt.font({ family: UISettings.robotoFontName })
         text: labelObj ? labelObj.caption : ""
-        verticalAlignment: Text.AlignVCenter
-        horizontalAlignment: Text.AlignHCenter
+        textFormat: labelRoot.isNote ? Text.StyledText : Text.AutoText
+        verticalAlignment: labelRoot.isNote ? Text.AlignTop : Text.AlignVCenter
+        horizontalAlignment: labelRoot.isNote ? Text.AlignLeft : Text.AlignHCenter
         wrapMode: Text.Wrap
-        lineHeight: 0.95
+        lineHeight: labelRoot.isNote ? 1.15 : 0.95
         color: labelRoot.textColor
     }
 }

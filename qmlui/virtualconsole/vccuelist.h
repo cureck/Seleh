@@ -4,6 +4,9 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): a cue can be armed as the next one for GO,
+  and a cue list can record the look on stage into its cues.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -37,8 +40,11 @@
 #define KXMLQLCVCCueListCrossfadeLeft       QStringLiteral("CrossLeft")
 #define KXMLQLCVCCueListCrossfadeRight      QStringLiteral("CrossRight")
 #define KXMLQLCVCCueListColumnsWidths       QStringLiteral("ColumnsWidths")
+#define KXMLQLCVCCueListTapAction           QStringLiteral("TapAction")
+#define KXMLQLCVCCueListRecord              QStringLiteral("Record")
 
 class ListModel;
+class Scene;
 
 class VCCueList : public VCWidget
 {
@@ -59,6 +65,11 @@ class VCCueList : public VCWidget
 
     Q_PROPERTY(PlaybackStatus playbackStatus READ playbackStatus NOTIFY playbackStatusChanged)
     Q_PROPERTY(int playbackIndex READ playbackIndex WRITE setPlaybackIndex NOTIFY playbackIndexChanged)
+
+    Q_PROPERTY(TapAction tapAction READ tapAction WRITE setTapAction NOTIFY tapActionChanged)
+    Q_PROPERTY(int armedIndex READ armedIndex WRITE setArmedIndex NOTIFY armedIndexChanged)
+    Q_PROPERTY(int goIndex READ goIndex NOTIFY goIndexChanged)
+    Q_PROPERTY(bool recordEnabled READ recordEnabled WRITE setRecordEnabled NOTIFY recordEnabledChanged)
 
     /*********************************************************************
      * Initialization
@@ -290,6 +301,88 @@ private:
 
     /** Stop the associated Chaser */
     void stopChaser();
+
+    /*********************************************************************
+     * Selah: cue jump
+     *********************************************************************/
+public:
+    /** What a tap on a cue row does.
+     *  TapArm: the cue becomes the next one, and GO fires it.
+     *  TapJump: the cue is fired at once.
+     *  TapArmDoubleJump: one tap arms the cue, a double tap fires it at once. */
+    enum TapAction
+    {
+        TapArm = 0,
+        TapJump,
+        TapArmDoubleJump
+    };
+    Q_ENUM(TapAction)
+
+    TapAction tapAction() const;
+    void setTapAction(TapAction action);
+
+    /** The cue armed as the next one, or -1 */
+    int armedIndex() const;
+    void setArmedIndex(int index);
+
+    /** The cue the GO key fires next, or -1 */
+    int goIndex() const;
+
+    /** Called by the UI when a cue row is tapped or double tapped */
+    Q_INVOKABLE void stepTapped(int index);
+    Q_INVOKABLE void stepDoubleTapped(int index);
+
+    /** Fire the cue at $index, whether the list is running or not */
+    Q_INVOKABLE void jumpToStep(int index);
+
+signals:
+    void tapActionChanged();
+    void armedIndexChanged();
+    void goIndexChanged();
+
+private:
+    TapAction m_tapAction;
+    int m_armedIndex;
+
+    /*********************************************************************
+     * Selah: record the look on stage
+     *********************************************************************/
+public:
+    /** Show the record keys (Update cue, New cue, Clear) under the transport */
+    bool recordEnabled() const;
+    void setRecordEnabled(bool enable);
+
+    /** Name of the Function played by the cue at $index */
+    Q_INVOKABLE QString stepName(int index) const;
+
+    /** A name to offer for a new cue */
+    Q_INVOKABLE QString suggestedStepName() const;
+
+    /** Empty when the look on stage can be recorded, otherwise the reason
+     *  why not, to show to the operator */
+    Q_INVOKABLE QString recordBlockReason() const;
+
+    /** Store the look on stage in the running cue. Only the channels the
+     *  cue already holds are written. Returns false when nothing was done. */
+    Q_INVOKABLE bool updateRunningStep();
+
+    /** Add a cue after the running one (or at the end when the list is
+     *  stopped), holding the look on stage. Returns its index, or -1. */
+    Q_INVOKABLE int addStepFromOutput(QString name);
+
+    /** Release every key and fader on the same console page, so only the
+     *  cue list is left on stage */
+    Q_INVOKABLE void clearProgrammer();
+
+signals:
+    void recordEnabledChanged();
+
+private:
+    /** Copy the live (pre grand master) value of every channel $scene holds
+     *  into $scene. Returns the number of values that changed. */
+    int captureOutput(Scene *scene);
+
+    bool m_recordEnabled;
 
 private:
     /** Index of the current step being played. -1 when stopped */

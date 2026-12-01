@@ -55,6 +55,10 @@ Rectangle
     property color selectionColor: UISettings.highlight
     property color markerColor: "transparent"
 
+    // Selah: mark the whole row at nextIndex as the cue GO fires next
+    property bool nextRowLook: false
+    readonly property bool isNextRow: nextRowLook && nextIndex === indexInList
+
     property int col1Width: 25
     property int col2Width: UISettings.bigItemHeight * 1.5
     property int col3Width: UISettings.bigItemHeight
@@ -123,6 +127,47 @@ Rectangle
             height: parent.height
             radius: 2
             color: stepDelegate.markerColor
+        }
+    }
+
+    // Selah: the next cue is cool, the running one is warm
+    Rectangle
+    {
+        anchors.fill: parent
+        radius: 3
+        visible: isNextRow && !isSelected
+        color: Qt.rgba(UISettings.highlight.r, UISettings.highlight.g, UISettings.highlight.b, 0.24)
+
+        Rectangle
+        {
+            width: Math.max(4, UISettings.radius)
+            height: parent.height
+            radius: 2
+            color: UISettings.highlight
+        }
+    }
+
+    Rectangle
+    {
+        visible: isNextRow
+        z: 2
+        anchors.right: parent.right
+        anchors.rightMargin: UISettings.listItemHeight * 0.55
+        anchors.verticalCenter: parent.verticalCenter
+        width: nextTag.implicitWidth + UISettings.radius * 3
+        height: Math.min(parent.height - UISettings.radius * 2, nextTag.implicitHeight + UISettings.radius)
+        radius: height / 2
+        color: UISettings.highlight
+
+        Text
+        {
+            id: nextTag
+            anchors.centerIn: parent
+            text: qsTr("Next")
+            font.family: UISettings.robotoFontName
+            font.pixelSize: labelFontSize * 0.85
+            font.bold: true
+            color: "white"
         }
     }
 

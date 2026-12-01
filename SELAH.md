@@ -58,6 +58,32 @@ refer to it by name.
   these widgets are sized for.
 - Multi page frames show their pages as a row of tabs when there is room (arrows and the list otherwise)
 
+## Cue lists: jump to a cue, and record the look on stage
+
+A tap on a cue in a Virtual Console cue list arms it. The armed cue is marked
+"Next" in the cool colour, and GO (or the Next Cue key or input) fires it, so
+an operator can skip around a service. Without an armed cue the mark shows the
+cue GO fires by default. Tap the armed cue again to let it go.
+
+`<TapAction>` in the widget picks the behaviour: `0` (default) a tap arms the
+cue and GO fires it; `1` a tap fires the cue at once; `2` a tap arms it and a
+double tap fires it at once.
+
+`<Record>1</Record>` adds three keys under the transport:
+
+- **Update cue** stores the look on stage in the running cue. Only the channels
+  the cue's scene already holds are written, from the values before the grand
+  master.
+- **New cue** copies the running cue's scene (its list of channels and its
+  folder), fills it from the stage, and adds it after the running cue with the
+  same timings. It becomes the next cue.
+- **Clear** stops every lit toggle key and releases every fader override on the
+  same console page. Cue lists keep running.
+
+Both are refused while the cue plays below full intensity, so a dimmed cue is
+not stored dimmed. A Label whose caption has `<br>` line breaks is set as a
+note from the top left, for steps beside the keys.
+
 ## OSC address map (first piece of the hub)
 
 The OSC output can send each channel of a universe to its own OSC address, as a float

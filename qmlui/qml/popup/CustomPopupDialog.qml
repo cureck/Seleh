@@ -36,7 +36,8 @@ Dialog
     closePolicy: Popup.CloseOnEscape
     title: ""
     standardButtons: Dialog.Ok | Dialog.Cancel
-    onVisibleChanged: mainView.setDimScreen(visible)
+    // Selah: console widgets are created outside the scope of the main view
+    onVisibleChanged: if (typeof mainView !== "undefined" && mainView) mainView.setDimScreen(visible)
 
     property string message: ""
 
