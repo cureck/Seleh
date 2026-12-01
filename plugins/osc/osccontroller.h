@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): per-channel OSC address map.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -36,6 +38,30 @@
 
 #include "oscpacketizer.h"
 
+/** Selah: one entry of a universe's OSC address map.
+ *  A mapped channel is sent to its own OSC address as a float between
+ *  $low and $high, instead of the generic /universe/dmx/channel path */
+typedef struct _oscmap
+{
+    /** OSC address the value is sent to */
+    QString address;
+    /** Value sent when the channel is at zero */
+    float low;
+    /** Value sent when the channel is at full */
+    float high;
+    /** 16 bit: this channel is the coarse byte, the following one the fine byte */
+    bool wide;
+    /** The middle of the channel range (128, or 32768 when wide)
+     *  lands exactly halfway between $low and $high */
+    bool centred;
+    /** A channel at zero rests at the middle value instead of $low, so a
+     *  universe that is all zeros (nothing patched, nothing running) sends
+     *  the neutral value of every centred control */
+    bool restAtZero;
+    /** Last raw value sent, -1 when nothing has been sent yet */
+    qint32 lastSent;
+} OSCMapEntry;
+
 typedef struct _uinfo
 {
     QSharedPointer<QUdpSocket> inputSocket;
@@ -52,6 +78,10 @@ typedef struct _uinfo
     // handle the flow of input and feedback values
     QHash<QString, QByteArray> multipartCache;
     int type;
+
+    /** Selah: channel (0 based) to OSC address map. When it is not empty,
+     *  only the mapped channels of the universe are sent */
+    QMap<int, OSCMapEntry> addressMap;
 } UniverseInfo;
 
 class OSCController final : public QObject
@@ -101,6 +131,18 @@ public:
      *  Return true if this restores default output port */
     bool setOutputPort(quint32 universe, quint16 port);
 
+    /** Selah: map a channel (0 based) of the given universe to an OSC address.
+     *  $spec is "address;low;high;flags". Only the address is required.
+     *  Low and high default to 0 and 1. Flags: "16" for a coarse + fine
+     *  channel pair, "c" to centre the range, "z" to rest at the middle
+     *  value when the channel is at zero (see OSCMapEntry).
+     *  An empty or invalid $spec removes the entry.
+     *  Return true if the channel is left without a map entry */
+    bool setAddressMapEntry(quint32 universe, int channel, const QString &spec);
+
+    /** Selah: the value an address map entry sends for a raw channel value */
+    static float mapValue(quint32 raw, const OSCMapEntry &entry);
+
     /** Return the list of the universes handled by
      *  this controller */
     QList<quint32> universesList() const;
@@ -128,6 +170,14 @@ public:
 
 private:
     QSharedPointer<QUdpSocket> getInputSocket(quint16 port);
+
+    /** Selah: send the mapped channels of a universe that changed since
+     *  the last call. Call with the data mutex locked */
+    void sendAddressMap(UniverseInfo &info, const QByteArray &dmxData);
+
+    /** Selah: mark every mapped channel of a universe as not sent, so the
+     *  next round sends them all. Call with the data mutex locked */
+    void resendAddressMap(quint32 universe);
 
 protected:
     /** Calculate a 16bit unsigned hash as a unique representation

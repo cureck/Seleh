@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): per-channel OSC address map.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -151,6 +153,21 @@ QString OSCPlugin::outputInfo(quint32 output)
         str += QString("<BR>");
         str += tr("Packets sent: ");
         str += QString("%1").arg(ctrl->getPacketSentNumber());
+
+        // Selah: channels sent to their own OSC address
+        int mapped = 0;
+        foreach (quint32 universe, ctrl->universesList())
+        {
+            UniverseInfo *info = ctrl->getUniverseInfo(universe);
+            if (info != NULL)
+                mapped += info->addressMap.count();
+        }
+        if (mapped > 0)
+        {
+            str += QString("<BR>");
+            str += tr("Channels with an OSC address: ");
+            str += QString("%1").arg(mapped);
+        }
     }
     str += QString("</P>");
     str += QString("</BODY>");
@@ -352,6 +369,12 @@ void OSCPlugin::setParameter(quint32 universe, quint32 line, Capability type,
         unset = controller->setOutputIPAddress(universe, value.toString());
     else if (name == OSC_OUTPUTPORT)
         unset = controller->setOutputPort(universe, value.toUInt());
+    else if (name.startsWith(OSC_ADDRESSMAP) && name.mid(QString(OSC_ADDRESSMAP).length()).toInt() > 0)
+    {
+        // Selah: "map<channel>", channels counted from 1
+        const int channel = name.mid(QString(OSC_ADDRESSMAP).length()).toInt();
+        unset = controller->setAddressMapEntry(universe, channel - 1, value.toString());
+    }
     else
     {
         qWarning() << Q_FUNC_INFO << name << "is not a valid OSC parameter";

@@ -33,6 +33,13 @@ VCWidgetItem
     property bool isSolo: false
     property bool isCollapsed: frameObj ? frameObj.isCollapsed : false
 
+    // Selah: a multi page frame shows its pages as a row of tabs, one tap away,
+    // when there is room for them. Otherwise it keeps the arrows and the list
+    property real pageTabWidth: UISettings.iconSizeDefault * 2.2
+    property bool pageTabs: frameObj ? (frameObj.multiPageMode && !isCollapsed &&
+                                        frameObj.pageLabels.length > 1 &&
+                                        frameObj.pageLabels.length * pageTabWidth <= width * 0.8) : false
+
     defaultSurface: UISettings.bgStrong
     color: dropActive ? UISettings.activeDropArea : surfaceColor
     radius: UISettings.radiusLarge
@@ -64,7 +71,8 @@ VCWidgetItem
     {
         id: frameHeader
         width: parent.width
-        height: UISettings.listItemHeight * 1.15
+        // taller when it carries page tabs, so they are finger-sized
+        height: frameRoot.pageTabs ? UISettings.iconSizeDefault * 1.2 : UISettings.listItemHeight * 1.15
         color: "transparent"
         visible: frameObj ? frameObj.showHeader : false
 
@@ -109,7 +117,9 @@ VCWidgetItem
             Item
             {
                 height: parent.height
-                Layout.fillWidth: true
+                // with page tabs the caption takes only the room it needs, and the tabs follow it
+                Layout.fillWidth: !frameRoot.pageTabs
+                Layout.preferredWidth: frameRoot.pageTabs ? captionText.implicitWidth + UISettings.radius * 5 : -1
 
                 // a solo frame keeps one key lit at a time: marked like a radio button
                 Text
@@ -125,8 +135,9 @@ VCWidgetItem
                 }
                 Text
                 {
+                    id: captionText
                     x: UISettings.radius * 2
-                    width: parent.width - x - parent.height
+                    width: frameRoot.pageTabs ? implicitWidth : parent.width - x - parent.height
                     height: parent.height
                     font: frameObj ? frameObj.font : Qt.font({ family: UISettings.robotoFontName })
                     text: frameObj ? frameObj.caption : ""
@@ -156,10 +167,77 @@ VCWidgetItem
                 onToggled: if (frameObj) frameObj.isDisabled = !checked
             }
 
+            // Selah: page tabs. The page in view carries the warm mark, like the console page tabs
+            Row
+            {
+                visible: frameRoot.pageTabs
+                height: parent.height
+                spacing: 0
+
+                Repeater
+                {
+                    model: frameRoot.pageTabs ? frameObj.pageLabels : null
+
+                    delegate: Item
+                    {
+                        id: pageTab
+                        required property int index
+                        required property string modelData
+                        property bool isCurrent: frameObj ? frameObj.currentPage === index : false
+
+                        width: Math.max(frameRoot.pageTabWidth, tabLabel.implicitWidth + UISettings.radius * 6)
+                        height: parent.height
+
+                        Rectangle
+                        {
+                            anchors.fill: parent
+                            anchors.margins: UISettings.radius * 0.5
+                            radius: UISettings.radius
+                            color: tabArea.pressed ? UISettings.bgLight
+                                                   : (pageTab.isCurrent ? UISettings.bgControl : "transparent")
+                        }
+                        Text
+                        {
+                            id: tabLabel
+                            anchors.centerIn: parent
+                            font.family: frameObj ? frameObj.font.family : UISettings.robotoFontName
+                            font.pixelSize: frameObj ? Math.round(frameObj.font.pixelSize * 1.15) : UISettings.textSizeDefault
+                            font.bold: true
+                            text: pageTab.modelData
+                            color: pageTab.isCurrent ? UISettings.fgMain : UISettings.fgMedium
+                        }
+                        Rectangle
+                        {
+                            visible: pageTab.isCurrent
+                            x: UISettings.radius * 2
+                            y: parent.height - height - UISettings.radius * 0.5
+                            width: parent.width - UISettings.radius * 4
+                            height: Math.max(3, UISettings.radius * 0.6)
+                            radius: height / 2
+                            color: UISettings.accent
+                        }
+                        MouseArea
+                        {
+                            id: tabArea
+                            anchors.fill: parent
+                            onClicked: if (frameObj) frameObj.currentPage = pageTab.index
+                        }
+                    }
+                }
+            }
+
+            // keeps the tabs next to the caption
+            Item
+            {
+                visible: frameRoot.pageTabs
+                height: parent.height
+                Layout.fillWidth: true
+            }
+
             // multi page controls
             RowLayout
             {
-                visible: frameObj ? frameObj.multiPageMode : false
+                visible: frameObj ? (frameObj.multiPageMode && !frameRoot.pageTabs) : false
                 height: parent.height
                 spacing: 2
 

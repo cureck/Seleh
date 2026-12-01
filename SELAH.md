@@ -56,6 +56,35 @@ refer to it by name.
 - macOS has no built-in touch screen support: a touch monitor needs a driver
   such as Touch-Base UPDD and then acts as a one-finger mouse, which is what
   these widgets are sized for.
+- Multi page frames show their pages as a row of tabs when there is room (arrows and the list otherwise)
+
+## OSC address map (first piece of the hub)
+
+The OSC output can send each channel of a universe to its own OSC address, as a float
+in a range of your choice. This is how Selah drives Resolume directly: Resolume listens
+on its own address space (for example `/composition/layers/3/video/effects/transform/positionx`,
+values 0 to 1 over the parameter's range), so nothing has to be mapped on the Resolume side.
+
+The map lives in the show file, as plugin parameters of the universe's OSC output:
+
+    <Universe Name="U11 Wall link (OSC to Resolume)" ID="10">
+     <Output Plugin="OSC" UID="127.0.0.1" Name="127.0.0.1" Line="0">
+      <PluginParameters outputIP="127.0.0.1" outputPort="7000"
+                        map5="/composition/layers/8/video/effects/transform/scale;0;0.2;16cz"
+                        map9="/composition/layers/7/video/effects/huerotate/effect/huerotate;0;1"/>
+     </Output>
+    </Universe>
+
+- `map<channel>` (channels count from 1) = `address;low;high;flags`. Only the address is required;
+  low and high default to 0 and 1
+- Flags: `16` this channel is the coarse byte and the next one the fine byte; `c` the middle of the
+  channel range (128, or 32768) lands exactly halfway between low and high; `z` a channel at zero
+  rests at the middle value, so a universe that is all zeros sends the neutral value of every
+  centred control
+- A universe with at least one `map` entry sends only its mapped channels. Each is sent once when
+  the output opens and then only when it changes
+- Code: `plugins/osc` (`OSCController::setAddressMapEntry`, `mapValue`, `sendAddressMap`)
+- Re-patching the output in the Input/Output panel drops the map: open the show file again
 
 ## Icons
 

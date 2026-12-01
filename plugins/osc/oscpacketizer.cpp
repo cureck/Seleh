@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): single float message.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -54,6 +56,28 @@ void OSCPacketizer::setupOSCDmx(QByteArray &data, quint32 universe, quint32 chan
     data.append(*(((char *)&fVal) + 2));
     data.append(*(((char *)&fVal) + 1));
     data.append(*(((char *)&fVal) + 0));
+}
+
+void OSCPacketizer::setupOSCFloat(QByteArray &data, const QString &path, float value)
+{
+    data.clear();
+    if (path.isEmpty())
+        return;
+
+    const QByteArray address = path.toUtf8();
+    data.append(address);
+    // an OSC string ends with one to four zeros, up to a multiple of 4
+    data.append(QByteArray(4 - (address.length() % 4), 0x00));
+
+    data.append(",f");
+    data.append((char)0x00);
+    data.append((char)0x00);
+
+    // big endian
+    data.append(*(((char *)&value) + 3));
+    data.append(*(((char *)&value) + 2));
+    data.append(*(((char *)&value) + 1));
+    data.append(*(((char *)&value) + 0));
 }
 
 void OSCPacketizer::setupOSCGeneric(QByteArray &data, QString &path, QString types, QByteArray &values)

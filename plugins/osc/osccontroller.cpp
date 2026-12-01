@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): per-channel OSC address map.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -166,6 +168,7 @@ bool OSCController::setOutputIPAddress(quint32 universe, QString address)
 
     QMutexLocker locker(&m_dataMutex);
     m_universeMap[universe].outputAddress = QHostAddress(address);
+    resendAddressMap(universe);
 
     if (m_ipAddr == QHostAddress::LocalHost)
         return QHostAddress(address) == QHostAddress::LocalHost;
@@ -180,8 +183,127 @@ bool OSCController::setOutputPort(quint32 universe, quint16 port)
     QMutexLocker locker(&m_dataMutex);
     if (m_universeMap.contains(universe))
         m_universeMap[universe].outputPort = port;
+    resendAddressMap(universe);
 
     return port == 9000 + universe;
+}
+
+/*********************************************************************
+ * Selah: address map
+ *********************************************************************/
+
+bool OSCController::setAddressMapEntry(quint32 universe, int channel, const QString &spec)
+{
+    if (m_universeMap.contains(universe) == false || channel < 0 || channel >= 512)
+        return true;
+
+    QMutexLocker locker(&m_dataMutex);
+    UniverseInfo &info = m_universeMap[universe];
+
+    const QStringList parts = spec.split(';');
+    const QString address = parts.value(0).trimmed();
+    if (address.startsWith('/') == false)
+    {
+        info.addressMap.remove(channel);
+        return true;
+    }
+
+    OSCMapEntry entry;
+    entry.address = address;
+    entry.low = 0.f;
+    entry.high = 1.f;
+    entry.wide = false;
+    entry.centred = false;
+    entry.restAtZero = false;
+    entry.lastSent = -1;
+
+    bool ok = false;
+    float value = parts.value(1).toFloat(&ok);
+    if (ok)
+        entry.low = value;
+    value = parts.value(2).toFloat(&ok);
+    if (ok)
+        entry.high = value;
+
+    const QString flags = parts.value(3).toLower();
+    entry.wide = flags.contains("16");
+    entry.centred = flags.contains('c');
+    entry.restAtZero = flags.contains('z');
+
+    info.addressMap[channel] = entry;
+    return false;
+}
+
+float OSCController::mapValue(quint32 raw, const OSCMapEntry &entry)
+{
+    const double full = entry.wide ? 65535.0 : 255.0;
+    const double value = qMin(double(raw), full);
+
+    if (entry.restAtZero && raw == 0)
+        return float((double(entry.low) + entry.high) / 2.0);
+
+    if (entry.centred == false)
+        return float(entry.low + (double(entry.high) - entry.low) * (value / full));
+
+    // two straight halves, so that the middle of the channel range is exact
+    const double middle = entry.wide ? 32768.0 : 128.0;
+    const double centre = (double(entry.low) + entry.high) / 2.0;
+    if (value >= middle)
+        return float(centre + (entry.high - centre) * ((value - middle) / (full - middle)));
+
+    return float(centre - (centre - entry.low) * ((middle - value) / middle));
+}
+
+void OSCController::resendAddressMap(quint32 universe)
+{
+    if (m_universeMap.contains(universe) == false)
+        return;
+
+    QMutableMapIterator<int, OSCMapEntry> it(m_universeMap[universe].addressMap);
+    while (it.hasNext())
+        it.next().value().lastSent = -1;
+}
+
+void OSCController::sendAddressMap(UniverseInfo &info, const QByteArray &dmxData)
+{
+    QByteArray packet;
+
+    QMutableMapIterator<int, OSCMapEntry> it(info.addressMap);
+    while (it.hasNext())
+    {
+        it.next();
+        const int channel = it.key();
+        OSCMapEntry &entry = it.value();
+
+        if (channel >= dmxData.length())
+            continue;
+
+        quint32 raw = uchar(dmxData.at(channel));
+        if (entry.wide)
+        {
+            raw <<= 8;
+            if (channel + 1 < dmxData.length())
+                raw |= uchar(dmxData.at(channel + 1));
+        }
+
+        if (qint32(raw) == entry.lastSent)
+            continue;
+
+        m_packetizer->setupOSCFloat(packet, entry.address, mapValue(raw, entry));
+        qint64 sent = m_outputSocket->writeDatagram(packet.data(), packet.size(),
+                                                    info.outputAddress, info.outputPort);
+        if (sent < 0)
+        {
+            qDebug() << "[OSC] address map send failed. Errno: " << m_outputSocket->error();
+            qDebug() << "Errmgs: " << m_outputSocket->errorString();
+        }
+        else
+        {
+            // a value that could not be sent is tried again on the next round
+            entry.lastSent = qint32(raw);
+            m_packetSent++;
+        }
+    }
 }
 
 QList<quint32> OSCController::universesList() const
@@ -249,6 +371,13 @@ void OSCController::sendDmx(const quint32 universe, const QByteArray &dmxData)
     {
         outAddress = m_universeMap[universe].outputAddress;
         outPort = m_universeMap[universe].outputPort;
+
+        // Selah: a universe with an address map sends only its mapped channels
+        if (m_universeMap[universe].addressMap.isEmpty() == false)
+        {
+            sendAddressMap(m_universeMap[universe], dmxData);
+            return;
+        }
     }
 
     for (int i = 0; i < dmxData.length(); i++)

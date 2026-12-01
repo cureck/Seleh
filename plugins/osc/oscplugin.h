@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): per-channel OSC address map.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -41,6 +43,9 @@ typedef struct _oio
 #define OSC_FEEDBACKPORT "feedbackPort"
 #define OSC_OUTPUTIP "outputIP"
 #define OSC_OUTPUTPORT "outputPort"
+/** Selah: "map" followed by a channel number (from 1) maps that channel of the
+ *  universe to an OSC address. See OSCController::setAddressMapEntry */
+#define OSC_ADDRESSMAP "map"
 
 #define SETTINGS_IFACE_WAIT_TIME "OSCPlugin/ifacewait"
 

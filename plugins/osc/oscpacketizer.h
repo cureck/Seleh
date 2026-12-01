@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): single float message.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -75,6 +77,16 @@ public:
      * @param values the actual values to be appended to the message
      */
     void setupOSCGeneric(QByteArray& data, QString &path, QString types, QByteArray &values);
+
+    /**
+     * Selah: prepare an OSC message carrying one float, sent as it is
+     * (setupOSCGeneric scales a byte to 0-1 instead)
+     *
+     * @param data the message composed by this function to be sent on the network
+     * @param path the OSC path to be used in the message
+     * @param value the float to be transmitted
+     */
+    void setupOSCFloat(QByteArray& data, const QString &path, float value);
 
     /*********************************************************************
      * Receiver functions
