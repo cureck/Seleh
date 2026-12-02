@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): GroupMaster mode.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -32,6 +34,8 @@
 #include "qlcmacros.h"
 #include "vcslider.h"
 #include "function.h"
+#include "universe.h"
+#include "fixture.h"
 #include "tardis.h"
 #include "doc.h"
 #include "app.h"
@@ -122,6 +126,9 @@ VCSlider::~VCSlider()
 
     // request to delete all the active faders
     removeActiveFaders();
+
+    if (m_sliderMode == GroupMaster)
+        applyGroupMaster(UCHAR_MAX);
 
     if (m_item)
         delete m_item.data();
@@ -263,6 +270,7 @@ QString VCSlider::sliderModeToString(SliderMode mode)
         case Level: return QString("Level");
         case Submaster: return QString("Submaster");
         case GrandMaster: return QString("GrandMaster");
+        case GroupMaster: return QString("GroupMaster");
         case Adjust: return QString("Adjust");
         default: return QString("Unknown");
     }
@@ -276,6 +284,8 @@ VCSlider::SliderMode VCSlider::stringToSliderMode(const QString& mode)
         return Submaster;
     else if (mode == QString("GrandMaster"))
         return GrandMaster;
+    else if (mode == QString("GroupMaster"))
+        return GroupMaster;
     else
         return Adjust;
 }
@@ -287,7 +297,10 @@ VCSlider::SliderMode VCSlider::sliderMode() const
 
 void VCSlider::setSliderMode(SliderMode mode)
 {
-    Q_ASSERT(mode >= Level && mode <= GrandMaster);
+    Q_ASSERT(mode >= Level && mode <= GroupMaster);
+
+    if (m_sliderMode == GroupMaster && mode != GroupMaster)
+        applyGroupMaster(UCHAR_MAX);
 
     if (mode != m_sliderMode)
         Tardis::instance()->enqueueAction(Tardis::VCSliderSetMode, id(), m_sliderMode, mode);
@@ -315,6 +328,7 @@ void VCSlider::setSliderMode(SliderMode mode)
         break;
         case Submaster:
         case GrandMaster:
+        case GroupMaster:
             // disable all unneeded features
             setAdjustFlashEnabled(false);
             setMonitorEnabled(false);
@@ -504,6 +518,9 @@ void VCSlider::setValue(int value, bool setDMX, bool updateFeedback, bool adjust
         break;
         case GrandMaster:
             m_doc->inputOutputMap()->setGrandMasterValue(value);
+        break;
+        case GroupMaster:
+            applyGroupMaster(value);
         break;
         case Adjust:
             if (adjust)
@@ -1740,7 +1757,26 @@ bool VCSlider::loadXMLLevel(QXmlStreamReader &level_root)
     if (m_levelChannels.count())
         std::sort(m_levelChannels.begin(), m_levelChannels.end());
 
+    // the value was set before the channels were known
+    if (sliderMode() == GroupMaster)
+        applyGroupMaster(m_value);
+
     return true;
+}
+
+void VCSlider::applyGroupMaster(int level)
+{
+    const QList<Universe *> universes = m_doc->inputOutputMap()->universes();
+    const uchar master = uchar(qBound(0, level, int(UCHAR_MAX)));
+
+    for (const SceneValue &scv : m_levelChannels)
+    {
+        Fixture *fixture = m_doc->fixture(scv.fxi);
+        if (fixture == nullptr || fixture->universe() >= quint32(universes.count()))
+            continue;
+
+        universes.at(fixture->universe())->setChannelMaster(int(fixture->address() + scv.channel), master);
+    }
 }
 
 bool VCSlider::loadXMLAdjust(QXmlStreamReader &adj_root)

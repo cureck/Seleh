@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): per channel master levels (setChannelMaster).
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -65,6 +67,7 @@ Universe::Universe(quint32 id, GrandMaster *gm, QObject *parent)
     , m_totalChannelsChanged(false)
     , m_intensityChannelsChanged(false)
     , m_preGMValues(new QByteArray(UNIVERSE_SIZE, char(0)))
+    , m_channelMasters(new QByteArray(UNIVERSE_SIZE, char(255)))
     , m_postGMValues(new QByteArray(UNIVERSE_SIZE, char(0)))
     , m_lastPostGMValues(new QByteArray(UNIVERSE_SIZE, char(0)))
     , m_blackoutValues(new QByteArray(UNIVERSE_SIZE, char(0)))
@@ -560,12 +563,38 @@ uchar Universe::applyPassthrough(int channel, uchar value)
     return value;
 }
 
+void Universe::setChannelMaster(int channel, uchar level)
+{
+    if (channel < 0 || channel >= m_channelMasters->size())
+        return;
+
+    if (uchar(m_channelMasters->at(channel)) == level)
+        return;
+
+    (*m_channelMasters)[channel] = char(level);
+    updatePostGMValue(channel);
+}
+
+uchar Universe::channelMaster(int channel) const
+{
+    if (channel < 0 || channel >= m_channelMasters->size())
+        return 255;
+
+    return uchar(m_channelMasters->at(channel));
+}
+
 void Universe::updatePostGMValue(int channel)
 {
     uchar value = preGMValue(channel);
 
     if (value != 0)
+    {
+        const uchar master = uchar(m_channelMasters->at(channel));
+        if (master != 255)
+            value = uchar((int(value) * int(master) + 127) / 255);
+
         value = applyGM(channel, value);
+    }
 
     value = applyModifiers(channel, value);
     value = applyPassthrough(channel, value);

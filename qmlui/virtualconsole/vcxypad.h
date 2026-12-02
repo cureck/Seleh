@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): take over on touch, release, no output until touched.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -54,6 +56,9 @@ class VCXYPad : public VCWidget, public DMXSource
 
     Q_PROPERTY(QVariant fixtureList READ fixtureList NOTIFY fixtureListChanged)
     Q_PROPERTY(QVariantList fixturePositions READ fixturePositions NOTIFY fixturePositionsChanged)
+
+    // Selah: true while the pad holds the position of at least one fixture
+    Q_PROPERTY(bool isHolding READ isHolding NOTIFY isHoldingChanged)
     Q_PROPERTY(QVariant groupsTreeModel READ groupsTreeModel NOTIFY groupsTreeModelChanged)
     Q_PROPERTY(QString searchFilter READ searchFilter WRITE setSearchFilter NOTIFY searchFilterChanged)
     Q_PROPERTY(QVariantList presetsList READ presetsList NOTIFY presetsListChanged)
@@ -170,6 +175,28 @@ private:
     QPointF m_horizontalRange;
     QPointF m_verticalRange;
     bool m_positionChanged;
+
+    /*********************************************************************
+     * Selah: take over and release
+     *********************************************************************/
+public:
+    bool isHolding() const;
+
+    /** The operator took hold of the pad: put what it holds on top of
+     *  anything started since, so the pad always answers a touch */
+    Q_INVOKABLE void grab();
+
+    /** Let go of every position the pad holds, so the functions underneath
+     *  (position keys, the base look) take over again */
+    Q_INVOKABLE void releasePosition();
+
+signals:
+    void isHoldingChanged();
+
+private:
+    bool m_holding;
+    bool m_grabRequested;
+    bool m_releaseRequested;
 
     bool m_floorControl;
     QVector3D m_floorPosition;

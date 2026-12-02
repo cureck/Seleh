@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): take over on touch, release, no output until touched.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -103,6 +105,9 @@ VCXYPad::VCXYPad(Doc *doc, QObject *parent)
     , m_horizontalRange(QPointF(0.0, 255.0))
     , m_verticalRange(QPointF(0.0, 255.0))
     , m_positionChanged(false)
+    , m_holding(false)
+    , m_grabRequested(false)
+    , m_releaseRequested(false)
     , m_floorControl(false)
     , m_floorPosition(QVector3D(0, 0, 0))
     , m_fixtureTree(nullptr)
@@ -954,6 +959,37 @@ int VCXYPad::addFunctionPreset(quint32 functionID)
     return newId;
 }
 
+/*********************************************************************
+ * Selah: take over and release
+ *********************************************************************/
+
+bool VCXYPad::isHolding() const
+{
+    return m_holding;
+}
+
+void VCXYPad::grab()
+{
+    m_grabRequested = true;
+
+    if (m_holding == false)
+    {
+        m_holding = true;
+        emit isHoldingChanged();
+    }
+}
+
+void VCXYPad::releasePosition()
+{
+    m_releaseRequested = true;
+
+    if (m_holding)
+    {
+        m_holding = false;
+        emit isHoldingChanged();
+    }
+}
+
 int VCXYPad::addFixtureGroupPreset(QVariant reference)
 {
     QList<GroupHead> heads;
@@ -1156,6 +1192,7 @@ void VCXYPad::applyPreset(quint8 presetId)
         if (m_activePresetId >= 0 && m_activePresetId != presetId)
             deactivatePreset(findPreset(m_activePresetId));
 
+        grab();
         setCurrentPosition(preset->m_dmxPos);
         setActivePresetId(presetId);
     }
@@ -1381,9 +1418,9 @@ bool VCXYPad::activatePreset(VCXYPadPreset *preset)
             }
         }
 
+        // Selah: picking fixtures does not move them, the next touch does
         m_fixturePositions.clear();
         emit fixturePositionsChanged();
-        m_positionChanged = true;
         return true;
     }
 
@@ -1413,7 +1450,6 @@ void VCXYPad::deactivatePreset(VCXYPadPreset *preset)
 
         m_fixturePositions.clear();
         emit fixturePositionsChanged();
-        m_positionChanged = true;
     }
 }
 
@@ -1833,11 +1869,49 @@ void VCXYPad::writeDMX(MasterTimer *timer, QList<Universe *> universes)
 {
     Q_UNUSED(timer)
 
+    // Selah: let go of everything the pad holds
+    if (m_releaseRequested)
+    {
+        m_releaseRequested = false;
+        m_grabRequested = false;
+        m_positionChanged = false;
+
+        for (QSharedPointer<GenericFader> fader : m_fadersMap)
+        {
+            if (fader.isNull() == false)
+                fader->requestDelete();
+        }
+        m_fadersMap.clear();
+        return;
+    }
+
     if (isDisabled())
         return;
 
     if (m_positionChanged == false)
         return;
+
+    // Selah: the operator took hold of the pad. Move what it holds to
+    // fresh faders, which sit on top of the functions started since.
+    if (m_grabRequested)
+    {
+        m_grabRequested = false;
+
+        for (auto it = m_fadersMap.begin(); it != m_fadersMap.end(); ++it)
+        {
+            QSharedPointer<GenericFader> held = it.value();
+            if (held.isNull() || it.key() >= quint32(universes.size()) || universes[it.key()] == nullptr)
+                continue;
+
+            QSharedPointer<GenericFader> fresh = universes[it.key()]->requestFader();
+            const QHash<quint32, FadeChannel> channels = held->channels();
+            for (auto ch = channels.constBegin(); ch != channels.constEnd(); ++ch)
+                fresh->add(ch.value());
+
+            held->requestDelete();
+            it.value() = fresh;
+        }
+    }
 
     if (m_floorControl)
     {
@@ -2460,6 +2534,9 @@ bool VCXYPad::loadXML(QXmlStreamReader &root)
     if (hasFloorPos)
         setFloorPosition(floorPos);
     emit presetsListChanged();
+
+    // Selah: a pad shows where it was left, but moves nothing until it is touched
+    m_positionChanged = false;
 
     return true;
 }

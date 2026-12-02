@@ -31,6 +31,8 @@ VCWidgetItem
     property VCSlider sliderObj: null
     property int sliderValue: sliderObj ? sliderObj.value : 0
     property int sliderMode: sliderObj ? sliderObj.sliderMode : VCSlider.Adjust
+    // Selah: a group master is drawn like a submaster
+    property bool masterLook: sliderMode === VCSlider.Submaster || sliderMode === VCSlider.GroupMaster
     // Selah: a short slider that carries a colour or preset picker is drawn as one key.
     // There is no room for a fader at that height, and the picker is what the widget is for
     property bool pickerKey: sliderObj ? (sliderObj.clickAndGoType !== VCSlider.CnGNone &&
@@ -120,13 +122,13 @@ VCWidgetItem
             from: sliderObj ? sliderObj.rangeLowLimit : 0
             to: sliderObj ? sliderObj.rangeHighLimit : 255
             value: sliderValue
-            handleGradient: sliderMode === VCSlider.Submaster ? submasterHandleGradient :
+            handleGradient: masterLook ? submasterHandleGradient :
                             (sliderMode === VCSlider.GrandMaster ? grandMasterHandleGradient : defaultGradient)
-            handleGradientHover: sliderMode === VCSlider.Submaster ? submasterHandleGradientHover :
+            handleGradientHover: masterLook ? submasterHandleGradientHover :
                                  (sliderMode === VCSlider.GrandMaster ? grandMasterHandleGradientHover : defaultGradientHover)
-            trackColor: sliderMode === VCSlider.Submaster ? UISettings.activeDropArea :
+            trackColor: masterLook ? UISettings.activeDropArea :
                         (sliderMode === VCSlider.GrandMaster ? "#FF6B6B" : defaultTrackColor)
-            handleLineColor: sliderMode === VCSlider.Submaster ? UISettings.activeDropArea :
+            handleLineColor: masterLook ? UISettings.activeDropArea :
                              (sliderMode === VCSlider.GrandMaster ? "#3A0E0E" : "#14161A")
 
             onMoved: if (sliderObj) sliderObj.value = valueAt(position)

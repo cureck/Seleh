@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): Store action; functions started by a parent are left running.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -26,6 +28,25 @@
 
 class FunctionParent;
 
+/** Selah: one store mode for the whole console. Armed by a Store key;
+ *  the next tap on a key that plays a Scene saves the look on stage in it. */
+class VCStoreMode : public QObject
+{
+    Q_OBJECT
+
+public:
+    static VCStoreMode *instance();
+
+    bool armed() const { return m_armed; }
+    void setArmed(bool armed);
+
+signals:
+    void armedChanged();
+
+private:
+    bool m_armed = false;
+};
+
 class VCButton : public VCWidget
 {
     Q_OBJECT
@@ -38,6 +59,9 @@ class VCButton : public VCWidget
     Q_PROPERTY(int stopAllFadeOutTime READ stopAllFadeOutTime WRITE setStopAllFadeOutTime NOTIFY stopAllFadeOutTimeChanged)
     Q_PROPERTY(bool flashOverrides READ flashOverrides WRITE setFlashOverride NOTIFY flashOverrideChanged)
     Q_PROPERTY(bool flashForceLTP READ flashForceLTP WRITE setFlashForceLTP NOTIFY flashForceLTPChanged)
+
+    // Selah: while Store is armed, a tap on a key saves the look on stage in its scene
+    Q_PROPERTY(bool storeArmed READ storeArmed WRITE setStoreArmed NOTIFY storeArmedChanged)
 
     /*********************************************************************
      * Initialization
@@ -179,7 +203,8 @@ public:
      * Blackout: Toggle blackout on/off.
      * StopAll: Stop all functions (panic button).
      */
-    enum ButtonAction { Toggle, Flash, Blackout, StopAll };
+    /** Selah: a Store key arms and disarms the store mode */
+    enum ButtonAction { Toggle, Flash, Blackout, StopAll, Store };
     Q_ENUM(ButtonAction)
 
     ButtonAction actionType() const;
@@ -187,6 +212,31 @@ public:
     void setActionType(ButtonAction actionType);
 
     static QString actionToString(ButtonAction action);
+
+    /*********************************************************************
+     * Selah: store the look on stage in this key
+     *********************************************************************/
+public:
+    bool storeArmed() const;
+    void setStoreArmed(bool armed);
+
+    /** True when this key plays a Scene, which can take the look on stage */
+    Q_INVOKABLE bool canStore() const;
+
+    /** Name of the Function this key plays */
+    Q_INVOKABLE QString functionName() const;
+
+    /** Save the look on stage in the Scene of this key. Only the channels
+     *  the Scene already holds are written. Disarms the store mode. */
+    Q_INVOKABLE bool storeFromOutput();
+
+signals:
+    void storeArmedChanged();
+
+protected slots:
+    void slotStoreArmedChanged();
+
+public:
     static ButtonAction stringToAction(const QString& str);
 
     void setStopAllFadeOutTime(int ms);

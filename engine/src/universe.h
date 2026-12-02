@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): per channel master levels (setChannelMaster).
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -452,6 +454,16 @@ public:
      */
     uchar preGMValue(int address) const;
 
+    /**
+     * Selah: scale a channel of this universe on its way out. 255 passes the
+     * value untouched, 0 takes it out. The scaling comes before the Grand
+     * Master and does not show in the pre Grand Master values, so a look
+     * is still recorded at full. Used for the intensity of fixtures that
+     * have no dimmer channel of their own.
+     */
+    void setChannelMaster(int channel, uchar level);
+    uchar channelMaster(int channel) const;
+
     /** Set all intensity channel values to zero */
     void zeroIntensityChannels();
 
@@ -496,6 +508,8 @@ protected:
     QVector<int> m_nonIntensityChannels;
     /** Array of values BEFORE the Grand Master changes */
     QScopedPointer<QByteArray> m_preGMValues;
+    /** Selah: per channel master level, 255 = untouched */
+    QScopedPointer<QByteArray> m_channelMasters;
     /** Array of values AFTER the Grand Master changes (applyGM) */
     QScopedPointer<QByteArray> m_postGMValues;
     /** Array of the last preGM values written before the zeroIntensityChannels call  */

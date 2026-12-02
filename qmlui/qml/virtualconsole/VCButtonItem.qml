@@ -21,8 +21,10 @@
 
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Controls
 
 import org.qlcplus.classes 1.0
+import "."
 
 VCWidgetItem
 {
@@ -161,6 +163,37 @@ VCWidgetItem
         }
     }
 
+    /* Selah: while Store is armed, a tap on a key that plays a scene asks to
+       save the look on stage in it. Returns true when the tap was taken. */
+    property bool storeUi: false
+
+    function askStore()
+    {
+        if (!buttonObj || !buttonObj.storeArmed || !buttonObj.canStore())
+            return false
+
+        storeUi = true
+        storePopup.item.message = qsTr("Save the look on stage in \"%1\"?").arg(buttonObj.caption)
+        storePopup.item.open()
+        return true
+    }
+
+    Loader
+    {
+        id: storePopup
+        active: buttonRoot.storeUi
+        sourceComponent:
+            CustomPopupDialog
+            {
+                parent: Overlay.overlay
+                width: UISettings.bigItemHeight * 6
+                title: qsTr("Store")
+                standardButtons: Dialog.Ok | Dialog.Cancel
+                onAccepted: if (buttonObj.storeFromOutput()) blink.start()
+                onRejected: buttonObj.storeArmed = false
+            }
+    }
+
     MouseArea
     {
         anchors.fill: parent
@@ -169,6 +202,9 @@ VCWidgetItem
         onClicked:
         {
             if (virtualConsole.editMode)
+                return;
+
+            if (buttonRoot.askStore())
                 return;
 
             if (buttonObj.actionType === VCButton.Toggle || buttonObj.actionType === VCButton.Blackout)
@@ -187,7 +223,7 @@ VCWidgetItem
                 return;
 
             buttonRoot.isDown = true
-            if (buttonObj.actionType === VCButton.Flash)
+            if (buttonObj.actionType === VCButton.Flash && !buttonObj.storeArmed)
                 buttonObj.requestStateChange(true)
         }
         onReleased:
@@ -196,7 +232,7 @@ VCWidgetItem
             if (virtualConsole.editMode)
                 return;
 
-            if (buttonObj.actionType === VCButton.Flash)
+            if (buttonObj.actionType === VCButton.Flash && !buttonObj.storeArmed)
                 buttonObj.requestStateChange(false)
         }
         onCanceled: buttonRoot.isDown = false
@@ -215,13 +251,16 @@ VCWidgetItem
                 return;
 
             buttonRoot.isDown = true
-            if (buttonObj.actionType === VCButton.Flash)
+            if (buttonObj.actionType === VCButton.Flash && !buttonObj.storeArmed)
                 buttonObj.requestStateChange(true)
         }
         onReleased:
         {
             buttonRoot.isDown = false
             if (virtualConsole.editMode)
+                return;
+
+            if (buttonRoot.askStore())
                 return;
 
             if (buttonObj.actionType === VCButton.Flash)

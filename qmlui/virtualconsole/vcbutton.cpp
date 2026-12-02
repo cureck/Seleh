@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): Store action; functions started by a parent are left running.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -25,6 +27,7 @@
 #include "vcbutton.h"
 #include "chaser.h"
 #include "tardis.h"
+#include "scene.h"
 #include "doc.h"
 
 /** ************** XML Tags and Attributes ************** */
@@ -37,6 +40,7 @@
 #define KXMLQLCVCButtonActionToggle     QStringLiteral("Toggle")
 #define KXMLQLCVCButtonActionBlackout   QStringLiteral("Blackout")
 #define KXMLQLCVCButtonActionStopAll    QStringLiteral("StopAll")
+#define KXMLQLCVCButtonActionStore      QStringLiteral("Store")
 
 #define KXMLQLCVCButtonFlashOverride    QStringLiteral("Override")
 #define KXMLQLCVCButtonFlashForceLTP    QStringLiteral("ForceLTP")
@@ -61,6 +65,9 @@ VCButton::VCButton(Doc *doc, QObject *parent)
     , m_startupIntensityEnabled(false)
     , m_startupIntensity(1.0)
 {
+    connect(VCStoreMode::instance(), SIGNAL(armedChanged()),
+            this, SLOT(slotStoreArmedChanged()));
+
     setType(VCWidget::ButtonWidget);
 
     registerExternalControl(INPUT_PRESSURE_ID, tr("Pressure"), true);
@@ -265,12 +272,85 @@ void VCButton::notifyFunctionStarting(VCWidget *widget, quint32 fid, qreal fInte
     if (actionType() == VCButton::Toggle)
     {
         Function *f = m_doc->function(m_functionID);
+        if (f != NULL && f->startedAsChild())
+        {
+            // Selah: started by its parent (the start-up collection, a cue list): not
+            // ours to stop. It stays underneath whatever was started just now.
+            if (state() == Active)
+                setState(Monitoring);
+            return;
+        }
+
         if (f != NULL)
         {
             f->stop(functionParent());
             resetIntensityOverrideAttribute();
         }
     }
+}
+
+/*********************************************************************
+ * Selah: store the look on stage in this key
+ *********************************************************************/
+
+VCStoreMode *VCStoreMode::instance()
+{
+    static VCStoreMode mode;
+    return &mode;
+}
+
+void VCStoreMode::setArmed(bool armed)
+{
+    if (m_armed == armed)
+        return;
+
+    m_armed = armed;
+    emit armedChanged();
+}
+
+bool VCButton::storeArmed() const
+{
+    return VCStoreMode::instance()->armed();
+}
+
+void VCButton::setStoreArmed(bool armed)
+{
+    VCStoreMode::instance()->setArmed(armed);
+}
+
+void VCButton::slotStoreArmedChanged()
+{
+    if (actionType() == Store)
+        setState(storeArmed() ? Active : Inactive);
+
+    emit storeArmedChanged();
+}
+
+bool VCButton::canStore() const
+{
+    if (actionType() != Toggle && actionType() != Flash)
+        return false;
+
+    return qobject_cast<Scene *>(m_doc->function(m_functionID)) != nullptr;
+}
+
+QString VCButton::functionName() const
+{
+    Function *f = m_doc->function(m_functionID);
+    return f != nullptr ? f->name() : QString();
+}
+
+bool VCButton::storeFromOutput()
+{
+    VCStoreMode::instance()->setArmed(false);
+
+    if (canStore() == false)
+        return false;
+
+    VCWidget::captureOutput(m_doc, qobject_cast<Scene *>(m_doc->function(m_functionID)));
+    m_doc->setModified();
+
+    return true;
 }
 
 void VCButton::slotFunctionRunning(quint32 fid)
@@ -451,6 +531,12 @@ void VCButton::requestStateChange(bool pressed)
             setState(pressed ? Active : Inactive);
         }
         break;
+        case Store:
+        {
+            if (pressed)
+                VCStoreMode::instance()->setArmed(!VCStoreMode::instance()->armed());
+        }
+        break;
         case StopAll:
         {
             if (stopAllFadeOutTime() == 0)
@@ -495,6 +581,8 @@ QString VCButton::actionToString(VCButton::ButtonAction action)
         return QString(KXMLQLCVCButtonActionBlackout);
     else if (action == StopAll)
         return QString(KXMLQLCVCButtonActionStopAll);
+    else if (action == Store)
+        return QString(KXMLQLCVCButtonActionStore);
     else
         return QString(KXMLQLCVCButtonActionToggle);
 }
@@ -507,6 +595,8 @@ VCButton::ButtonAction VCButton::stringToAction(const QString& str)
         return Blackout;
     else if (str == KXMLQLCVCButtonActionStopAll)
         return StopAll;
+    else if (str == KXMLQLCVCButtonActionStore)
+        return Store;
     else
         return Toggle;
 }

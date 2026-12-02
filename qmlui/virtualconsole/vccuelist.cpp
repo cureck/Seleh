@@ -28,6 +28,7 @@
 #include "universe.h"
 #include "vcbutton.h"
 #include "vcslider.h"
+#include "vcxypad.h"
 #include "fixture.h"
 #include "vcframe.h"
 #include "scene.h"
@@ -1172,39 +1173,7 @@ QString VCCueList::recordBlockReason() const
 
 int VCCueList::captureOutput(Scene *scene)
 {
-    if (scene == nullptr)
-        return 0;
-
-    /* values before the grand master, like the DMX dump */
-    QList<Universe*> ua = m_doc->inputOutputMap()->claimUniverses();
-    QByteArray preGM(ua.size() * UNIVERSE_SIZE, 0);
-    for (int i = 0; i < ua.count(); i++)
-        preGM.replace(i * UNIVERSE_SIZE, UNIVERSE_SIZE, ua.at(i)->preGMValues());
-    m_doc->inputOutputMap()->releaseUniverses(false);
-
-    int changed = 0;
-
-    for (const SceneValue &scv : scene->values())
-    {
-        Fixture *fixture = m_doc->fixture(scv.fxi);
-        if (fixture == nullptr)
-            continue;
-
-        quint32 address = fixture->channelAddress(scv.channel);
-        if (address >= quint32(preGM.size()))
-            continue;
-
-        uchar value = uchar(preGM.at(address));
-        if (value == scv.value)
-            continue;
-
-        /* no HTP check: when the scene is running, its own fader must take
-         * the new value even when it is lower than the old one */
-        scene->setValue(SceneValue(scv.fxi, scv.channel, value), false, false);
-        changed++;
-    }
-
-    return changed;
+    return VCWidget::captureOutput(m_doc, scene);
 }
 
 bool VCCueList::updateRunningStep()
@@ -1310,6 +1279,12 @@ void VCCueList::clearProgrammer()
             VCSlider *slider = qobject_cast<VCSlider *>(widget);
             if (slider != nullptr && slider->isOverriding())
                 slider->setIsOverriding(false);
+        }
+        else if (widget->type() == VCWidget::XYPadWidget)
+        {
+            VCXYPad *pad = qobject_cast<VCXYPad *>(widget);
+            if (pad != nullptr)
+                pad->releasePosition();
         }
     }
 }

@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): captureOutput (store the look on stage in a scene).
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -431,6 +433,10 @@ public:
      *  Basically when placed in a Solo frame, with this method it is
      *  possible to stop the currently running Function */
     virtual void notifyFunctionStarting(VCWidget *widget, quint32 fid, qreal fIntensity, bool excludeMonitored);
+
+    /** Selah: copy the live value (before the masters) of every channel
+     *  $scene holds into $scene. Returns the number of values that changed. */
+    static int captureOutput(Doc *doc, class Scene *scene);
 
     virtual void adjustFunctionIntensity(Function *f, qreal value);
 

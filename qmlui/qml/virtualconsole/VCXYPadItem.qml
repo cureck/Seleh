@@ -503,6 +503,8 @@ VCWidgetItem
                 {
                     previewArea.forceActiveFocus()
                     virtualConsole.enableFlicking(false)
+                    if (xyPadObj)
+                        xyPadObj.grab()
                     updatePosition(mouse)
                 }
 
@@ -512,6 +514,21 @@ VCWidgetItem
                         updatePosition(mouse)
                 }
                 onReleased: virtualConsole.enableFlicking(true)
+            }
+
+            // Selah: the pad holds what it moved until this X gives it back
+            IconButton
+            {
+                anchors.top: parent.top
+                anchors.right: parent.right
+                anchors.margins: UISettings.radius
+                width: UISettings.iconSizeDefault * 0.9
+                height: width
+                visible: xyPadObj ? xyPadObj.isHolding : false
+                faSource: FontAwesome.fa_xmark
+                faColor: "white"
+                bgColor: "#D94848"
+                onClicked: if (xyPadObj) xyPadObj.releasePosition()
             }
         }
 

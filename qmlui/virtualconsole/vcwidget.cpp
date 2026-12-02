@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): captureOutput (store the look on stage in a scene).
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -21,7 +23,11 @@
 #include <QXmlStreamWriter>
 
 #include "qlcinputchannel.h"
+#include "inputoutputmap.h"
 #include "inputpatch.h"
+#include "universe.h"
+#include "fixture.h"
+#include "scene.h"
 #include "vcwidget.h"
 #include "vcpage.h"
 #include "tardis.h"
@@ -568,6 +574,43 @@ bool VCWidget::hasSoloParent() const
         return wParent->hasSoloParent();
 
     return false;
+}
+
+int VCWidget::captureOutput(Doc *doc, Scene *scene)
+{
+    if (doc == nullptr || scene == nullptr)
+        return 0;
+
+    /* values before the grand master, like the DMX dump */
+    QList<Universe*> ua = doc->inputOutputMap()->claimUniverses();
+    QByteArray preGM(ua.size() * UNIVERSE_SIZE, 0);
+    for (int i = 0; i < ua.count(); i++)
+        preGM.replace(i * UNIVERSE_SIZE, UNIVERSE_SIZE, ua.at(i)->preGMValues());
+    doc->inputOutputMap()->releaseUniverses(false);
+
+    int changed = 0;
+
+    for (const SceneValue &scv : scene->values())
+    {
+        Fixture *fixture = doc->fixture(scv.fxi);
+        if (fixture == nullptr)
+            continue;
+
+        quint32 address = fixture->channelAddress(scv.channel);
+        if (address >= quint32(preGM.size()))
+            continue;
+
+        uchar value = uchar(preGM.at(address));
+        if (value == scv.value)
+            continue;
+
+        /* no HTP check: when the scene is running, its own fader must take
+         * the new value even when it is lower than the old one */
+        scene->setValue(SceneValue(scv.fxi, scv.channel, value), false, false);
+        changed++;
+    }
+
+    return changed;
 }
 
 void VCWidget::notifyFunctionStarting(VCWidget *widget, quint32 fid,

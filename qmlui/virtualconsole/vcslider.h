@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): GroupMaster mode.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -167,7 +169,9 @@ protected:
      * Slider Mode
      *********************************************************************/
 public:
-    enum SliderMode { Level, Adjust, Submaster, GrandMaster };
+    /** Selah: GroupMaster scales the channels listed under Level on their
+     *  way out (see Universe::setChannelMaster) */
+    enum SliderMode { Level, Adjust, Submaster, GrandMaster, GroupMaster };
     Q_ENUM(SliderMode)
 
 public:
@@ -297,6 +301,9 @@ signals:
 
 protected:
     QList <SceneValue> m_levelChannels;
+
+    /** Selah: push $level (0-255) to the channel masters of the Level channels */
+    void applyGroupMaster(int level);
 
     QMutex m_levelValueMutex;
     bool m_levelValueChanged;

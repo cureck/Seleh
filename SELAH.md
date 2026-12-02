@@ -84,6 +84,32 @@ Both are refused while the cue plays below full intensity, so a dimmed cue is
 not stored dimmed. A Label whose caption has `<br>` line breaks is set as a
 note from the top left, for steps beside the keys.
 
+## Group masters, the Store key and the position pad
+
+**Group master.** A fader with `<SliderMode>GroupMaster</SliderMode>` scales the
+channels listed under `<Level>` on their way out (`Universe::setChannelMaster`).
+100% leaves them alone. It gives a master intensity to fixtures that have no
+dimmer channel (RGB pars, cell battens). The scaling sits before the Grand
+Master and is not part of the recorded look, and the fader's value is saved
+with the project, so it also works as a standing limit.
+
+**Store key.** A key with `<Action>Store</Action>` arms the store mode. The
+next tap on a key that plays a scene asks for confirmation and then saves the
+look on stage in that scene. Only the channels the scene already holds are
+written, so a position key (pan and tilt only) stores positions and nothing
+else.
+
+**Position pad.**
+- A pad shows where it was left but moves nothing until it is touched.
+- Picking fixtures with a fixture preset does not move them; the next touch does.
+- A touch puts the pad on top of functions started since, so it always answers.
+- The pad holds what it moved until the X in its corner gives it back to the
+  functions underneath (position keys, the base look).
+
+**Keys and parents.** A solo frame no longer stops a function that was started
+by its parent (the start-up collection, a cue list). A "home" scene in the
+start-up collection therefore stays underneath the other keys of its frame.
+
 ## OSC address map (first piece of the hub)
 
 The OSC output can send each channel of a universe to its own OSC address, as a float
