@@ -1,0 +1,43 @@
+{
+ "name": "rig check: a renamed show still finds its questions",
+ "steps": [
+  {
+   "do": "waitText",
+   "text": "Virtual Console"
+  },
+  {
+   "do": "tap",
+   "text": "Actions"
+  },
+  {
+   "do": "waitText",
+   "text": "Rig check"
+  },
+  {
+   "do": "tap",
+   "text": "Rig check"
+  },
+  {
+   "do": "tap",
+   "object": "rigCheckStart",
+   "after": 600
+  },
+  {
+   "do": "waitText",
+   "text": "Are the two Stairville pars red?",
+   "note": "the only questions in the folder are used although their name is not the show's"
+  },
+  {
+   "do": "tap",
+   "object": "rigCheckStop"
+  },
+  {
+   "do": "waitText",
+   "text": "Done. The lights are yours again."
+  },
+  {
+   "do": "tap",
+   "object": "rigCheckClose"
+  }
+ ]
+}

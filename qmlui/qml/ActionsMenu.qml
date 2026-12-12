@@ -619,6 +619,36 @@ Popup
 
         ContextMenuEntry
         {
+            id: showUpdatesEntry
+            visible: showUpdates.pendingCount > 0
+            faSource: FontAwesome.fa_clipboard_list
+            faColor: UISettings.accent
+            entryText: qsTr("Show update ready")
+            onEntered: submenuItem = null
+            onClicked:
+            {
+                menuRoot.close()
+                mainView.openShowUpdates()
+            }
+        }
+
+        ContextMenuEntry
+        {
+            id: buildNoticeEntry
+            visible: buildNotice.available
+            faSource: FontAwesome.fa_download
+            faColor: UISettings.accent
+            entryText: qsTr("New build ready")
+            onEntered: submenuItem = null
+            onClicked:
+            {
+                menuRoot.close()
+                mainView.openBuildNotice()
+            }
+        }
+
+        ContextMenuEntry
+        {
             id: fullScreen
             faSource: FontAwesome.fa_maximize
             faColor: UISettings.fgLight

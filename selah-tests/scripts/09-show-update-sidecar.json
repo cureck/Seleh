@@ -1,0 +1,52 @@
+{
+ "name": "show update: a script can bring rig check questions",
+ "steps": [
+  {
+   "do": "waitText",
+   "text": "An update for this show is ready",
+   "timeout": 12000
+  },
+  {
+   "do": "rememberFile",
+   "name": "show.qxw"
+  },
+  {
+   "do": "tap",
+   "object": "showUpdateApply"
+  },
+  {
+   "do": "waitText",
+   "text": "The show is up to date",
+   "timeout": 15000
+  },
+  {
+   "do": "expectText",
+   "text": "Written next to the show: show.rigcheck.json.",
+   "contains": true
+  },
+  {
+   "do": "tap",
+   "object": "showUpdateClose"
+  },
+  {
+   "do": "expectFileSame",
+   "name": "show.qxw"
+  },
+  {
+   "do": "expectFile",
+   "name": "show * before test-sidecar-only.rigcheck.json",
+   "folder": "Selah copies",
+   "contains": [
+    "Selah test show"
+   ],
+   "note": "the questions from before were kept"
+  },
+  {
+   "do": "expectFile",
+   "name": "show.rigcheck.json",
+   "contains": [
+    "Questions from an update"
+   ]
+  }
+ ]
+}

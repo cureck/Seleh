@@ -95,6 +95,9 @@
     <file alias="PopupImportProject.qml">qml/popup/PopupImportProject.qml</file>
     <file alias="PopupPINRequest.qml">qml/popup/PopupPINRequest.qml</file>
     <file alias="RigCheckPopup.qml">qml/popup/RigCheckPopup.qml</file>
+    <file alias="ShowUpdatePopup.qml">qml/popup/ShowUpdatePopup.qml</file>
+    <file alias="BuildNoticePopup.qml">qml/popup/BuildNoticePopup.qml</file>
+    <file alias="SelahKey.qml">qml/SelahKey.qml</file>
     <file alias="PopupPINSetup.qml">qml/popup/PopupPINSetup.qml</file>
     <file alias="PopupRenameItems.qml">qml/popup/PopupRenameItems.qml</file>
     <file alias="PopupDMXDump.qml">qml/popup/PopupDMXDump.qml</file>

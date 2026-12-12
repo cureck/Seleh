@@ -1,0 +1,18 @@
+{
+ "id": "test-refused",
+ "title": "A change this show is not ready for",
+ "notes": "Needs a look this show does not have, so it must be turned down.",
+ "ops": [
+  {
+   "op": "require",
+   "at": "Engine/Function[@Name=\"No such look\"]",
+   "message": "This show has no look called \"No such look\""
+  },
+  {
+   "op": "set",
+   "at": "//Button[@Caption=\"Altar wash\"]",
+   "attr": "Caption",
+   "value": "Should never be seen"
+  }
+ ]
+}

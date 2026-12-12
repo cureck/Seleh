@@ -239,6 +239,34 @@ Rectangle
                     Layout.rightMargin: 6
                     spacing: 6
 
+                    // a newer build is out: said to the keeper of the console only
+                    Rectangle
+                    {
+                        objectName: "buildNoticePill"
+                        visible: buildNotice.available && (qlcplus.accessMask & App.AC_VCEditing)
+                        height: vcToolbar.height * 0.62
+                        width: buildPillText.implicitWidth + height
+                        radius: height / 2
+                        color: UISettings.accent
+
+                        Text
+                        {
+                            id: buildPillText
+                            anchors.centerIn: parent
+                            text: qsTr("New build ready")
+                            font.family: UISettings.robotoFontName
+                            font.pixelSize: UISettings.textSizeDefault * 0.8
+                            font.bold: true
+                            color: UISettings.fgOnAccent
+                        }
+
+                        MouseArea
+                        {
+                            anchors.fill: parent
+                            onClicked: mainView.openBuildNotice()
+                        }
+                    }
+
                     Repeater
                     {
                         model: selahStatus.items

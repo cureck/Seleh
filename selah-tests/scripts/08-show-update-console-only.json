@@ -1,0 +1,33 @@
+{
+ "name": "show update: a console-only start does not offer it",
+ "steps": [
+  {
+   "do": "waitText",
+   "text": "1 Sunday"
+  },
+  {
+   "do": "wait",
+   "ms": 4000
+  },
+  {
+   "do": "expectText",
+   "text": "An update for this show is ready",
+   "absent": true
+  },
+  {
+   "do": "expectFile",
+   "name": "show.update-1.json"
+  },
+  {
+   "do": "expectFile",
+   "name": "Selah copies",
+   "absent": true
+  },
+  {
+   "do": "expectText",
+   "text": "New build ready",
+   "absent": true,
+   "note": "nor does it mention a newer build"
+  }
+ ]
+}

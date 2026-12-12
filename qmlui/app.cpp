@@ -44,6 +44,8 @@
 
 #include "app.h"
 #include "rigcheck.h"
+#include "showupdates.h"
+#include "selahbuilds.h"
 #include "selahstatus.h"
 #include "uimanager.h"
 #include "simpledesk.h"
@@ -117,6 +119,8 @@ App::App()
     , m_stageWizard(nullptr)
     , m_selahStatus(nullptr)
     , m_rigCheck(nullptr)
+    , m_showUpdates(nullptr)
+    , m_buildNotice(nullptr)
     , m_doc(nullptr)
     , m_docLoaded(false)
     , m_printItem(nullptr)
@@ -251,6 +255,13 @@ void App::startup()
     rootContext()->setContextProperty("selahStatus", m_selahStatus);
     m_rigCheck = new RigCheck(this, m_doc, m_selahStatus, this);
     rootContext()->setContextProperty("rigCheck", m_rigCheck);
+
+    /* Selah: show updates by script, and the notice that a newer build is out */
+    m_showUpdates = new ShowUpdates(this, m_doc, this);
+    rootContext()->setContextProperty("showUpdates", m_showUpdates);
+    m_buildNotice = new BuildNotice(this);
+    rootContext()->setContextProperty("buildNotice", m_buildNotice);
+    m_buildNotice->start();
 
     m_contextManager->registerContext(m_virtualConsole);
     m_contextManager->registerContext(m_simpleDesk);
@@ -918,6 +929,8 @@ void App::setFileName(const QString &fileName)
         m_rigCheck->setShowFile(fileName);
     if (m_selahStatus != nullptr)
         m_selahStatus->refresh();
+    if (m_showUpdates != nullptr)
+        m_showUpdates->setShowFile(fileName);
 }
 
 QString App::fileName() const

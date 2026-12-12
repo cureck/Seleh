@@ -19,6 +19,10 @@
    "note": "the status line says the lights have no output in this test"
   },
   {
+   "do": "expectText",
+   "text": "Show: saved"
+  },
+  {
    "do": "shot",
    "file": "status-line.png"
   },
@@ -263,6 +267,11 @@
    "do": "waitText",
    "text": "Done. The lights are yours again.",
    "absent": true
+  },
+  {
+   "do": "expectModified",
+   "value": false,
+   "note": "a check that changes no setting leaves the show as it was"
   },
   {
    "do": "expectFixture",

@@ -64,7 +64,7 @@ private:
     QList<QQuickItem *> allItems() const;
     bool isOnScreen(QQuickItem *item) const;
     QQuickItem *widgetItem(quint32 id) const;
-    QList<QQuickItem *> textItems(const QString &text) const;
+    QList<QQuickItem *> textItems(const QString &text, bool partOf = false) const;
     QQuickItem *target(const QJsonObject &step, QString &error) const;
     QString describe(const QJsonObject &step) const;
 
@@ -92,6 +92,8 @@ private:
     bool m_waiting;
     /** Pictures of the whole signal, taken by "remember" and compared by "expectSame" */
     QMap<QString, QList<QByteArray> > m_snapshots;
+    /** Files kept by "rememberFile" */
+    QMap<QString, QByteArray> m_files;
 };
 
 #endif // SELFTEST_H

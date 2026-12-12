@@ -1,0 +1,102 @@
+{
+ "name": "new build notice: said once, opened only when asked, can be skipped",
+ "steps": [
+  {
+   "do": "waitText",
+   "text": "Virtual Console"
+  },
+  {
+   "do": "tap",
+   "text": "Virtual Console"
+  },
+  {
+   "do": "waitText",
+   "text": "New build ready",
+   "timeout": 8000
+  },
+  {
+   "do": "shot",
+   "file": "build-pill.png"
+  },
+  {
+   "do": "tap",
+   "object": "buildNoticePill"
+  },
+  {
+   "do": "waitText",
+   "text": "A newer build of Selah is ready"
+  },
+  {
+   "do": "expectText",
+   "text": "Selah build 7",
+   "note": "the newest published build that is newer than this one"
+  },
+  {
+   "do": "expectText",
+   "text": "What is new in this build.",
+   "contains": true
+  },
+  {
+   "do": "expectText",
+   "text": "selah {",
+   "contains": true,
+   "absent": true,
+   "note": "the line meant for the app is not shown"
+  },
+  {
+   "do": "expectText",
+   "text": "never on the day of a service",
+   "contains": true
+  },
+  {
+   "do": "shot",
+   "file": "build-notice.png"
+  },
+  {
+   "do": "tap",
+   "object": "buildNoticeLater"
+  },
+  {
+   "do": "waitText",
+   "text": "A newer build of Selah is ready",
+   "absent": true
+  },
+  {
+   "do": "expectText",
+   "text": "New build ready",
+   "note": "Later keeps the notice"
+  },
+  {
+   "do": "tap",
+   "text": "Actions"
+  },
+  {
+   "do": "waitText",
+   "text": "Toggle fullscreen"
+  },
+  {
+   "do": "tap",
+   "text": "New build ready",
+   "note": "the Actions menu has it too"
+  },
+  {
+   "do": "waitText",
+   "text": "A newer build of Selah is ready"
+  },
+  {
+   "do": "tap",
+   "object": "buildNoticeSkip"
+  },
+  {
+   "do": "waitText",
+   "text": "A newer build of Selah is ready",
+   "absent": true
+  },
+  {
+   "do": "expectText",
+   "text": "New build ready",
+   "absent": true,
+   "note": "a skipped build is not mentioned again"
+  }
+ ]
+}

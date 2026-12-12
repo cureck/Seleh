@@ -1,0 +1,95 @@
+{
+ "name": "show update: a script the show is not ready for changes nothing",
+ "steps": [
+  {
+   "do": "waitText",
+   "text": "2 updates for this show are ready",
+   "timeout": 12000
+  },
+  {
+   "do": "rememberFile",
+   "name": "show.qxw"
+  },
+  {
+   "do": "tap",
+   "object": "showUpdateLater",
+   "note": "Not now closes the offer"
+  },
+  {
+   "do": "waitText",
+   "text": "2 updates for this show are ready",
+   "absent": true
+  },
+  {
+   "do": "tap",
+   "text": "Actions"
+  },
+  {
+   "do": "waitText",
+   "text": "Show update ready"
+  },
+  {
+   "do": "tap",
+   "text": "Show update ready"
+  },
+  {
+   "do": "waitText",
+   "text": "2 updates for this show are ready"
+  },
+  {
+   "do": "tap",
+   "object": "showUpdateApply"
+  },
+  {
+   "do": "waitText",
+   "text": "The update was not applied",
+   "timeout": 15000
+  },
+  {
+   "do": "expectText",
+   "text": "This show has no look called \"No such look\"",
+   "contains": true
+  },
+  {
+   "do": "expectText",
+   "text": "The show was not changed.",
+   "contains": true
+  },
+  {
+   "do": "tap",
+   "object": "showUpdateClose"
+  },
+  {
+   "do": "expectFileSame",
+   "name": "show.qxw"
+  },
+  {
+   "do": "expectFile",
+   "name": "show.update-1.json",
+   "note": "the script stays where it was"
+  },
+  {
+   "do": "expectFile",
+   "name": "show.update-2.json",
+   "note": "the second one was not tried after the first failed"
+  },
+  {
+   "do": "expectFile",
+   "name": "show.updates.json",
+   "absent": true
+  },
+  {
+   "do": "tap",
+   "text": "Virtual Console"
+  },
+  {
+   "do": "waitText",
+   "text": "Altar wash"
+  },
+  {
+   "do": "expectText",
+   "text": "Should never be seen",
+   "absent": true
+  }
+ ]
+}

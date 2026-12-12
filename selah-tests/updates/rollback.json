@@ -1,0 +1,17 @@
+{
+ "id": "test-rollback",
+ "title": "A change that loses looks",
+ "notes": "Takes looks away without saying so, so Selah must put the show back.",
+ "ops": [
+  {
+   "op": "remove",
+   "at": "Engine/Function[@Name=\"par off\"]"
+  },
+  {
+   "op": "set",
+   "at": "//Button[@Caption=\"Altar wash\"]",
+   "attr": "Caption",
+   "value": "Should never be seen"
+  }
+ ]
+}

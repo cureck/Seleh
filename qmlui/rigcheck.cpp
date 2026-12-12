@@ -172,7 +172,16 @@ void RigCheck::setShowFile(const QString &fileName)
 
         QString beside = show.absoluteDir().filePath(baseName + KRigCheckSuffix);
         if (QFile::exists(beside))
+        {
             source = beside;
+        }
+        else
+        {
+            /* a show that was renamed: one set of questions in the folder, and only one, is taken as its own */
+            const QStringList others = show.absoluteDir().entryList(QStringList() << ("*" + KRigCheckSuffix), QDir::Files);
+            if (others.count() == 1)
+                source = show.absoluteDir().filePath(others.first());
+        }
     }
 
     if (source.isEmpty() == false)

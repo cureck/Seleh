@@ -1,0 +1,71 @@
+{
+ "id": "test-add-look",
+ "title": "Add a test look",
+ "notes": "Adds the look \"Update test look\" and puts it on the key that was called Baptistery.",
+ "vars": [
+  {
+   "name": "LOOK",
+   "alloc": "function"
+  },
+  {
+   "name": "WHITE",
+   "find": "Engine/Function[@Name=\"Led All White\"]",
+   "attr": "ID"
+  }
+ ],
+ "ops": [
+  {
+   "op": "require",
+   "at": "Engine/Function[@ID=\"${WHITE}\"]",
+   "count": 1
+  },
+  {
+   "op": "require",
+   "at": "Engine/Function[@Name=\"Update test look\"]",
+   "count": 0,
+   "message": "The look is already in this show"
+  },
+  {
+   "op": "insert",
+   "into": "Engine",
+   "after": "Function[@ID=\"${WHITE}\"]",
+   "xml": "<Function ID=\"${LOOK}\" Type=\"Scene\" Name=\"Update test look\"><Speed FadeIn=\"0\" FadeOut=\"0\" Duration=\"0\"/><FixtureVal ID=\"2\">0,255,2,128</FixtureVal></Function>"
+  },
+  {
+   "op": "set",
+   "at": "//Button[@Caption=\"Baptistery\"]/Function",
+   "attr": "ID",
+   "value": "${LOOK}"
+  },
+  {
+   "op": "set",
+   "at": "//Button[@Caption=\"Baptistery\"]",
+   "attr": "Caption",
+   "value": "Update test look"
+  },
+  {
+   "op": "remove",
+   "at": "Engine/Function[@Name=\"No such look\"]",
+   "optional": true
+  },
+  {
+   "op": "replace",
+   "at": "//Frame[@Caption=\"5 Wall\"]/Label[@Caption=\"Fifth page of the test show\"]/WindowState",
+   "xml": "<WindowState Width=\"700\" X=\"40\" Y=\"40\" Height=\"80\" Visible=\"True\"/>"
+  }
+ ],
+ "check": {
+  "functions": [
+   "Update test look"
+  ]
+ },
+ "sidecars": [
+  {
+   "suffix": ".note.json",
+   "content": {
+    "from": "test-add-look",
+    "text": "written next to the show"
+   }
+  }
+ ]
+}

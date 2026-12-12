@@ -9,6 +9,8 @@ name: Selah macOS build
 on:
   push:
     branches: ["selah/**", "main"]
+    # a tag "selah-build-<n>" also publishes the build (see "Publish the build")
+    tags: ["selah-build-*"]
   workflow_dispatch:
 
 # a newer push to the same branch replaces a build still in progress
@@ -61,6 +63,7 @@ jobs:
       - name: Configure
         run: |
           cmake -S . -B build -G Ninja -Dqmlui=ON -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+            -DSELAH_BUILD_REV="$(git rev-parse --short HEAD)" -DSELAH_BUILD_TIME="$(git log -1 --format=%ct)" \
             -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
 
       - name: Build
@@ -82,6 +85,8 @@ jobs:
     needs: tests
     runs-on: macos-15
     name: Selah macOS app
+    permissions:
+      contents: write   # to publish a build when a "selah-build-<n>" tag is pushed
     env:
       QT_VERSION: "6.10.2"
       MACOS_KEYCHAIN: build.keychain
@@ -104,6 +109,7 @@ jobs:
         run: |
           echo "BUILD_DATE=`date -u '+%Y%m%d'`" >> $GITHUB_ENV
           echo "GIT_REV=`git rev-parse --short HEAD`" >> $GITHUB_ENV
+          echo "GIT_TIME=`git log -1 --format=%ct`" >> $GITHUB_ENV
           echo "QTDIR=${{ github.workspace }}/qt/Qt/${{ env.QT_VERSION }}/macos" >> $GITHUB_ENV
           echo "NPROC=`sysctl -n hw.ncpu`" >> $GITHUB_ENV
 
@@ -130,7 +136,7 @@ jobs:
       - name: Configure
         shell: bash
         run: |-
-          cmake -S . -B build -DCMAKE_PREFIX_PATH="${{ env.QTDIR }}/lib/cmake" -DCMAKE_OSX_DEPLOYMENT_TARGET=10.15 -Dqmlui=ON -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+          cmake -S . -B build -DCMAKE_PREFIX_PATH="${{ env.QTDIR }}/lib/cmake" -DCMAKE_OSX_DEPLOYMENT_TARGET=10.15 -Dqmlui=ON -DSELAH_BUILD_REV="${{ env.GIT_REV }}" -DSELAH_BUILD_TIME="${{ env.GIT_TIME }}" -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
 
       - name: Build
         shell: bash
@@ -265,6 +271,30 @@ jobs:
         with:
           name: Selah-Console-${{env.GIT_REV}}
           path: Selah-Console.zip
+
+      - name: Publish the build
+        # Only for a tag "selah-build-<n>". The disk image and the launcher go on a
+        # release page, where they can be downloaded without a GitHub login, and the
+        # app's "new build ready" notice (qmlui/selahbuilds.cpp) reads the list of
+        # these releases. The last line of the notes is for the app: which revision
+        # this is and when it was committed.
+        if: ${{ startsWith(github.ref, 'refs/tags/selah-build-') }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |-
+          TAG="${GITHUB_REF_NAME}"
+          N="${TAG#selah-build-}"
+          {
+            git log -1 --format=%B | sed '/^Co-Authored-By:/d;/^Claude-Session:/d'
+            echo
+            echo "Test build, signed ad hoc: macOS asks for a one-time approval. Not for use on the day of a service before it has been tried."
+            echo
+            echo "<!-- selah {\"rev\":\"${GIT_REV}\",\"time\":${GIT_TIME},\"build\":\"${N}\"} -->"
+          } > "$RUNNER_TEMP/notes.md"
+          cp Selah_macOS.dmg "$RUNNER_TEMP/Selah-build-${N}.dmg"
+          gh release create "$TAG" "$RUNNER_TEMP/Selah-build-${N}.dmg" Selah-Console.zip \
+            --title "Selah build ${N}" --notes-file "$RUNNER_TEMP/notes.md" --prerelease
 
       - name: Cleanup keychain
         shell: bash

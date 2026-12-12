@@ -39,7 +39,6 @@ Popup
 
     /* "intro" before the first question, then "question", then "done" */
     readonly property string stage: rigCheck.running ? "question" : (rigCheck.finished ? "done" : "intro")
-    readonly property real keyHeight: UISettings.iconSizeDefault * 1.7
 
     onVisibleChanged: if (typeof mainView !== "undefined" && mainView) mainView.setDimScreen(visible)
 
@@ -62,40 +61,6 @@ Popup
             border.color: UISettings.bgLight
             border.width: 1
         }
-
-    /* One large key. The whole face takes the touch */
-    component BigKey: Rectangle
-    {
-        id: key
-        property string label: ""
-        property bool primary: false
-        signal clicked()
-
-        Layout.fillWidth: true
-        Layout.preferredHeight: rigPopup.keyHeight
-        radius: UISettings.radiusLarge
-        color: keyArea.pressed ? UISettings.highlightPressed
-                               : (primary ? UISettings.accent : UISettings.bgControl)
-        border.width: 1
-        border.color: primary ? UISettings.accent : UISettings.bgLight
-
-        Text
-        {
-            anchors.centerIn: parent
-            text: key.label
-            font.family: UISettings.robotoFontName
-            font.pixelSize: UISettings.textSizeDefault * 1.5
-            font.bold: true
-            color: key.primary && !keyArea.pressed ? UISettings.fgOnAccent : UISettings.fgMain
-        }
-
-        MouseArea
-        {
-            id: keyArea
-            anchors.fill: parent
-            onClicked: key.clicked()
-        }
-    }
 
     contentItem:
         ColumnLayout
@@ -158,13 +123,13 @@ Popup
                     Layout.fillWidth: true
                     spacing: UISettings.iconSizeDefault * 0.4
 
-                    BigKey
+                    SelahKey
                     {
                         objectName: "rigCheckCancel"
                         label: qsTr("Not now")
                         onClicked: rigPopup.leave()
                     }
-                    BigKey
+                    SelahKey
                     {
                         objectName: "rigCheckStart"
                         label: qsTr("Start the check")
@@ -222,19 +187,19 @@ Popup
                     Layout.fillWidth: true
                     spacing: UISettings.iconSizeDefault * 0.4
 
-                    BigKey
+                    SelahKey
                     {
                         objectName: "rigCheckYes"
                         label: qsTr("Yes")
                         onClicked: rigCheck.answer("yes")
                     }
-                    BigKey
+                    SelahKey
                     {
                         objectName: "rigCheckNo"
                         label: qsTr("No")
                         onClicked: rigCheck.answer("no")
                     }
-                    BigKey
+                    SelahKey
                     {
                         objectName: "rigCheckSkip"
                         label: qsTr("Skip")
@@ -242,10 +207,10 @@ Popup
                     }
                 }
 
-                BigKey
+                SelahKey
                 {
                     objectName: "rigCheckStop"
-                    Layout.preferredHeight: rigPopup.keyHeight * 0.7
+                    implicitHeight: UISettings.iconSizeDefault * 1.2
                     label: qsTr("Stop the check and give the lights back")
                     onClicked: rigCheck.stop()
                 }
@@ -336,7 +301,7 @@ Popup
                     wrapMode: Text.WrapAnywhere
                 }
 
-                BigKey
+                SelahKey
                 {
                     objectName: "rigCheckClose"
                     label: qsTr("Close")

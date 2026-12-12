@@ -22,6 +22,8 @@ set(SRC_FILES
     selftest.cpp selftest.h
     selahstatus.cpp selahstatus.h
     rigcheck.cpp rigcheck.h
+    showupdates.cpp showupdates.h
+    selahbuilds.cpp selahbuilds.h
     audioeditor.cpp audioeditor.h
     chasereditor.cpp chasereditor.h
     collectioneditor.cpp collectioneditor.h
@@ -308,6 +310,13 @@ if(lupdate_only)
         qml/stagewizard/*.qml
         qml/virtualconsole/*.qml
     )
+endif()
+
+# Selah: the build job says which revision this is and when it was committed, so that
+# the app can tell whether a published build is newer (qmlui/selahbuilds.cpp)
+if(DEFINED SELAH_BUILD_TIME AND DEFINED SELAH_BUILD_REV)
+    set_source_files_properties(selahbuilds.cpp PROPERTIES COMPILE_DEFINITIONS
+        "SELAH_BUILD_TIME=${SELAH_BUILD_TIME}LL;SELAH_BUILD_REV=\"${SELAH_BUILD_REV}\"")
 endif()
 
 # Selah: selahicons.qrc carries the same aliases as svgicons.qrc, pointing at the Selah icon set

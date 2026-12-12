@@ -49,6 +49,8 @@ class FixtureEditor;
 class StageWizard;
 class SelahStatus;
 class RigCheck;
+class ShowUpdates;
+class BuildNotice;
 class Tardis;
 class QMouseEvent;
 
@@ -276,6 +278,8 @@ private:
     /* Selah */
     SelahStatus *m_selahStatus;
     RigCheck *m_rigCheck;
+    ShowUpdates *m_showUpdates;
+    BuildNotice *m_buildNotice;
 
     /*********************************************************************
      * Doc

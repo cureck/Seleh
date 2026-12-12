@@ -17,7 +17,11 @@ build that fails a test never becomes a disk image.
 `run-test.sh` copies the show (and a `<show>.rigcheck.json` beside it) to a
 scratch folder, starts Selah under `xvfb-run` at 1920 x 1080 and prints the
 `[selftest]` lines. `KEEP=1` keeps the scratch folder (log, pictures, reports).
-`NO_RIGCHECK=1` leaves the rig check questions behind.
+`NO_RIGCHECK=1` leaves the rig check questions behind, `RIG_AS=<name>` gives
+them another name than the show's. `UPDATES="a.json b.json"` puts show updates
+(from `updates/`) next to the show. `SELAH_BUILD_FEED=<file>` and
+`SELAH_BUILD_TIME=<seconds>` give Selah a list of published builds (from
+`feeds/`) and the age it should pretend to have.
 
 The show in `shows/` is made for the tests. Do not put a real show in this
 repository: run a real show the same way from a copy outside it.
@@ -33,7 +37,7 @@ Each step has a `do` and may have `note`, `after` (ms to wait afterwards) and
 | --- | --- |
 | `note` | prints the note |
 | `wait` | waits `ms` |
-| `waitText` | waits until `text` is on screen (or gone, with `absent`); `timeout` |
+| `waitText` | waits until `text` is on screen (or gone, with `absent`); `timeout`; `contains` matches a part of a text |
 | `tap` | a touch on `text`, a console widget by `caption` or `widget` id, an item by `object` name, or `x`,`y`; `fx`,`fy` pick the spot inside it, `button: "right"`, `nth` |
 | `drag` | a drag inside a target, `from` [fx, fy] `to` [fx, fy] |
 | `key`, `type` | a key by name (`Space`, `Escape`, ...) or a text |
@@ -41,7 +45,8 @@ Each step has a `do` and may have `note`, `after` (ms to wait afterwards) and
 | `expectPage`, `expectText`, `expectWindows`, `expectModified`, `expectFunction` | what the screen and the show should be like |
 | `expectChannel`, `expectFixture` | a value on the signal: `universe` + `address`, or `fixture` + `channel`; `value` (with `tol`) or `min`/`max`; `timeout` for fades; `from` counts the value from a remembered picture |
 | `remember`, `expectSame` | take a picture of every channel of every universe under `name`, and later require the signal to be back to it |
-| `expectFile` | a file next to the show: `name` (wildcards), `contains`, `lacks`, `absent`; with several matches the newest is read |
+| `expectFile` | a file next to the show (or in `folder` there): `name` (wildcards), `contains`, `lacks`, `absent`; with several matches the newest is read |
+| `rememberFile`, `expectFileSame` | keep a file next to the show byte for byte, and later require it to be unchanged |
 | `closeWindows`, `shot` | close extra windows; save a picture of the window |
 
 A text matches an item's `text`, `label` or `entryText`. When the same text is

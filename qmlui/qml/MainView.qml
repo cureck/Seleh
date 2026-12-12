@@ -648,6 +648,44 @@ Rectangle
         rigCheckPopup.open()
     }
 
+    /* Selah: updates for the show (small scripts next to it) and the notice of a newer build.
+     * Both are for the person who looks after the console: a console-only start says nothing */
+    ShowUpdatePopup { id: showUpdatePopup }
+    BuildNoticePopup { id: buildNoticePopup }
+
+    readonly property bool selahKeeperStart: (qlcplus.accessMask & App.AC_VCEditing) !== 0
+
+    function openShowUpdates()
+    {
+        showUpdates.refresh()
+        showUpdatePopup.open()
+    }
+
+    function openBuildNotice()
+    {
+        buildNoticePopup.open()
+    }
+
+    Timer
+    {
+        id: showUpdateOffer
+        interval: 1500
+        // also once when the window comes up: the show may have been opened before it
+        running: true
+        onTriggered:
+        {
+            if (mainView.selahKeeperStart && showUpdates.pendingCount > 0 &&
+                !showUpdatePopup.visible && !rigCheckPopup.visible)
+                showUpdatePopup.open()
+        }
+    }
+
+    Connections
+    {
+        target: showUpdates
+        function onUpdatesWaiting() { showUpdateOffer.restart() }
+    }
+
     CustomPopupDialog
     {
         id: scalingInfoPopup

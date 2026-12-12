@@ -258,7 +258,7 @@ QQuickItem *SelfTest::widgetItem(quint32 id) const
     return nullptr;
 }
 
-QList<QQuickItem *> SelfTest::textItems(const QString &text) const
+QList<QQuickItem *> SelfTest::textItems(const QString &text, bool partOf) const
 {
     static const char *props[] = { "text", "label", "entryText" };
     QList<QQuickItem *> found;
@@ -268,8 +268,10 @@ QList<QQuickItem *> SelfTest::textItems(const QString &text) const
         for (const char *prop : props)
         {
             QVariant var = item->property(prop);
-            if (var.isValid() && var.typeId() == QMetaType::QString &&
-                var.toString().trimmed() == text && isOnScreen(item))
+            if (var.isValid() == false || var.typeId() != QMetaType::QString || isOnScreen(item) == false)
+                continue;
+            /* the whole text, or with "contains" a part of it */
+            if (partOf ? var.toString().contains(text) : var.toString().trimmed() == text)
             {
                 found.append(item);
                 break;
@@ -318,7 +320,7 @@ QQuickItem *SelfTest::target(const QJsonObject &step, QString &error) const
     if (step.contains("text"))
     {
         QString text = step.value("text").toString();
-        QList<QQuickItem *> found = textItems(text);
+        QList<QQuickItem *> found = textItems(text, step.value("contains").toBool());
         if (found.isEmpty())
         {
             error = QString("no \"%1\" on screen").arg(text);
@@ -457,7 +459,7 @@ bool SelfTest::execute(const QJsonObject &step, QString &error, bool &again)
     if (action == "waitText")
     {
         bool absent = step.value("absent").toBool(false);
-        bool there = textItems(step.value("text").toString()).isEmpty() == false;
+        bool there = textItems(step.value("text").toString(), step.value("contains").toBool()).isEmpty() == false;
         if (there != absent)
             return true;
         if (m_stepTimer.elapsed() < step.value("timeout").toInt(8000))
@@ -561,7 +563,7 @@ bool SelfTest::execute(const QJsonObject &step, QString &error, bool &again)
     if (action == "expectText")
     {
         bool absent = step.value("absent").toBool(false);
-        int count = textItems(step.value("text").toString()).count();
+        int count = textItems(step.value("text").toString(), step.value("contains").toBool()).count();
         if (step.contains("count"))
         {
             if (count == step.value("count").toInt())
@@ -718,11 +720,34 @@ bool SelfTest::execute(const QJsonObject &step, QString &error, bool &again)
         return true;
     }
 
+    if (action == "rememberFile" || action == "expectFileSame")
+    {
+        /* keep a file next to the show byte for byte, and later require it to be the same */
+        QFile file(QFileInfo(m_app->fileName()).absoluteDir().filePath(step.value("name").toString()));
+        if (file.open(QIODevice::ReadOnly) == false)
+        {
+            error = QString("\"%1\" cannot be read").arg(step.value("name").toString());
+            return false;
+        }
+        const QByteArray content = file.readAll();
+        if (action == "rememberFile")
+        {
+            m_files[step.value("name").toString()] = content;
+            return true;
+        }
+        if (m_files.value(step.value("name").toString()) == content)
+            return true;
+        error = QString("\"%1\" is not the same as before").arg(step.value("name").toString());
+        return false;
+    }
+
     if (action == "expectFile")
     {
         /* a file next to the show whose name matches "name" (wildcards allowed);
          * "contains" lists texts the file has to hold, "lacks" texts it must not */
         QDir dir = QFileInfo(m_app->fileName()).absoluteDir();
+        if (step.contains("folder"))
+            dir = QDir(dir.filePath(step.value("folder").toString()));
         /* sorted by name: with a date in the name, the last one is the newest */
         const QStringList found = dir.entryList(QStringList() << step.value("name").toString(), QDir::Files, QDir::Name);
         bool absent = step.value("absent").toBool();

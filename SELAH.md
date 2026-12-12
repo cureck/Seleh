@@ -170,6 +170,45 @@ The map lives in the show file, as plugin parameters of the universe's OSC outpu
     - `artnetOffset`: try another Art-Net universe numbering; `onNo` /
       `onYes` take the same key to undo or keep it.
 
+## Show updates and the "new build" notice
+
+- Show updates: a change to a show can travel as a small script instead of a whole
+  new show file. A script is a JSON file next to the show, named
+  "<show name>.update<anything>.json" or "<any name>.showupdate.json". When the
+  show is opened from the normal start, Selah says an update is ready; it is
+  applied only when asked (also under Actions > Show update ready). A console-only
+  start says nothing.
+  - Before anything is written, the show is copied to the folder "Selah copies"
+    next to it. The changed show is then opened again. If it does not open, or
+    lights or looks have gone missing that the script did not announce, the copy
+    is put back.
+  - What has been applied is kept in "<show name>.updates.json"; the script moves
+    to "Selah copies".
+  - A script: `id`, `title`, `notes`, and
+    - `vars` (a list, in order): `{ "name", "alloc": "function" | "widget" |
+      "fixturegroup" }` for a free id, `{ "name", "find": path, "attr" }` for a
+      value looked up in the show, `{ "name", "value" }`. Used as `${NAME}`.
+    - `ops` (in order): `require` (`at`, with `count` or `min`/`max`, `message`),
+      `insert` (`into`, `xml`, and `before` / `after` / `"at": "start"`),
+      `replace` (`at`, `xml`), `remove` (`at`, `optional`), `set` (`at`, with
+      `attr` + `value`, or `text`).
+    - `check`: `{ "functions": [names that must be in the show afterwards] }`;
+      `mayRemoveFunctions`, `mayRemoveFixtures`.
+    - `sidecars`: files written next to the show, `{ "suffix": ".rigcheck.json",
+      "content": { ... } }`.
+  - Paths count from the top element: `Engine/Function[@ID="16"]`,
+    `//Button[@Caption="Go"]` (any depth), `Engine/Fixture[ID="21"]` (a child
+    element's text), `Step[2]` (position).
+- New build notice: a build made by the workflow knows its revision and commit
+  time. It reads the list of published builds (GitHub releases of this
+  repository tagged "selah-build-<n>") shortly after the start and every six
+  hours, and shows "New build ready" in the status line and the Actions menu
+  when one is newer. It opens the download page when asked. Nothing is ever
+  downloaded or installed by Selah, a console-only start does not mention it,
+  and "Skip this build" silences it for that build. A build made by hand does
+  not look. Pushing a tag "selah-build-<n>" makes the workflow publish that
+  build as a pre-release.
+
 ## Icons
 
 `resources/icons/selah/make_icons.py` generates the icon files and

@@ -1,0 +1,22 @@
+{
+ "id": "test-sidecar-only",
+ "title": "New rig check questions",
+ "notes": "Brings a file that sits next to the show and changes nothing in the show itself.",
+ "sidecars": [
+  {
+   "suffix": ".rigcheck.json",
+   "content": {
+    "name": "Questions from an update",
+    "steps": [
+     {
+      "id": "only",
+      "title": "Only question",
+      "question": "Did the update bring this question?",
+      "yes": "It did.",
+      "no": "It did not."
+     }
+    ]
+   }
+  }
+ ]
+}

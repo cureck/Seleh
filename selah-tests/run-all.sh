@@ -30,6 +30,14 @@ run 01-page-pin.json
 run 02-console-only.json -- -k
 run 03-status-and-rig-check.json
 run 04-rig-check-groups.json NO_RIGCHECK=1
+run 05-show-update.json "UPDATES=$HERE/updates/add-look.json"
+run 06-show-update-refused.json "UPDATES=$HERE/updates/refused.json $HERE/updates/rollback.json"
+run 07-show-update-rollback.json "UPDATES=$HERE/updates/rollback.json"
+run 08-show-update-console-only.json "UPDATES=$HERE/updates/add-look.json" "SELAH_BUILD_FEED=$HERE/feeds/published.json" SELAH_BUILD_TIME=1000 -- -k
+run 09-show-update-sidecar.json "UPDATES=$HERE/updates/sidecar-only.json"
+run 10-notice-of-a-new-build.json "SELAH_BUILD_FEED=$HERE/feeds/published.json" SELAH_BUILD_TIME=1000
+run 11-no-notice-when-newest.json "SELAH_BUILD_FEED=$HERE/feeds/published.json" SELAH_BUILD_TIME=2000
+run 12-rig-check-renamed-show.json RIG_AS=an-older-name
 
 if [ $FAILED -ne 0 ]; then echo "SELF-TESTS FAILED"; exit 1; fi
 echo "ALL SELF-TESTS PASSED"

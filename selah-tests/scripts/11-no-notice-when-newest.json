@@ -1,0 +1,26 @@
+{
+ "name": "new build notice: silent when this build is the newest",
+ "steps": [
+  {
+   "do": "waitText",
+   "text": "Virtual Console"
+  },
+  {
+   "do": "tap",
+   "text": "Virtual Console"
+  },
+  {
+   "do": "waitText",
+   "text": "1 Sunday"
+  },
+  {
+   "do": "wait",
+   "ms": 4000
+  },
+  {
+   "do": "expectText",
+   "text": "New build ready",
+   "absent": true
+  }
+ ]
+}
