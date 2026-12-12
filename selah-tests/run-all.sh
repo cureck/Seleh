@@ -52,6 +52,10 @@ run 20-service-setup.json "REUSE=$LOCK_DIR"
 run 21-service-screen-from-the-file.json "REUSE=$LOCK_DIR" -- -k
 run 22-ten-thousand-taps.json "REUSE=$LOCK_DIR" SELAH_TEST_TIMEOUT=600 -- -k
 rm -rf "$LOCK_DIR"
+run 23-stage-map.json
+run 24-stage-map-behind-the-lock.json -- -k
+run 25-stage-map-open-to-all.json MAP_OPEN=1 -- -k
+run 26-stage-map-without-a-map.json NO_STAGEMAP=1
 
 if [ $FAILED -ne 0 ]; then echo "SELF-TESTS FAILED"; exit 1; fi
 echo "ALL SELF-TESTS PASSED"

@@ -84,6 +84,13 @@ Rectangle
     readonly property bool consoleUnlocked: lockRev >= 0 && virtualConsole.unlocked
     property int lockRev: 0
 
+    /* Selah: the stage map. In the service screen it is one of the keeper's things,
+       unless the map of the show says that everyone may open it */
+    property bool mapOpen: false
+    readonly property bool mapAllowed: stageMap.available && !virtualConsole.editMode &&
+                                       (!serviceMode || stageMap.openToAll || consoleUnlocked)
+    onMapAllowedChanged: if (!mapAllowed) mapOpen = false
+
     Connections
     {
         target: virtualConsole
@@ -293,6 +300,9 @@ Rectangle
                             bgGradient: vcTbGradient
                             ButtonGroup.group: vcToolbarGroup
 
+                            // Selah: a touch on a tab, also the one of the page in view, puts the stage map away
+                            onClicked: vcContainer.mapOpen = false
+
                             onCheckedChanged:
                             {
                                 if (wObj && checked === true)
@@ -445,6 +455,43 @@ Rectangle
                     onToggled: virtualConsole.snapping = checked
                 }
 
+                // Selah: the stage map, the rig seen from above. In the service screen it is
+                // behind the lock unless the map of the show says it is open to all
+                Rectangle
+                {
+                    id: stageMapKey
+                    objectName: "stageMapKey"
+                    visible: vcContainer.mapAllowed
+                    Layout.alignment: Qt.AlignVCenter
+                    Layout.rightMargin: 6
+                    Layout.preferredHeight: vcToolbar.height * 0.8
+                    Layout.preferredWidth: stageMapText.implicitWidth + vcToolbar.height * 0.72
+                    radius: height / 2
+                    color: stageMapArea.pressed ? UISettings.highlightPressed
+                                                : (vcContainer.mapOpen ? UISettings.accent : UISettings.bgControl)
+                    border.width: 1
+                    border.color: vcContainer.mapOpen || stageMap.takenCount > 0 ? UISettings.accent : UISettings.bgLight
+
+                    Text
+                    {
+                        id: stageMapText
+                        anchors.centerIn: parent
+                        property string label: vcContainer.mapOpen ? qsTr("Close the map")
+                                               : (stageMap.takenCount > 0 ? qsTr("Stage map (%1)").arg(stageMap.takenCount) : qsTr("Stage map"))
+                        text: label
+                        font.family: UISettings.robotoFontName
+                        font.pixelSize: UISettings.textSizeDefault * 0.85
+                        font.bold: true
+                        color: vcContainer.mapOpen && !stageMapArea.pressed ? UISettings.fgOnAccent : UISettings.fgLight
+                    }
+                    MouseArea
+                    {
+                        id: stageMapArea
+                        anchors.fill: parent
+                        onClicked: vcContainer.mapOpen = !vcContainer.mapOpen
+                    }
+                }
+
                 // Selah: the lock key of the service screen. Locked, it asks for the PIN
                 // that opens the keeper's pages; open, one touch locks them again
                 Rectangle
@@ -454,8 +501,8 @@ Rectangle
                     visible: vcContainer.serviceMode
                     Layout.alignment: Qt.AlignVCenter
                     Layout.rightMargin: 6
-                    height: vcToolbar.height * 0.8
-                    width: lockRow.implicitWidth + height * 0.8
+                    Layout.preferredHeight: vcToolbar.height * 0.8
+                    Layout.preferredWidth: lockRow.implicitWidth + vcToolbar.height * 0.64
                     radius: height / 2
                     color: lockArea.pressed ? UISettings.highlightPressed : UISettings.bgControl
                     border.width: 1
@@ -530,6 +577,18 @@ Rectangle
                 // set the page
                 pageLoader.item.page = selectedPage
             }
+        }
+
+        // Selah: the stage map lies over the page while it is open; the tabs and the tray stay
+        Loader
+        {
+            id: stageMapLoader
+            z: 5
+            anchors.top: vcToolbar.bottom
+            width: centerView.width
+            height: pageLoader.height
+            active: vcContainer.mapOpen
+            source: "qrc:/StageMapView.qml"
         }
 
         // Selah: what is taken over from the cue, Undo and Release all

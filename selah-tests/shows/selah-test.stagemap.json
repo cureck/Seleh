@@ -1,0 +1,134 @@
+{
+ "name": "Selah test show",
+ "open": false,
+ "marks": [
+  {
+   "id": "par1",
+   "label": "Par 1",
+   "fixtures": [
+    0
+   ],
+   "x": 0.15,
+   "y": 0.2
+  },
+  {
+   "id": "par2",
+   "label": "Par 2",
+   "fixtures": [
+    1
+   ],
+   "x": 0.35,
+   "y": 0.2
+  },
+  {
+   "id": "par34",
+   "label": "Par 3 and 4",
+   "fixtures": [
+    2,
+    3
+   ],
+   "x": 0.55,
+   "y": 0.2,
+   "shape": "bar"
+  },
+  {
+   "id": "scan1",
+   "label": "Scan 1",
+   "fixtures": [
+    4
+   ],
+   "x": 0.15,
+   "y": 0.6,
+   "shape": "mover"
+  },
+  {
+   "id": "scan2",
+   "label": "Scan 2",
+   "fixtures": [
+    5
+   ],
+   "x": 0.35,
+   "y": 0.6,
+   "shape": "mover"
+  },
+  {
+   "id": "scan3",
+   "label": "Scan 3",
+   "fixtures": [
+    6
+   ],
+   "x": 0.55,
+   "y": 0.6,
+   "shape": "mover"
+  },
+  {
+   "id": "scan4",
+   "label": "Scan 4",
+   "fixtures": [
+    7
+   ],
+   "x": 0.56,
+   "y": 0.61,
+   "shape": "mover"
+  },
+  {
+   "id": "ghost",
+   "label": "Not in the show",
+   "fixtures": [
+    999
+   ],
+   "x": 0.9,
+   "y": 0.9
+  }
+ ],
+ "groups": [
+  {
+   "name": "Pars",
+   "fixtures": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "name": "Scans",
+   "fixtures": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "name": "Nobody",
+   "fixtures": [
+    998
+   ]
+  }
+ ],
+ "targets": [
+  {
+   "function": 310,
+   "name": "Home"
+  },
+  {
+   "function": 9999,
+   "name": "Nowhere"
+  }
+ ],
+ "captions": [
+  {
+   "text": "Back wall",
+   "x": 0.5,
+   "y": 0.0
+  },
+  {
+   "text": "Audience",
+   "x": 0.5,
+   "y": 1.0
+  }
+ ]
+}

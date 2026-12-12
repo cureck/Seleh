@@ -26,6 +26,8 @@ them another name than the show's. `UPDATES="a.json b.json"` puts show updates
 (from `updates/`) next to the show. `SELAH_BUILD_FEED=<file>` and
 `SELAH_BUILD_TIME=<seconds>` give Selah a list of published builds (from
 `feeds/`) and the age it should pretend to have.
+A `<show>.stagemap.json` beside the show travels with it too (`NO_STAGEMAP=1`
+leaves it behind, `MAP_OPEN=1` marks it as open to everyone in the service screen).
 `AUTOSAVE=1` leaves an autosave copy next to the show, as a session that did not
 end properly would. `REUSE=<folder>` runs in that folder and leaves it behind; a
 second run with the same folder opens the show as the first run left it.

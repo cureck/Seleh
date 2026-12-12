@@ -23,6 +23,7 @@ set(SRC_FILES
     selahstatus.cpp selahstatus.h
     rigcheck.cpp rigcheck.h
     safetynet.cpp safetynet.h
+    stagemap.cpp stagemap.h
     showupdates.cpp showupdates.h
     selahbuilds.cpp selahbuilds.h
     audioeditor.cpp audioeditor.h

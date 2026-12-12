@@ -1,0 +1,451 @@
+{
+ "name": "stage map: pick marks or a group, set level, colour and aim as take-overs, and give them back",
+ "settle": 300,
+ "steps": [
+  {
+   "do": "waitText",
+   "text": "Virtual Console"
+  },
+  {
+   "do": "tap",
+   "text": "Virtual Console"
+  },
+  {
+   "do": "waitText",
+   "text": "1 Sunday"
+  },
+  {
+   "do": "remember",
+   "name": "start"
+  },
+  {
+   "do": "tap",
+   "object": "stageMapKey"
+  },
+  {
+   "do": "waitText",
+   "text": "Pick lights on the map, or a group above"
+  },
+  {
+   "do": "expectText",
+   "text": "Back wall",
+   "note": "the map drawn for this show"
+  },
+  {
+   "do": "expectText",
+   "text": "Par 3 and 4",
+   "note": "two lights that belong together are one mark"
+  },
+  {
+   "do": "expectText",
+   "text": "Not in the show",
+   "absent": true,
+   "note": "a light the show does not have is left off the map"
+  },
+  {
+   "do": "expectText",
+   "text": "Nobody",
+   "absent": true,
+   "note": "and so is a group without lights"
+  },
+  {
+   "do": "note",
+   "note": "a group key picks the whole group"
+  },
+  {
+   "do": "tap",
+   "object": "mapGroup0"
+  },
+  {
+   "do": "expectText",
+   "text": "Pars",
+   "count": 2,
+   "note": "the key and the name of what is picked"
+  },
+  {
+   "do": "tap",
+   "object": "mapLevel50"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 0,
+   "channel": 1,
+   "value": 128,
+   "tol": 1,
+   "timeout": 2500,
+   "note": "a par has no dimmer of its own: half, in white"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 0,
+   "channel": 3,
+   "value": 128,
+   "tol": 1,
+   "timeout": 2500
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 1,
+   "channel": 2,
+   "value": 128,
+   "tol": 1,
+   "timeout": 2500
+  },
+  {
+   "do": "tap",
+   "text": "Blue"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 0,
+   "channel": 1,
+   "value": 0,
+   "timeout": 2500
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 0,
+   "channel": 3,
+   "value": 128,
+   "tol": 1,
+   "timeout": 2500
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 1,
+   "channel": 3,
+   "value": 128,
+   "tol": 1,
+   "timeout": 2500
+  },
+  {
+   "do": "expectText",
+   "text": "Taken over from the cue (3)",
+   "note": "the tray lists the three marks"
+  },
+  {
+   "do": "expectText",
+   "text": "Stage map: Par 3 and 4"
+  },
+  {
+   "do": "expectText",
+   "text": "Stage map (3)",
+   "absent": true,
+   "note": "the key says Close while the map is open"
+  },
+  {
+   "do": "note",
+   "note": "the level bar is dragged from where it stands"
+  },
+  {
+   "do": "drag",
+   "object": "mapLevelBar",
+   "from": [
+    0.2,
+    0.5
+   ],
+   "to": [
+    0.45,
+    0.5
+   ]
+  },
+  {
+   "do": "expectText",
+   "text": "Level 75%"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 0,
+   "channel": 3,
+   "value": 191,
+   "tol": 2,
+   "timeout": 2500
+  },
+  {
+   "do": "tap",
+   "object": "mapClear"
+  },
+  {
+   "do": "waitText",
+   "text": "Pick lights on the map, or a group above"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 0,
+   "channel": 3,
+   "value": 191,
+   "tol": 2,
+   "note": "picking nothing gives nothing back"
+  },
+  {
+   "do": "note",
+   "note": "one mark: a mover, aimed with the four keys and at a stored place"
+  },
+  {
+   "do": "tap",
+   "object": "mapMark_scan1"
+  },
+  {
+   "do": "expectText",
+   "text": "Scan 1",
+   "count": 2
+  },
+  {
+   "do": "expectText",
+   "text": "Blue",
+   "absent": true,
+   "note": "a scanner mixes no colours: no colour keys"
+  },
+  {
+   "do": "tap",
+   "object": "mapAimRight"
+  },
+  {
+   "do": "tap",
+   "object": "mapAimRight"
+  },
+  {
+   "do": "tap",
+   "object": "mapAimDown"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 4,
+   "channel": 0,
+   "value": 6,
+   "timeout": 2500
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 4,
+   "channel": 1,
+   "value": 3,
+   "timeout": 2500
+  },
+  {
+   "do": "expectText",
+   "text": "Nowhere",
+   "absent": true,
+   "note": "a place the show does not have is no key"
+  },
+  {
+   "do": "tap",
+   "text": "Home"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 4,
+   "channel": 0,
+   "value": 100,
+   "timeout": 2500
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 4,
+   "channel": 1,
+   "value": 100,
+   "timeout": 2500
+  },
+  {
+   "do": "tap",
+   "object": "mapLevel100"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 4,
+   "channel": 5,
+   "value": 255,
+   "timeout": 2500
+  },
+  {
+   "do": "note",
+   "note": "two marks under one finger: Selah asks which"
+  },
+  {
+   "do": "tap",
+   "object": "mapMark_scan3"
+  },
+  {
+   "do": "waitText",
+   "text": "Which one?"
+  },
+  {
+   "do": "tap",
+   "text": "Scan 4"
+  },
+  {
+   "do": "waitText",
+   "text": "Which one?",
+   "absent": true
+  },
+  {
+   "do": "expectText",
+   "text": "Scan 1, Scan 4"
+  },
+  {
+   "do": "tap",
+   "object": "mapLevel25"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 7,
+   "channel": 5,
+   "value": 64,
+   "tol": 1,
+   "timeout": 2500
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 6,
+   "channel": 5,
+   "value": 0,
+   "note": "the other one of the two is not touched"
+  },
+  {
+   "do": "expectText",
+   "text": "Taken over from the cue (5)"
+  },
+  {
+   "do": "note",
+   "note": "giving back: the picked lights, one mark from the tray, then everything"
+  },
+  {
+   "do": "tap",
+   "object": "mapGiveBack"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 4,
+   "channel": 5,
+   "value": 0,
+   "timeout": 2500
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 7,
+   "channel": 5,
+   "value": 0,
+   "timeout": 2500
+  },
+  {
+   "do": "expectText",
+   "text": "Taken over from the cue (3)"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 0,
+   "channel": 3,
+   "value": 191,
+   "tol": 2
+  },
+  {
+   "do": "tap",
+   "text": "Stage map: Par 1"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 0,
+   "channel": 3,
+   "value": 0,
+   "timeout": 2500
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 1,
+   "channel": 3,
+   "value": 191,
+   "tol": 2
+  },
+  {
+   "do": "expectText",
+   "text": "Taken over from the cue (2)"
+  },
+  {
+   "do": "tap",
+   "object": "stageMapKey",
+   "note": "closing the map gives nothing back"
+  },
+  {
+   "do": "waitText",
+   "text": "Pick lights on the map, or a group above",
+   "absent": true
+  },
+  {
+   "do": "expectText",
+   "text": "WALL SAFE"
+  },
+  {
+   "do": "expectText",
+   "text": "Stage map (2)",
+   "note": "the key says how many marks the map still holds"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 1,
+   "channel": 3,
+   "value": 191,
+   "tol": 2
+  },
+  {
+   "do": "tap",
+   "object": "trayReleaseAll"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 1,
+   "channel": 3,
+   "value": 0,
+   "timeout": 2500
+  },
+  {
+   "do": "expectText",
+   "text": "Nothing is taken over from the cue"
+  },
+  {
+   "do": "expectText",
+   "text": "Stage map"
+  },
+  {
+   "do": "expectSame",
+   "name": "start",
+   "only": "level,colour",
+   "timeout": 4000,
+   "note": "every level and colour is back where it was"
+  },
+  {
+   "do": "note",
+   "note": "a touch on a tab puts the map away"
+  },
+  {
+   "do": "tap",
+   "object": "stageMapKey"
+  },
+  {
+   "do": "waitText",
+   "text": "Back wall"
+  },
+  {
+   "do": "expectText",
+   "text": "Scan 1, Scan 4",
+   "note": "what was picked is still picked"
+  },
+  {
+   "do": "tap",
+   "text": "2 Live"
+  },
+  {
+   "do": "waitText",
+   "text": "Back wall",
+   "absent": true
+  },
+  {
+   "do": "expectPage",
+   "index": 1
+  },
+  {
+   "do": "expectModified",
+   "value": false,
+   "note": "the map stores nothing in the show"
+  }
+ ]
+}

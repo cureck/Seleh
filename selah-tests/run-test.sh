@@ -7,6 +7,7 @@
 #   RIG_AS=<name> gives the rig check questions another name than the show's.
 #   UPDATES="a.json b.json" puts show updates next to the show.
 #   AUTOSAVE=1 leaves an autosave copy next to the show; REUSE=<folder> opens what an earlier run left.
+#   NO_STAGEMAP=1 opens the show without its "<show>.stagemap.json"; MAP_OPEN=1 marks that map as open to everyone.
 set -u
 BIN="$1"; SHOW="$2"; SCRIPT="$(cd "$(dirname "$3")" && pwd)/$(basename "$3")"; shift 3
 # REUSE=<folder> runs in that folder and leaves it behind. A second run with the same
@@ -23,6 +24,10 @@ fi
 # the show's own rig check questions travel with it (NO_RIGCHECK=1 leaves them behind)
 RIG="${SHOW%.qxw}.rigcheck.json"
 [ -z "${NO_RIGCHECK:-}" ] && [ -f "$RIG" ] && cp "$RIG" "$WORK/${RIG_AS:-show}.rigcheck.json"
+# so does its stage map (NO_STAGEMAP=1 leaves it behind; MAP_OPEN=1 opens it to everyone in the service screen)
+MAP="${SHOW%.qxw}.stagemap.json"
+[ -z "${NO_STAGEMAP:-}" ] && [ -f "$MAP" ] && cp "$MAP" "$WORK/show.stagemap.json"
+[ -n "${MAP_OPEN:-}" ] && [ -f "$WORK/show.stagemap.json" ] && sed -i 's/"open": false/"open": true/' "$WORK/show.stagemap.json"
 # show updates to put next to the show: UPDATES="a.json b.json" become show.update-1.json, show.update-2.json
 N=0
 for U in ${UPDATES:-}; do N=$((N+1)); cp "$U" "$WORK/show.update-$N.json"; done

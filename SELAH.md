@@ -239,6 +239,49 @@ carry a PIN is the service screen: the screen for the people who run a service.
   key with that text, and the label's caption opens in a dialog when it is
   touched. Line breaks in the caption are kept.
 
+## The stage map
+
+The **Stage map** key in the tab row of the console lays the rig, seen from above,
+over the page. It is for the moments a cue does not cover: bring one light up,
+turn the band lights blue, aim the altar lights at the drums.
+
+- Marks: one for each light, or for a few lights that belong together (the mark
+  shows how many). A touch picks a mark, a second touch lets go of it. Where two
+  marks lie under one finger, Selah asks which one is meant.
+- Group keys above the map pick a whole group and nothing else; the same key
+  again picks nothing.
+- The panel on the right shows only what the picked lights can do:
+  - **Level**: a bar that is dragged from where it stands (a touch never makes a
+    light jump), and keys for off, 25, 50, 75 and full. A light without a dimmer
+    of its own is dimmed through its colours. A closed shutter is opened.
+  - **Colour** for lights that mix colours; **Warm / Neutral / Cool** for lights
+    with a warm and a cool white.
+  - **Beam**: narrower and wider, for lights with a zoom.
+  - **Aim**: four keys that move a little from where the light points, and a key
+    for each place stored in the show that the picked lights have a position for.
+- Everything set here is a take-over. It sits on top of the running cue, is
+  listed in the tray ("Stage map: Altar 1") and is given back by **Give back** in
+  the panel, by a touch on its entry in the tray, or by **Release all**. The key in
+  the tab row shows how many marks the map holds. Nothing is stored in the show,
+  and Undo in the tray does not step back what the map did.
+- In the service screen the map is behind the lock, unless the map of the show
+  says `"open": true`.
+- The map of a show is the file "<show name>.stagemap.json" next to it (a show
+  update can bring it as a sidecar). A show without one gets a plain map: a row
+  for each fixture group.
+
+      { "open": false,
+        "marks":    [ { "id": "a1", "label": "Altar 1", "fixtures": [21],
+                        "x": 0.25, "y": 0.9, "shape": "mover" } ],
+        "groups":   [ { "name": "Altar", "fixtures": [21, 22, 23, 24] } ],
+        "targets":  [ { "function": 401, "name": "Drums" } ],
+        "captions": [ { "text": "Audience", "x": 0.5, "y": 1.0 } ] }
+
+  `x` and `y` run from 0 to 1 (left to right, back of the stage to the front).
+  `shape` is `mover` (round), `bar` or `light`. A target is a scene of the show;
+  its pan and tilt are used for the picked lights it holds. Lights, groups and
+  scenes the show does not have are left off.
+
 ## Show updates and the "new build" notice
 
 - Show updates: a change to a show can travel as a small script instead of a whole

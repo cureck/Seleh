@@ -107,6 +107,13 @@ public:
     /** Give back one take-over */
     Q_INVOKABLE void release(quint32 widgetId);
 
+    /** Take-overs made outside the console widgets (the stage map): maps with id (a text) and label.
+     *  They are listed in the tray with the others */
+    void setExternalTakeOvers(const QVariantList &items);
+
+    /** Give one of those back (the tray calls this) */
+    Q_INVOKABLE void releaseExternal(QString id);
+
     /** A show has just been opened: what belonged to the one before is forgotten */
     void showOpened();
 
@@ -164,6 +171,8 @@ public:
 signals:
     /** A person touched the console (every touch, also those that count as one for Undo) */
     void touched();
+    /** Whoever holds the take-over $id is to give it back (an empty id: all of them) */
+    void externalRelease(QString id);
     void takeOversChanged();
     void undoChanged();
     void savedChanged();
@@ -187,6 +196,7 @@ private:
 private:
     static SafetyNet *s_instance;
 
+    QVariantList m_external;
     App *m_app;
     Doc *m_doc;
     VirtualConsole *m_vc;

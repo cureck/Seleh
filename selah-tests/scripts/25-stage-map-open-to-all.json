@@ -1,0 +1,98 @@
+{
+ "name": "stage map: a map marked open can be used from the locked service screen",
+ "settle": 300,
+ "steps": [
+  {
+   "do": "waitText",
+   "text": "1 Sunday"
+  },
+  {
+   "do": "setPin",
+   "page": 1,
+   "pin": "2468"
+  },
+  {
+   "do": "setPin",
+   "page": 2,
+   "pin": "2468"
+  },
+  {
+   "do": "setPin",
+   "page": 3,
+   "pin": "2468"
+  },
+  {
+   "do": "setPin",
+   "page": 4,
+   "pin": "2468"
+  },
+  {
+   "do": "expectText",
+   "text": "Locked"
+  },
+  {
+   "do": "expectObject",
+   "object": "stageMapKey"
+  },
+  {
+   "do": "tap",
+   "object": "stageMapKey"
+  },
+  {
+   "do": "waitText",
+   "text": "Back wall"
+  },
+  {
+   "do": "tap",
+   "text": "Scans"
+  },
+  {
+   "do": "tap",
+   "object": "mapLevel50"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 4,
+   "channel": 5,
+   "value": 128,
+   "tol": 1,
+   "timeout": 2500
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 7,
+   "channel": 5,
+   "value": 128,
+   "tol": 1,
+   "timeout": 2500
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 9,
+   "channel": 5,
+   "value": 0,
+   "note": "a light of the group that has no mark on the map is left alone"
+  },
+  {
+   "do": "tap",
+   "object": "mapGiveBack"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 4,
+   "channel": 5,
+   "value": 0,
+   "timeout": 2500
+  },
+  {
+   "do": "expectText",
+   "text": "Nothing is taken over from the cue"
+  },
+  {
+   "do": "expectText",
+   "text": "2 Live",
+   "absent": true,
+   "note": "the keeper's pages stay behind the lock"
+  }
+ ]
+}

@@ -406,6 +406,15 @@ void SafetyNet::refresh()
         if (var.toMap().value("held").toBool() == false)
             ordered << var;
     }
+    /* what was taken over outside the console widgets (the stage map) */
+    for (const QVariant &var : std::as_const(m_external))
+    {
+        QVariantMap entry = var.toMap();
+        entry["kind"] = "map";
+        entry["held"] = false;
+        entry["external"] = true;
+        ordered << entry;
+    }
     for (const QVariant &var : std::as_const(list))
     {
         if (var.toMap().value("held").toBool())
@@ -417,6 +426,20 @@ void SafetyNet::refresh()
         m_takeOvers = ordered;
         emit takeOversChanged();
     }
+}
+
+void SafetyNet::setExternalTakeOvers(const QVariantList &items)
+{
+    if (items == m_external)
+        return;
+    m_external = items;
+    refresh();
+}
+
+void SafetyNet::releaseExternal(QString id)
+{
+    emit touched();
+    emit externalRelease(id);
 }
 
 void SafetyNet::showOpened()
@@ -496,6 +519,11 @@ void SafetyNet::releaseAll()
 
     m_restoring = false;
     m_sinceTouch.invalidate();
+
+    /* and what the stage map holds */
+    if (m_external.isEmpty() == false)
+        emit externalRelease(QString());
+
     refresh();
 
     if (keys.isEmpty())

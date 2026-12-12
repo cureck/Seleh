@@ -147,7 +147,7 @@ Rectangle
                             id: chipArea
                             anchors.fill: parent
                             enabled: !modelData.held
-                            onClicked: safetyNet.release(modelData.id)
+                            onClicked: modelData.external ? safetyNet.releaseExternal(modelData.id) : safetyNet.release(modelData.id)
                         }
                     }
                 }

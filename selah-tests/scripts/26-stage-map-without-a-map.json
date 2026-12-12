@@ -1,0 +1,79 @@
+{
+ "name": "stage map: a show without a map gets a plain one from its fixture groups",
+ "settle": 300,
+ "steps": [
+  {
+   "do": "waitText",
+   "text": "Virtual Console"
+  },
+  {
+   "do": "tap",
+   "text": "Virtual Console"
+  },
+  {
+   "do": "waitText",
+   "text": "1 Sunday"
+  },
+  {
+   "do": "tap",
+   "object": "stageMapKey"
+  },
+  {
+   "do": "waitText",
+   "text": "Other lights"
+  },
+  {
+   "do": "expectText",
+   "text": "Back wall",
+   "absent": true
+  },
+  {
+   "do": "expectText",
+   "text": "DJScan250 #6"
+  },
+  {
+   "do": "tap",
+   "object": "mapGroup1",
+   "note": "the group key \"Scans\" (the row on the map has the same name)"
+  },
+  {
+   "do": "tap",
+   "object": "mapLevel50"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 4,
+   "channel": 5,
+   "value": 128,
+   "tol": 1,
+   "timeout": 2500
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 9,
+   "channel": 5,
+   "value": 128,
+   "tol": 1,
+   "timeout": 2500
+  },
+  {
+   "do": "tap",
+   "object": "mapGiveBack"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 9,
+   "channel": 5,
+   "value": 0,
+   "timeout": 2500
+  },
+  {
+   "do": "expectText",
+   "text": "Nothing is taken over from the cue"
+  },
+  {
+   "do": "expectModified",
+   "value": false
+  }
+ ]
+}

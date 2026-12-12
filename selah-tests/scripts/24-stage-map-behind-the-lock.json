@@ -1,0 +1,135 @@
+{
+ "name": "stage map: in the service screen it is behind the lock",
+ "settle": 300,
+ "steps": [
+  {
+   "do": "waitText",
+   "text": "1 Sunday"
+  },
+  {
+   "do": "expectObject",
+   "object": "stageMapKey",
+   "note": "no lock yet: the map can be opened"
+  },
+  {
+   "do": "setPin",
+   "page": 1,
+   "pin": "2468"
+  },
+  {
+   "do": "setPin",
+   "page": 2,
+   "pin": "2468"
+  },
+  {
+   "do": "setPin",
+   "page": 3,
+   "pin": "2468"
+  },
+  {
+   "do": "setPin",
+   "page": 4,
+   "pin": "2468"
+  },
+  {
+   "do": "expectText",
+   "text": "Locked"
+  },
+  {
+   "do": "expectObject",
+   "object": "stageMapKey",
+   "absent": true
+  },
+  {
+   "do": "tap",
+   "object": "lockKey"
+  },
+  {
+   "do": "waitText",
+   "text": "PIN for the other pages"
+  },
+  {
+   "do": "tap",
+   "object": "keypad2"
+  },
+  {
+   "do": "tap",
+   "object": "keypad4"
+  },
+  {
+   "do": "tap",
+   "object": "keypad6"
+  },
+  {
+   "do": "tap",
+   "object": "keypad8"
+  },
+  {
+   "do": "waitText",
+   "text": "2 Live"
+  },
+  {
+   "do": "tap",
+   "object": "stageMapKey"
+  },
+  {
+   "do": "waitText",
+   "text": "Pick lights on the map, or a group above"
+  },
+  {
+   "do": "tap",
+   "object": "mapGroup0"
+  },
+  {
+   "do": "tap",
+   "object": "mapLevel100"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 0,
+   "channel": 1,
+   "value": 255,
+   "timeout": 2500
+  },
+  {
+   "do": "tap",
+   "object": "lockKey",
+   "note": "locking puts the map away; what it holds stays, and the tray can still give it back"
+  },
+  {
+   "do": "waitText",
+   "text": "Pick lights on the map, or a group above",
+   "absent": true
+  },
+  {
+   "do": "expectObject",
+   "object": "stageMapKey",
+   "absent": true
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 0,
+   "channel": 1,
+   "value": 255
+  },
+  {
+   "do": "expectText",
+   "text": "Taken over from the cue (3)"
+  },
+  {
+   "do": "tap",
+   "object": "trayReleaseAll"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 0,
+   "channel": 1,
+   "value": 0,
+   "timeout": 2500
+  },
+  {
+   "do": "expectText",
+   "text": "Nothing is taken over from the cue"
+  }
+ ]
+}
