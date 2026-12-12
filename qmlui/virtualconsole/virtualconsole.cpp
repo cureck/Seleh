@@ -513,6 +513,10 @@ void VirtualConsole::setPageInteraction(bool enable)
 
 void VirtualConsole::setPageScale(qreal factor)
 {
+    /* Selah: no page is selected while a PIN is being asked for */
+    if (m_selectedPage < 0 || m_selectedPage >= m_pages.count())
+        return;
+
     m_pages.at(m_selectedPage)->setPageScale(factor);
 }
 
@@ -1011,7 +1015,12 @@ void VirtualConsole::deleteVCWidgets(QVariantList IDList)
 VCWidget *VirtualConsole::selectedWidget() const
 {
     if (m_itemsMap.isEmpty())
+    {
+        /* Selah: no page is selected while a PIN is being asked for */
+        if (m_selectedPage < 0 || m_selectedPage >= m_pages.count())
+            return nullptr;
         return qobject_cast<VCWidget *>(m_pages.at(m_selectedPage));
+    }
 
     return m_widgetsMap.value(m_itemsMap.firstKey(), nullptr);
 }
@@ -1639,6 +1648,10 @@ bool VirtualConsole::loadXML(QXmlStreamReader &root)
     // last one, so stop there if no page was loaded at all
     while (m_pages.count() > qMax(currPageIdx, 1))
         deletePage(m_pages.count() - 1);
+
+    /* Selah: pages added while loading have to reach the tab row too
+     * (in a console-only start the row is drawn before the show loads) */
+    QMetaObject::invokeMethod(this, &VirtualConsole::pagesCountChanged, Qt::QueuedConnection);
 
     updatePageInputs();
 

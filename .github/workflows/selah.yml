@@ -1,6 +1,7 @@
 name: Selah macOS build
 
-# Builds the Selah application bundle and disk image for macOS.
+# Runs the Selah self-tests on Linux, then builds the Selah application bundle
+# and disk image for macOS.
 # Adapted from the "build-macos" job of build.yml (QLC+ 5 / QML UI only).
 # Signing and notarization run only when the Apple secrets are present;
 # without them the app is ad-hoc signed (macOS asks for a one-time approval).
@@ -16,7 +17,69 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  tests:
+    # Builds Selah on Linux and lets it test itself (selah-tests/README.md):
+    # scripted touches on a test show, with the signal that would leave checked.
+    # The macOS build below waits for this job.
+    runs-on: ubuntu-24.04
+    name: Selah self-tests
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          submodules: false
+
+      - name: Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            cmake ninja-build g++ pkg-config xvfb xauth \
+            qt6-base-dev qt6-base-private-dev qt6-declarative-dev qt6-declarative-private-dev \
+            qt6-3d-dev qt6-multimedia-dev qt6-websockets-dev qt6-svg-dev libqt6svg6-dev \
+            qt6-tools-dev qt6-tools-dev-tools qt6-l10n-tools qt6-serialport-dev libqt6serialport6-dev \
+            libqt6opengl6-dev qt6-shadertools-dev \
+            libasound2-dev libusb-1.0-0-dev libftdi1-dev libudev-dev libmad0-dev libsndfile1-dev \
+            liblo-dev libgl1-mesa-dev libpulse-dev libxkbcommon-dev \
+            libegl1 libgles2 libgl1-mesa-dri \
+            qml6-module-qt-labs-folderlistmodel qml6-module-qtquick-window qml6-module-qtqml-workerscript \
+            qml6-module-qt-labs-animation qml6-module-qt-labs-qmlmodels qml6-module-qtqml-models \
+            qml6-module-qt3d-logic qml6-module-qtquick-scene2d qml6-module-qtquick-scene3d \
+            qml6-module-qtwebsockets qml6-module-qt3d-animation qml6-module-qt-labs-settings \
+            qml6-module-qtquick-particles qml6-module-qt-labs-platform qml6-module-qtmultimedia \
+            qml6-module-qtqml-xmllistmodel qml6-module-qt3d-core qml6-module-qtquick-shapes \
+            qml6-module-qtquick-localstorage qml6-module-qtcore qml6-module-qtquick-dialogs \
+            qml6-module-qtquick-timeline qml6-module-qtquick-layouts qml6-module-qtquick \
+            qml6-module-qtqml qml6-module-qtqml-statemachine qml6-module-qt3d-render \
+            qml6-module-qtquick-nativestyle qml6-module-qtquick-templates qml6-module-qt3d-input \
+            qml6-module-qtquick-controls qml6-module-qt3d-extras
+
+      - name: Setup ccache
+        uses: hendrikmuhs/ccache-action@v1.2.23
+        with:
+          key: selah-linux-tests
+
+      - name: Configure
+        run: |
+          cmake -S . -B build -G Ninja -Dqmlui=ON -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+
+      - name: Build
+        # the application only: the tests need no plugin
+        run: cmake --build build --target qlcplus5
+
+      - name: Install the resources
+        # fixture definitions and the like are looked up where they are installed
+        run: |
+          sudo mkdir -p /usr/share/qlcplus
+          for d in colorfilters fixtures gobos inputprofiles meshes miditemplates modifierstemplates rgbscripts; do
+            sudo cp -r "resources/$d" /usr/share/qlcplus/
+          done
+
+      - name: Self-tests
+        run: selah-tests/run-all.sh "$PWD/build/qmlui/qlcplus5"
+
   macos:
+    needs: tests
     runs-on: macos-15
     name: Selah macOS app
     env:
@@ -183,6 +246,25 @@ jobs:
         with:
           name: Selah-${{env.APPVERSION}}-${{env.BUILD_DATE}}-${{env.GIT_REV}}-macOS
           path: Selah_macOS.dmg
+
+      - name: Package the console launcher
+        # "Selah Console.app" opens Selah console-only and full screen
+        # (platforms/macos/selah-console/README.md). Checked, signed ad hoc, zipped.
+        shell: bash
+        run: |-
+          cd platforms/macos/selah-console
+          plutil -lint "Selah Console.app/Contents/Info.plist"
+          bash -n "Selah Console.app/Contents/MacOS/selah-console"
+          chmod +x "Selah Console.app/Contents/MacOS/selah-console"
+          codesign --force --deep --sign - "Selah Console.app"
+          codesign --verify --verbose=2 "Selah Console.app"
+          ditto -c -k --keepParent "Selah Console.app" "$GITHUB_WORKSPACE/Selah-Console.zip"
+
+      - name: Store console launcher artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: Selah-Console-${{env.GIT_REV}}
+          path: Selah-Console.zip
 
       - name: Cleanup keychain
         shell: bash

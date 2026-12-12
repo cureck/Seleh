@@ -1,0 +1,108 @@
+{
+ "name": "rig check, group by group",
+ "steps": [
+  {
+   "do": "waitText",
+   "text": "Virtual Console"
+  },
+  {
+   "do": "tap",
+   "text": "Actions"
+  },
+  {
+   "do": "waitText",
+   "text": "Rig check",
+   "note": "a show with no questions of its own is checked group by group"
+  },
+  {
+   "do": "tap",
+   "text": "Rig check"
+  },
+  {
+   "do": "tap",
+   "object": "rigCheckStart",
+   "after": 600
+  },
+  {
+   "do": "waitText",
+   "text": "Are all the lights of this group on, and no others?"
+  },
+  {
+   "do": "expectText",
+   "text": "Pars"
+  },
+  {
+   "do": "expectText",
+   "text": "Rig check, question 1 of 2"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 0,
+   "channel": 1,
+   "value": 255,
+   "timeout": 3000
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 3,
+   "channel": 2,
+   "value": 255
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 4,
+   "channel": 5,
+   "value": 0
+  },
+  {
+   "do": "tap",
+   "object": "rigCheckYes"
+  },
+  {
+   "do": "expectText",
+   "text": "Scans",
+   "after": 500
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 4,
+   "channel": 5,
+   "value": 255,
+   "timeout": 3000
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 0,
+   "channel": 1,
+   "value": 0
+  },
+  {
+   "do": "tap",
+   "object": "rigCheckNo"
+  },
+  {
+   "do": "waitText",
+   "text": "Done. The lights are yours again."
+  },
+  {
+   "do": "expectFile",
+   "name": "show rig check *.txt",
+   "contains": [
+    "Check: Fixture groups, one by one",
+    "1. Pars: YES",
+    "2. Scans: NO"
+   ]
+  },
+  {
+   "do": "tap",
+   "object": "rigCheckClose"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 4,
+   "channel": 5,
+   "value": 0,
+   "timeout": 3000
+  }
+ ]
+}

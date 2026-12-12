@@ -601,6 +601,22 @@ Popup
             }
         }
 
+        /* Selah: questions only the room can answer, asked on screen */
+        ContextMenuEntry
+        {
+            id: rigCheckEntry
+            visible: rigCheck.available
+            faSource: FontAwesome.fa_clipboard_check
+            faColor: UISettings.accent
+            entryText: qsTr("Rig check")
+            onEntered: submenuItem = null
+            onClicked:
+            {
+                menuRoot.close()
+                mainView.openRigCheck()
+            }
+        }
+
         ContextMenuEntry
         {
             id: fullScreen

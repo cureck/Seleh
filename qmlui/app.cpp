@@ -43,6 +43,8 @@
 #include <unistd.h>
 
 #include "app.h"
+#include "rigcheck.h"
+#include "selahstatus.h"
 #include "uimanager.h"
 #include "simpledesk.h"
 #include "showmanager.h"
@@ -113,6 +115,8 @@ App::App()
     , m_networkManager(nullptr)
     , m_uiManager(nullptr)
     , m_stageWizard(nullptr)
+    , m_selahStatus(nullptr)
+    , m_rigCheck(nullptr)
     , m_doc(nullptr)
     , m_docLoaded(false)
     , m_printItem(nullptr)
@@ -241,6 +245,12 @@ void App::startup()
     m_stageWizard = new StageWizard(m_doc, m_fixtureManager, m_functionManager,
                                     m_virtualConsole, m_contextManager, this);
     rootContext()->setContextProperty("stageWizard", m_stageWizard);
+
+    /* Selah: the status line and the rig check */
+    m_selahStatus = new SelahStatus(m_doc, this);
+    rootContext()->setContextProperty("selahStatus", m_selahStatus);
+    m_rigCheck = new RigCheck(this, m_doc, m_selahStatus, this);
+    rootContext()->setContextProperty("rigCheck", m_rigCheck);
 
     m_contextManager->registerContext(m_virtualConsole);
     m_contextManager->registerContext(m_simpleDesk);
@@ -902,6 +912,12 @@ void App::slotItemReadyForPrinting()
 void App::setFileName(const QString &fileName)
 {
     m_fileName = fileName;
+
+    /* Selah: the rig check belongs to the show */
+    if (m_rigCheck != nullptr)
+        m_rigCheck->setShowFile(fileName);
+    if (m_selahStatus != nullptr)
+        m_selahStatus->refresh();
 }
 
 QString App::fileName() const

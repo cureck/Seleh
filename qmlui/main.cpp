@@ -23,7 +23,10 @@
 #include <QCommandLineParser>
 #include <QQmlApplicationEngine>
 
+#include <QTimer>
+
 #include "app.h"
+#include "selftest.h"
 #include "networkmanager.h"
 #include "qlcconfig.h"
 #include "qlcfile.h"
@@ -96,6 +99,12 @@ int main(int argc, char *argv[])
     QCommandLineOption kioskOption(QStringList() << "k" << "kiosk",
                                       "Enable kiosk mode (only Virtual Console)");
     parser.addOption(kioskOption);
+
+    // Selah: run a script of taps and checks, then exit (0 = all passed)
+    QCommandLineOption selfTestOption(QStringList() << "selftest",
+                                      "Run a self-test script (JSON) and exit.",
+                                      "script", "");
+    parser.addOption(selfTestOption);
 
     QCommandLineOption localeOption(QStringList() << "l" << "locale",
                                       "Specify a language to use.",
@@ -237,6 +246,13 @@ int main(int argc, char *argv[])
     // open last file
     if (parser.isSet(openLastOption))
         qlcplusApp.loadLastWorkspace();
+
+    // Selah: self-test run
+    if (parser.isSet(selfTestOption))
+    {
+        SelfTest *selfTest = new SelfTest(&qlcplusApp, parser.value(selfTestOption), &qlcplusApp);
+        QTimer::singleShot(2500, selfTest, &SelfTest::start);
+    }
 
     if ((enableWebAccess || enableNativeServer) && qlcplusApp.networkManager() != nullptr)
     {

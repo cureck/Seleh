@@ -59,6 +59,7 @@ Rectangle
         MouseArea
         {
             id: zoMouseArea
+            objectName: "zoomOutKey"
             anchors.fill: parent
             hoverEnabled: true
             onClicked: itemRoot.zoomOutClicked()
@@ -95,6 +96,7 @@ Rectangle
         MouseArea
         {
             id: ziMouseArea
+            objectName: "zoomInKey"
             anchors.fill: parent
             hoverEnabled: true
             onClicked: itemRoot.zoomInClicked()

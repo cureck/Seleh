@@ -34,6 +34,9 @@ CustomPopupDialog
 
     onOpened:
     {
+        // Selah: forget the PIN typed last time as well as clearing the field,
+        // or OK on an empty field would send the earlier (right) PIN again
+        currentPIN = ""
         pinField.text = ""
         pinField.selectAndFocus()
     }

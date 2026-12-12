@@ -1,0 +1,394 @@
+{
+ "name": "status line and rig check",
+ "steps": [
+  {
+   "do": "waitText",
+   "text": "Virtual Console"
+  },
+  {
+   "do": "tap",
+   "text": "Virtual Console"
+  },
+  {
+   "do": "waitText",
+   "text": "1 Sunday"
+  },
+  {
+   "do": "expectText",
+   "text": "Lights: no output is set",
+   "note": "the status line says the lights have no output in this test"
+  },
+  {
+   "do": "shot",
+   "file": "status-line.png"
+  },
+  {
+   "do": "note",
+   "note": "the rig check: start it from the Actions menu"
+  },
+  {
+   "do": "tap",
+   "text": "Actions"
+  },
+  {
+   "do": "waitText",
+   "text": "Rig check"
+  },
+  {
+   "do": "tap",
+   "text": "Rig check"
+  },
+  {
+   "do": "waitText",
+   "text": "Start the check"
+  },
+  {
+   "do": "shot",
+   "file": "rig-check-intro.png"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 0,
+   "channel": 1,
+   "value": 0,
+   "note": "nothing is lit before Start"
+  },
+  {
+   "do": "tap",
+   "object": "rigCheckStart"
+  },
+  {
+   "do": "waitText",
+   "text": "Are the two Stairville pars red?"
+  },
+  {
+   "do": "expectText",
+   "text": "Rig check, question 1 of 6",
+   "note": "the second-try question only counts after a No; the missing light still counts until it is reached"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 0,
+   "channel": 1,
+   "value": 255,
+   "timeout": 3000
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 1,
+   "channel": 1,
+   "value": 255
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 0,
+   "channel": 2,
+   "value": 0
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 2,
+   "channel": 0,
+   "value": 0,
+   "note": "a light that was not asked for stays dark"
+  },
+  {
+   "do": "shot",
+   "file": "rig-check-question.png"
+  },
+  {
+   "do": "tap",
+   "object": "rigCheckNo"
+  },
+  {
+   "do": "waitText",
+   "text": "Are the pars green now?",
+   "note": "a No brings up the follow-up question"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 0,
+   "channel": 2,
+   "value": 255,
+   "timeout": 3000
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 0,
+   "channel": 1,
+   "value": 0,
+   "note": "the red of the question before was given back"
+  },
+  {
+   "do": "tap",
+   "object": "rigCheckYes"
+  },
+  {
+   "do": "waitText",
+   "text": "Are all four pars white at half?"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 3,
+   "channel": 5,
+   "min": 120,
+   "max": 135,
+   "timeout": 3000,
+   "note": "a light with a dimmer of its own is dimmed there: 128 of 255"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 0,
+   "channel": 3,
+   "min": 120,
+   "max": 135,
+   "note": "a par with no dimmer is dimmed through its colours"
+  },
+  {
+   "do": "tap",
+   "object": "rigCheckSkip"
+  },
+  {
+   "do": "waitText",
+   "text": "Does scan 1 swing?"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 4,
+   "channel": 0,
+   "value": 40,
+   "timeout": 6000,
+   "note": "pan starts 40 above where it stood"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 4,
+   "channel": 1,
+   "value": 10
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 4,
+   "channel": 0,
+   "value": 90,
+   "timeout": 6000,
+   "note": "and swings to the other end"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 4,
+   "channel": 5,
+   "value": 60,
+   "note": "dim at that end",
+   "timeout": 6000
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 4,
+   "channel": 0,
+   "value": 40,
+   "timeout": 6000,
+   "note": "and back"
+  },
+  {
+   "do": "tap",
+   "object": "rigCheckYes"
+  },
+  {
+   "do": "waitText",
+   "text": "Did the look start?"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 4,
+   "channel": 0,
+   "value": 0,
+   "timeout": 3000,
+   "note": "the scan was given back"
+  },
+  {
+   "do": "expectFunction",
+   "id": 7,
+   "running": true
+  },
+  {
+   "do": "tap",
+   "object": "rigCheckYes"
+  },
+  {
+   "do": "waitText",
+   "text": "Is this the last question?",
+   "note": "the question about a light that is not in the show is passed over"
+  },
+  {
+   "do": "expectFunction",
+   "id": 7,
+   "running": false
+  },
+  {
+   "do": "tap",
+   "object": "rigCheckYes"
+  },
+  {
+   "do": "waitText",
+   "text": "Done. The lights are yours again."
+  },
+  {
+   "do": "shot",
+   "file": "rig-check-done.png"
+  },
+  {
+   "do": "expectFile",
+   "name": "show rig check *.txt",
+   "contains": [
+    "Selah rig check",
+    "Check: Selah test show",
+    "1. Stairville pars: NO",
+    "2. Stairville pars, second try: YES",
+    "3. The Pars group: SKIPPED",
+    "4. Scan 1 swings: YES",
+    "6. A light that is not in the show: NOT ASKED",
+    "7. A question with nothing to light: YES",
+    "Lights: no output is set"
+   ],
+   "lacks": [
+    "stopped before the last question"
+   ]
+  },
+  {
+   "do": "tap",
+   "object": "rigCheckClose"
+  },
+  {
+   "do": "waitText",
+   "text": "Done. The lights are yours again.",
+   "absent": true
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 0,
+   "channel": 1,
+   "value": 0
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 3,
+   "channel": 5,
+   "value": 0
+  },
+  {
+   "do": "note",
+   "note": "stopping part way gives the lights back and still writes what was answered"
+  },
+  {
+   "do": "wait",
+   "ms": 1500
+  },
+  {
+   "do": "tap",
+   "text": "Actions"
+  },
+  {
+   "do": "waitText",
+   "text": "Rig check"
+  },
+  {
+   "do": "tap",
+   "text": "Rig check"
+  },
+  {
+   "do": "waitText",
+   "text": "Start the check"
+  },
+  {
+   "do": "tap",
+   "object": "rigCheckStart"
+  },
+  {
+   "do": "waitText",
+   "text": "Are the two Stairville pars red?"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 0,
+   "channel": 1,
+   "value": 255,
+   "timeout": 3000
+  },
+  {
+   "do": "tap",
+   "object": "rigCheckStop"
+  },
+  {
+   "do": "waitText",
+   "text": "Done. The lights are yours again."
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 0,
+   "channel": 1,
+   "value": 0,
+   "timeout": 3000
+  },
+  {
+   "do": "tap",
+   "object": "rigCheckClose"
+  },
+  {
+   "do": "note",
+   "note": "the second-try answer No ends the check there"
+  },
+  {
+   "do": "wait",
+   "ms": 1500
+  },
+  {
+   "do": "tap",
+   "text": "Actions"
+  },
+  {
+   "do": "waitText",
+   "text": "Rig check"
+  },
+  {
+   "do": "tap",
+   "text": "Rig check"
+  },
+  {
+   "do": "tap",
+   "object": "rigCheckStart",
+   "after": 600
+  },
+  {
+   "do": "waitText",
+   "text": "Are the two Stairville pars red?"
+  },
+  {
+   "do": "tap",
+   "object": "rigCheckNo"
+  },
+  {
+   "do": "waitText",
+   "text": "Are the pars green now?"
+  },
+  {
+   "do": "tap",
+   "object": "rigCheckNo"
+  },
+  {
+   "do": "waitText",
+   "text": "Done. The lights are yours again."
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 0,
+   "channel": 2,
+   "value": 0,
+   "timeout": 3000
+  },
+  {
+   "do": "tap",
+   "object": "rigCheckClose"
+  }
+ ]
+}

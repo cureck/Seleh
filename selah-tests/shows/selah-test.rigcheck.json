@@ -1,0 +1,121 @@
+{
+ "name": "Selah test show",
+ "steps": [
+  {
+   "id": "pars",
+   "title": "Stairville pars",
+   "question": "Are the two Stairville pars red?",
+   "hint": "Fixtures 0 and 1.",
+   "do": {
+    "light": {
+     "fixtures": [
+      0,
+      1
+     ],
+     "colour": [
+      255,
+      0,
+      0
+     ]
+    }
+   },
+   "yes": "The pars answer.",
+   "no": "The pars do not answer.",
+   "skip": "Not checked."
+  },
+  {
+   "id": "pars-again",
+   "if": {
+    "step": "pars",
+    "answer": "no"
+   },
+   "title": "Stairville pars, second try",
+   "question": "Are the pars green now?",
+   "do": {
+    "light": {
+     "fixtures": [
+      0,
+      1
+     ],
+     "colour": [
+      0,
+      255,
+      0
+     ]
+    }
+   },
+   "yes": "Green works.",
+   "no": "Nothing works.",
+   "endOn": "no"
+  },
+  {
+   "id": "group",
+   "title": "The Pars group",
+   "question": "Are all four pars white at half?",
+   "do": {
+    "light": {
+     "group": "Pars",
+     "intensity": 128
+    }
+   },
+   "yes": "Group lights.",
+   "no": "Group does not light."
+  },
+  {
+   "id": "swing",
+   "title": "Scan 1 swings",
+   "question": "Does scan 1 swing?",
+   "do": {
+    "light": {
+     "fixtures": [
+      4
+     ],
+     "intensity": 200,
+     "panBy": 40,
+     "tiltBy": 10,
+     "alt": {
+      "panBy": 90,
+      "intensity": 60
+     },
+     "period": 3000
+    }
+   },
+   "yes": "It swings.",
+   "no": "It does not swing."
+  },
+  {
+   "id": "look",
+   "title": "A look from the show",
+   "question": "Did the look start?",
+   "do": {
+    "functions": [
+     7
+    ]
+   },
+   "yes": "The look runs.",
+   "no": "The look does not run."
+  },
+  {
+   "id": "missing",
+   "title": "A light that is not in the show",
+   "question": "Never asked",
+   "do": {
+    "light": {
+     "fixtures": [
+      999
+     ],
+     "intensity": 255
+    }
+   },
+   "yes": "-",
+   "no": "-"
+  },
+  {
+   "id": "plain",
+   "title": "A question with nothing to light",
+   "question": "Is this the last question?",
+   "yes": "It was.",
+   "no": "It was not."
+  }
+ ]
+}

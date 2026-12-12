@@ -63,8 +63,25 @@ Rectangle
         {
             console.log("Item " + i + " name: " + pagesRepeater.itemAt(i).contextName)
             if (pagesRepeater.itemAt(i).contextName === ctx)
+            {
                 pagesRepeater.itemAt(i).visible = true
+                // Selah: a page that comes back from its own window is drawn again
+                if (i === virtualConsole.selectedPage)
+                {
+                    pageLoader.active = false
+                    pageLoader.active = true
+                }
+            }
         }
+    }
+
+    /** Selah: put the highlight back on the tab of the page in view
+     *  (after a PIN was cancelled or refused) */
+    function restoreTabSelection()
+    {
+        var current = pagesRepeater.itemAt(virtualConsole.selectedPage)
+        if (current)
+            current.checked = true
     }
 
     function activatePage(pageIndex)
@@ -119,6 +136,16 @@ Rectangle
                 spacing: 5
                 ButtonGroup { id: vcToolbarGroup }
 
+                // Selah: the tabs sit in a plain Row of their own. The number of pages
+                // changes when a show loads, and tabs that come and go directly inside
+                // the layout crashed it on the next resize
+                Row
+                {
+                    id: tabsRow
+                    Layout.preferredHeight: vcToolbar.height
+                    height: vcToolbar.height
+                    spacing: 5
+
                 Repeater
                 {
                     id: pagesRepeater
@@ -128,6 +155,8 @@ Rectangle
                         {
                             property VCWidget wObj: virtualConsole.page(index)
                             property string contextName: "PAGE-" + index
+
+                            implicitHeight: vcToolbar.height
 
                             entryText: wObj ? wObj.caption : qsTr("Page " + index)
                             mFontSize: UISettings.textSizeDefault
@@ -141,6 +170,9 @@ Rectangle
                             {
                                 if (wObj && checked === true)
                                 {
+                                    // Selah: the highlight coming back to the page in view asks nothing
+                                    if (index === virtualConsole.selectedPage)
+                                        return
                                     if (wObj.requirePIN())
                                         pinRequestPopup.open()
                                     else
@@ -149,6 +181,12 @@ Rectangle
                             }
                             onRightClicked:
                             {
+                                // Selah: a console-only start keeps its pages in the main window,
+                                // and a locked page does not open in a window of its own
+                                if (qlcplus.accessMask === App.AC_VCControl)
+                                    return
+                                if (wObj && wObj.requirePIN())
+                                    return
                                 visible = false
                                 contextManager.detachContext("PAGE-" + index)
                             }
@@ -169,12 +207,13 @@ Rectangle
                                     }
                                     else
                                     {
+                                        // Selah: a wrong PIN leaves the page in view where it was
+                                        // (it used to blank the console, and two crashes followed from that)
                                         pinErrorPopup.open()
-                                        // invalidate page selection so nothing
-                                        // is displayed on screen
-                                        virtualConsole.selectedPage = -1
+                                        vcContainer.restoreTabSelection()
                                     }
                                 }
+                                onRejected: vcContainer.restoreTabSelection()
                             }
 
                             CustomPopupDialog
@@ -185,9 +224,59 @@ Rectangle
                             }
                         }
                 }
+                } // tabsRow
 
                 // filler
                 Rectangle { Layout.fillWidth: true }
+
+                // Selah: the status line. Are the lights patched to an output, is the
+                // link to the wall there, is the show saved
+                Row
+                {
+                    id: statusLine
+                    objectName: "statusLine"
+                    Layout.alignment: Qt.AlignVCenter
+                    Layout.rightMargin: 6
+                    spacing: 6
+
+                    Repeater
+                    {
+                        model: selahStatus.items
+                        delegate:
+                            Rectangle
+                            {
+                                height: vcToolbar.height * 0.62
+                                width: statusText.implicitWidth + height * 1.1
+                                radius: height / 2
+                                color: UISettings.bgControl
+                                border.width: 1
+                                border.color: modelData.ok ? UISettings.borderSoft : UISettings.accent
+
+                                // the state is in the words; the dot only repeats it
+                                Rectangle
+                                {
+                                    x: parent.height * 0.3
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: parent.height * 0.3
+                                    height: width
+                                    radius: width / 2
+                                    color: !modelData.ok || modelData.changed ? UISettings.accent : UISettings.activeDropArea
+                                }
+
+                                Text
+                                {
+                                    id: statusText
+                                    x: parent.height * 0.8
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    property string label: modelData.label + ": " + modelData.detail
+                                    text: label
+                                    font.family: UISettings.robotoFontName
+                                    font.pixelSize: UISettings.textSizeDefault * 0.8
+                                    color: modelData.ok ? UISettings.fgLight : UISettings.fgMain
+                                }
+                            }
+                    }
+                }
 
                 IconButton
                 {

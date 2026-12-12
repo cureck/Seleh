@@ -138,6 +138,38 @@ The map lives in the show file, as plugin parameters of the universe's OSC outpu
 - Code: `plugins/osc` (`OSCController::setAddressMapEntry`, `mapValue`, `sendAddressMap`)
 - Re-patching the output in the Input/Output panel drops the map: open the show file again
 
+## Self-tests, the status line and the rig check
+
+- Self-tests: `--selftest <script.json>` makes Selah play a script of touches and
+  checks against the show it opened and exit with a pass or fail. The scripts and
+  the test show are in `selah-tests/` (see its README). The build workflow runs
+  them on Linux first; the macOS disk image is only built when they pass.
+- Page PINs are safe to use: a wrong PIN leaves the page in view where it was, a
+  cancelled PIN gives the highlight back to that page, and a locked page does not
+  open in a window of its own. In a console-only start (`-k`) a right-click on a
+  tab does nothing, and every page has its tab.
+- Status line: the right end of the Virtual Console tab row says where the lights
+  go ("Lights: ArtNet on 10.0.0.5, 10 universes", or "no output is set"), whether
+  an OSC output is patched ("Wall link") and whether the show is saved.
+- Rig check (Actions menu): Selah lights or moves something, asks one yes or no
+  question about it, and saves the answers as "<show> rig check <date>.txt" next
+  to the show. Levels fall back by themselves when a question is answered; every
+  channel that would keep its last value (pan, tilt, shutters, colours set to
+  "latest takes precedence") is put back where it stood.
+  - With no questions of its own, a show is checked fixture group by fixture group.
+  - A show brings its own questions in "<show name>.rigcheck.json" next to the
+    show file: `{ "name": ..., "steps": [ ... ] }`. A step has `id`, `title`,
+    `question`, `hint`, the report lines `yes` / `no` / `skip`, and optionally
+    `if` (`{ "step": id, "answer": "no" }`), `endOn` (an answer that ends the
+    check) and `do`:
+    - `light`: one description or a list. `fixtures` (ids) and/or `group` (a
+      fixture group's name); `intensity`, `colour` [r, g, b]; `pan`, `tilt`
+      (values) or `panBy`, `tiltBy` (steps from where the light stands now);
+      `alt` (values for the other end of a swing) with `period` in ms.
+    - `functions`: ids of functions to run while the question is up.
+    - `artnetOffset`: try another Art-Net universe numbering; `onNo` /
+      `onYes` take the same key to undo or keep it.
+
 ## Icons
 
 `resources/icons/selah/make_icons.py` generates the icon files and

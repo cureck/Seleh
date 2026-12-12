@@ -640,6 +640,14 @@ Rectangle
 
     PopupNetworkConnect { id: clientAccessPopup }
 
+    /* Selah: the rig check, started from the Actions menu */
+    RigCheckPopup { id: rigCheckPopup }
+
+    function openRigCheck()
+    {
+        rigCheckPopup.open()
+    }
+
     CustomPopupDialog
     {
         id: scalingInfoPopup

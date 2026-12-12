@@ -1,0 +1,33 @@
+#!/bin/bash
+# Selah Console: opens Selah with the editor hidden (console only), full screen,
+# on the show picked the first time. It only starts Selah with two switches
+# (-k console only, -f full screen); it changes nothing in Selah or in the show.
+KEY="io.github.cureck.selah.console"
+
+pick_show() {
+  local f
+  f="$(osascript -e 'POSIX path of (choose file with prompt "Pick the show Selah should open (the .qxw file)")' 2>/dev/null)" || return 1
+  [ -f "$f" ] || return 1
+  defaults write "$KEY" show "$f"
+  SHOW="$f"
+}
+
+APP="/Applications/Selah.app"
+[ -d "$APP" ] || APP="$HOME/Applications/Selah.app"
+if [ ! -x "$APP/Contents/MacOS/qlcplus5" ]; then
+  osascript -e 'display alert "Selah is not in Applications" message "Put Selah in the Applications folder, then open Selah Console again."' >/dev/null
+  exit 1
+fi
+
+if pgrep -x qlcplus5 >/dev/null; then
+  ANSWER="$(osascript -e 'button returned of (display alert "Selah is already open" message "Quit Selah first (Command-Q), then open Selah Console again." buttons {"Pick another show", "OK"} default button "OK")' 2>/dev/null)"
+  [ "$ANSWER" = "Pick another show" ] && pick_show
+  exit 0
+fi
+
+SHOW="$(defaults read "$KEY" show 2>/dev/null)"
+if [ ! -f "$SHOW" ]; then
+  pick_show || exit 0
+fi
+
+open -n -a "$APP" --args -k -f "$SHOW"

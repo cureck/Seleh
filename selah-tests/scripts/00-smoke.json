@@ -1,0 +1,67 @@
+{
+  "name": "smoke: the show opens and a key drives the lights",
+  "steps": [
+    {
+      "do": "waitText",
+      "text": "Virtual Console"
+    },
+    {
+      "do": "tap",
+      "text": "Virtual Console"
+    },
+    {
+      "do": "waitText",
+      "text": "1 Sunday"
+    },
+    {
+      "do": "expectPage",
+      "index": 0
+    },
+    {
+      "do": "expectText",
+      "text": "5 Wall",
+      "note": "every page of the show has a tab"
+    },
+    {
+      "do": "shot",
+      "file": "smoke-1.png"
+    },
+    {
+      "do": "expectFixture",
+      "fixture": 0,
+      "channel": 1,
+      "value": 0
+    },
+    {
+      "do": "tap",
+      "text": "Altar wash"
+    },
+    {
+      "do": "expectFunction",
+      "id": 1,
+      "running": true
+    },
+    {
+      "do": "expectFixture",
+      "fixture": 0,
+      "channel": 1,
+      "value": 255,
+      "note": "Led All White: red channel full"
+    },
+    {
+      "do": "tap",
+      "text": "Altar wash"
+    },
+    {
+      "do": "expectFunction",
+      "id": 1,
+      "running": false
+    },
+    {
+      "do": "expectFixture",
+      "fixture": 0,
+      "channel": 1,
+      "value": 0
+    }
+  ]
+}

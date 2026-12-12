@@ -1,0 +1,112 @@
+{
+ "name": "console-only start: every tab shows, pages stay in the main window",
+ "steps": [
+  {
+   "do": "waitText",
+   "text": "1 Sunday"
+  },
+  {
+   "do": "expectText",
+   "text": "Show: saved",
+   "note": "the status line: nothing to save right after opening"
+  },
+  {
+   "do": "expectText",
+   "text": "Lights: no output is set",
+   "note": "and the lights have no output in this test"
+  },
+  {
+   "do": "expectText",
+   "text": "Rig check",
+   "absent": true,
+   "note": "the rig check cannot be started from the console-only start"
+  },
+  {
+   "do": "expectText",
+   "text": "Virtual Console",
+   "absent": true,
+   "note": "the editor toolbar is hidden"
+  },
+  {
+   "do": "expectText",
+   "text": "5 Wall",
+   "note": "the tab of the fifth page shows (it used to be missing in this start)"
+  },
+  {
+   "do": "tap",
+   "text": "5 Wall"
+  },
+  {
+   "do": "expectPage",
+   "index": 4
+  },
+  {
+   "do": "expectText",
+   "text": "Fifth page of the test show"
+  },
+  {
+   "do": "tap",
+   "text": "1 Sunday"
+  },
+  {
+   "do": "expectPage",
+   "index": 0
+  },
+  {
+   "do": "tap",
+   "text": "1 Sunday",
+   "button": "right",
+   "note": "a right-click on a tab does nothing in this start"
+  },
+  {
+   "do": "wait",
+   "ms": 800
+  },
+  {
+   "do": "expectWindows",
+   "count": 1
+  },
+  {
+   "do": "expectText",
+   "text": "WALL SAFE"
+  },
+  {
+   "do": "tap",
+   "text": "Altar wash"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 0,
+   "channel": 1,
+   "value": 255
+  },
+  {
+   "do": "tap",
+   "text": "Altar wash"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 0,
+   "channel": 1,
+   "value": 0
+  },
+  {
+   "do": "key",
+   "key": "Space",
+   "note": "Space is GO"
+  },
+  {
+   "do": "expectText",
+   "text": "Next"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "expectModified",
+   "value": false,
+   "note": "running the service does not mark the show as changed"
+  }
+ ]
+}

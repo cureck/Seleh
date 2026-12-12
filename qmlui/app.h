@@ -47,6 +47,8 @@ class NetworkManager;
 class VideoProvider;
 class FixtureEditor;
 class StageWizard;
+class SelahStatus;
+class RigCheck;
 class Tardis;
 class QMouseEvent;
 
@@ -270,6 +272,10 @@ private:
     UiManager *m_uiManager;
     StageWizard *m_stageWizard;
     Tardis *m_tardis;
+
+    /* Selah */
+    SelahStatus *m_selahStatus;
+    RigCheck *m_rigCheck;
 
     /*********************************************************************
      * Doc
