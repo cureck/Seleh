@@ -728,6 +728,10 @@ bool App::docModified() const
 
 void App::slotDocAutosave()
 {
+    /* Selah: in Practice the console is not where it really stands, so no copy of it is kept */
+    if (m_safetyNet != nullptr && m_safetyNet->practice())
+        return;
+
     saveXML(autoSaveFileName(), true);
 }
 
@@ -1180,6 +1184,11 @@ void App::slotSaveAutostart(QString fileName)
 
 bool App::saveWorkspace(const QString &fileName)
 {
+    /* Selah: in Practice nothing is stored, the whole show included: the faders and keys
+     * are not where they really stand. The person is told so in the tray */
+    if (m_safetyNet != nullptr && m_safetyNet->storeBlocked())
+        return false;
+
     QString localFilename = fileName;
     QString asfName = autoSaveFileName();
 

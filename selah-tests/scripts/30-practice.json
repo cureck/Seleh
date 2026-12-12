@@ -240,6 +240,38 @@
    "value": false
   },
   {
+   "do": "wait",
+   "ms": 3500,
+   "note": "the notice in the tray goes away"
+  },
+  {
+   "do": "waitText",
+   "text": "Practice: nothing is stored",
+   "absent": true,
+   "timeout": 8000
+  },
+  {
+   "do": "tap",
+   "text": "Actions",
+   "note": "saving the whole show is refused as well"
+  },
+  {
+   "do": "waitText",
+   "text": "Save project"
+  },
+  {
+   "do": "tap",
+   "text": "Save project"
+  },
+  {
+   "do": "waitText",
+   "text": "Practice: nothing is stored"
+  },
+  {
+   "do": "expectFileSame",
+   "name": "show.qxw"
+  },
+  {
    "do": "tap",
    "text": "1 Sunday"
   },

@@ -306,8 +306,9 @@ changes the show.
 - **Practice**: after a question, every output of the show (the lights and the
   wall link) keeps sending the picture it had at that moment. Keys, faders, cues
   and the stage map can be tried; the screen shows what they would do, nothing
-  reaches the stage, and nothing is stored (Update cue, New cue and Store say
-  so). A band across the top says that Practice is on.
+  reaches the stage, and nothing is stored (Update cue, New cue, Store and
+  Save project say so, and no autosave copy is written). The key that starts
+  it has to be held for a second. A band across the top says that Practice is on.
   - **End practice** puts the console back first: keys, faders, pads, cue lists
     and what the stage map held are as they were. Channels that keep the last
     value written to them (colours and beams a cue left behind, the aim of a
