@@ -33,6 +33,7 @@
 #include "fadechannel.h"
 #include "qlcmacros.h"
 #include "vcslider.h"
+#include "safetynet.h"
 #include "function.h"
 #include "universe.h"
 #include "fixture.h"
@@ -496,6 +497,10 @@ void VCSlider::setValue(int value, bool setDMX, bool updateFeedback, bool adjust
     if (m_value == value)
         return;
 
+    /* Selah: a fader moved by a person (not one following the stage) is a touch Undo can step back */
+    if (setDMX && SafetyNet::instance() != nullptr)
+        SafetyNet::instance()->noteTouch(this);
+
     Tardis::instance()->enqueueAction(Tardis::VCSliderSetValue, id(), m_value, value);
 
     m_value = value;
@@ -603,8 +608,34 @@ bool VCSlider::isOverriding() const
     return m_isOverriding;
 }
 
+void VCSlider::takeOver(int value)
+{
+    if (sliderMode() != Level || m_monitorEnabled == false)
+    {
+        setValue(value);
+        return;
+    }
+
+    if (m_value != value)
+    {
+        m_value = value;
+        emit valueChanged(value);
+    }
+    if (m_isOverriding == false)
+    {
+        m_isOverriding = true;
+        emit isOverridingChanged();
+    }
+    m_levelValueChanged = true;
+    updateFeedback();
+}
+
 void VCSlider::setIsOverriding(bool enable)
 {
+    /* Selah: giving a fader back by hand is a touch as well */
+    if (enable == false && m_isOverriding && SafetyNet::instance() != nullptr)
+        SafetyNet::instance()->noteTouch(this);
+
     if (enable == false && m_monitorEnabled)
     {
         if (m_isOverriding)

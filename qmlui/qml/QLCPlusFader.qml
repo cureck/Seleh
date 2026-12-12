@@ -40,6 +40,57 @@ Slider
     property color trackColor: defaultTrackColor
     property real scaleFactor: 1.0
 
+    /* Selah: with followFinger the fader moves by as much as the finger moves, from where
+       it stands. A touch away from the handle does not make it jump there, and a tap
+       changes nothing. Used on the console pages */
+    property bool followFinger: false
+    /** With followFinger: the value the finger asks for */
+    signal fingerMoved(real newValue)
+
+    MouseArea
+    {
+        anchors.fill: parent
+        z: 2
+        enabled: slider.followFinger
+        visible: enabled
+        preventStealing: true
+
+        property real startValue: 0
+        property real startPos: 0
+        property real lastSent: -1
+        property bool dragging: false
+
+        onPressed: (mouse) =>
+        {
+            startValue = slider.value
+            lastSent = slider.value
+            startPos = slider.vertical ? mouse.y : mouse.x
+            dragging = false
+        }
+        onPositionChanged: (mouse) =>
+        {
+            var pos = slider.vertical ? mouse.y : mouse.x
+            var travel = slider.vertical ? slider.availableHeight - slider.handle.height
+                                         : slider.availableWidth - slider.handle.width
+            if (travel <= 0)
+                return
+            // a few pixels of slack, so that a tap is a tap
+            if (!dragging && Math.abs(pos - startPos) < 4)
+                return
+            dragging = true
+            var delta = (slider.vertical ? startPos - pos : pos - startPos) / travel * (slider.to - slider.from)
+            var v = Math.round(Math.max(slider.from, Math.min(slider.to, startValue + delta)))
+            // the new value is handed out, not written here: writing "value" from this
+            // side would cut the fader off from whatever its value is bound to
+            if (v !== lastSent)
+            {
+                lastSent = v
+                slider.fingerMoved(v)
+            }
+        }
+        onWheel: (wheel) => wheel.accepted = false
+    }
+
     property color defaultTrackColor: UISettings.highlight
     // the grip line across the cap
     property color handleLineColor: "#14161A"

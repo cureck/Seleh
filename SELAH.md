@@ -170,6 +170,37 @@ The map lives in the show file, as plugin parameters of the universe's OSC outpu
     - `artnetOffset`: try another Art-Net universe numbering; `onNo` /
       `onYes` take the same key to undo or keep it.
 
+## The safety net
+
+- Tray: a strip at the bottom of every console page lists what has been taken over
+  from the cue: faders that were moved (the ones that follow the stage until they
+  are touched), pads that hold a position, and latched keys. A touch on a chip gives
+  that one back; **Release all** gives everything back (pads and faders first, keys a
+  moment later, so the stage settles on the looks underneath). A master that was
+  turned down since the show was opened is shown as well, but is not released.
+  The strip is always there, so nothing moves when it fills.
+- **Undo** (in the tray) steps back the last touch: a key, a fader, a pad, GO or
+  Release all. Touches less than 0.8 s apart count as one. Twenty steps are kept.
+- Faders on the console move with the finger: a drag moves the fader by the length
+  of the drag from where it stands, and a tap away from the handle does nothing.
+- A page that is a little too large for the room it has (down to 85%) is drawn
+  smaller, so that it sits above the tray without scrolling. Only the drawing is
+  scaled; the layout in the show is not touched, and edit mode shows the true size.
+- Saved at once: Update cue, New cue and Store write the changed looks into the show
+  file the moment they are made, when the console was opened from the normal start
+  or the page is locked with a PIN. Only those functions are written: layout, zoom
+  and anything else that changed since the show was opened stay as they are in the
+  file. The show from before goes to "Selah copies" ("... before save.qxw", the last
+  20 are kept). The take-overs whose channels the stored look now holds are given
+  back, a key filled by Store is switched on, and the tray shows "Saved" with an
+  **Undo** for ten seconds. That Undo puts the file back byte for byte and the
+  console where it was. No question is asked first. In a console-only start on a
+  page without a PIN the keys work as before (a question, nothing written).
+- A session that did not end properly leaves "<show>.autosave.qxw" next to the show.
+  When the show is opened again the copy is moved to "Selah copies" ("... recovered.qxw").
+  If it is newer than the show, the normal start offers to use it; the saved show is
+  copied first ("... before recovery.qxw"). A console-only start asks nothing.
+
 ## Show updates and the "new build" notice
 
 - Show updates: a change to a show can travel as a small script instead of a whole

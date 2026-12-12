@@ -1,0 +1,90 @@
+{
+ "name": "safety net: after a session that did not end properly, the kept copy can be used",
+ "steps": [
+  {
+   "do": "waitText",
+   "text": "Selah did not close properly last time",
+   "timeout": 12000
+  },
+  {
+   "do": "expectText",
+   "text": "A copy of the show from",
+   "contains": true
+  },
+  {
+   "do": "expectFile",
+   "name": "show.autosave.qxw",
+   "absent": true,
+   "note": "the copy was moved out of the way at once"
+  },
+  {
+   "do": "expectFile",
+   "name": "show * recovered.qxw",
+   "folder": "Selah copies",
+   "contains": [
+    "Recovered key"
+   ]
+  },
+  {
+   "do": "shot",
+   "file": "recovery.png"
+  },
+  {
+   "do": "tap",
+   "object": "recoveryUse"
+  },
+  {
+   "do": "waitText",
+   "text": "Selah did not close properly last time",
+   "absent": true
+  },
+  {
+   "do": "wait",
+   "ms": 2500
+  },
+  {
+   "do": "tap",
+   "text": "Virtual Console"
+  },
+  {
+   "do": "waitText",
+   "text": "Recovered key",
+   "note": "the show now is the kept copy"
+  },
+  {
+   "do": "expectText",
+   "text": "Altar wash",
+   "absent": true
+  },
+  {
+   "do": "expectFile",
+   "name": "show.qxw",
+   "contains": [
+    "Recovered key"
+   ]
+  },
+  {
+   "do": "expectFile",
+   "name": "show * before recovery.qxw",
+   "folder": "Selah copies",
+   "contains": [
+    "Caption=\"Altar wash\""
+   ],
+   "note": "the show as it was saved is kept too"
+  },
+  {
+   "do": "tap",
+   "text": "Recovered key"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 0,
+   "channel": 1,
+   "value": 255
+  },
+  {
+   "do": "expectModified",
+   "value": false
+  }
+ ]
+}

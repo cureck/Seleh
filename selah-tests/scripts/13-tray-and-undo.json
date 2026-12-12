@@ -1,0 +1,511 @@
+{
+ "name": "safety net: the tray, Release all, Undo and faders that follow the finger",
+ "steps": [
+  {
+   "do": "waitText",
+   "text": "Virtual Console"
+  },
+  {
+   "do": "tap",
+   "text": "Virtual Console"
+  },
+  {
+   "do": "waitText",
+   "text": "3 Programming"
+  },
+  {
+   "do": "tap",
+   "text": "3 Programming"
+  },
+  {
+   "do": "waitText",
+   "text": "Rec cue 1"
+  },
+  {
+   "do": "expectText",
+   "text": "Nothing is taken over from the cue"
+  },
+  {
+   "do": "tap",
+   "text": "GO",
+   "note": "the first cue of the list on this page: fixture 2 red"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 2,
+   "channel": 0,
+   "value": 255
+  },
+  {
+   "do": "tap",
+   "caption": "Scan home"
+  },
+  {
+   "do": "wait",
+   "ms": 1000,
+   "note": "touches closer together than this count as one"
+  },
+  {
+   "do": "tap",
+   "caption": "Scan home",
+   "note": "on and off once, so that pan and tilt stand at 100 from here on"
+  },
+  {
+   "do": "wait",
+   "ms": 1000,
+   "note": "touches closer together than this count as one"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 4,
+   "channel": 0,
+   "value": 100
+  },
+  {
+   "do": "expectText",
+   "text": "Nothing is taken over from the cue"
+  },
+  {
+   "do": "remember",
+   "name": "cue alone"
+  },
+  {
+   "do": "note",
+   "note": "a fader follows the finger: a tap away from the handle moves nothing"
+  },
+  {
+   "do": "tap",
+   "caption": "Par 3 green",
+   "fx": 0.5,
+   "fy": 0.25
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 3,
+   "channel": 1,
+   "value": 0
+  },
+  {
+   "do": "expectText",
+   "text": "Nothing is taken over from the cue"
+  },
+  {
+   "do": "wait",
+   "ms": 1000,
+   "note": "touches closer together than this count as one"
+  },
+  {
+   "do": "drag",
+   "caption": "Par 3 red",
+   "from": [
+    0.5,
+    0.55
+   ],
+   "to": [
+    0.5,
+    -0.3
+   ],
+   "note": "dragged from the middle of the track to well above the fader"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 3,
+   "channel": 0,
+   "value": 255
+  },
+  {
+   "do": "waitText",
+   "text": "Taken over from the cue",
+   "contains": true
+  },
+  {
+   "do": "expectText",
+   "text": "Par 3 red 100%",
+   "note": "its chip in the tray"
+  },
+  {
+   "do": "wait",
+   "ms": 1000,
+   "note": "touches closer together than this count as one"
+  },
+  {
+   "do": "tap",
+   "caption": "Scan home"
+  },
+  {
+   "do": "expectFunction",
+   "id": 310,
+   "running": true
+  },
+  {
+   "do": "waitText",
+   "text": "Scan positions: Scan home"
+  },
+  {
+   "do": "wait",
+   "ms": 1000,
+   "note": "touches closer together than this count as one"
+  },
+  {
+   "do": "drag",
+   "caption": "Scan aim",
+   "from": [
+    0.5,
+    0.5
+   ],
+   "to": [
+    0.7,
+    0.3
+   ]
+  },
+  {
+   "do": "waitText",
+   "text": "Scan aim"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 4,
+   "channel": 0,
+   "min": 101,
+   "max": 255,
+   "note": "the pad moved the scan away from where the key had it"
+  },
+  {
+   "do": "shot",
+   "file": "tray.png"
+  },
+  {
+   "do": "wait",
+   "ms": 1000,
+   "note": "touches closer together than this count as one"
+  },
+  {
+   "do": "note",
+   "note": "Release all: the stage is the cue alone again"
+  },
+  {
+   "do": "tap",
+   "object": "trayReleaseAll"
+  },
+  {
+   "do": "waitText",
+   "text": "Nothing is taken over from the cue"
+  },
+  {
+   "do": "expectSame",
+   "name": "cue alone",
+   "timeout": 4000
+  },
+  {
+   "do": "expectFunction",
+   "id": 310,
+   "running": false
+  },
+  {
+   "do": "expectFunction",
+   "id": 300,
+   "running": true,
+   "note": "the cue list was left running"
+  },
+  {
+   "do": "wait",
+   "ms": 1000,
+   "note": "touches closer together than this count as one"
+  },
+  {
+   "do": "note",
+   "note": "Undo steps back Release all: all three are held again"
+  },
+  {
+   "do": "expectText",
+   "text": "Undo: Release all"
+  },
+  {
+   "do": "tap",
+   "object": "trayUndo"
+  },
+  {
+   "do": "waitText",
+   "text": "Taken over from the cue",
+   "contains": true
+  },
+  {
+   "do": "expectText",
+   "text": "Scan aim"
+  },
+  {
+   "do": "expectText",
+   "text": "Scan positions: Scan home"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 3,
+   "channel": 0,
+   "value": 255
+  },
+  {
+   "do": "expectFunction",
+   "id": 310,
+   "running": true
+  },
+  {
+   "do": "wait",
+   "ms": 1000,
+   "note": "touches closer together than this count as one"
+  },
+  {
+   "do": "note",
+   "note": "a chip gives back one thing"
+  },
+  {
+   "do": "tap",
+   "text": "Scan aim"
+  },
+  {
+   "do": "waitText",
+   "text": "Scan aim",
+   "absent": true
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 4,
+   "channel": 0,
+   "value": 100,
+   "timeout": 3000,
+   "note": "back to where the key holds it"
+  },
+  {
+   "do": "expectText",
+   "text": "Scan positions: Scan home"
+  },
+  {
+   "do": "wait",
+   "ms": 1000,
+   "note": "touches closer together than this count as one"
+  },
+  {
+   "do": "tap",
+   "object": "trayReleaseAll"
+  },
+  {
+   "do": "waitText",
+   "text": "Nothing is taken over from the cue"
+  },
+  {
+   "do": "expectSame",
+   "name": "cue alone",
+   "timeout": 4000
+  },
+  {
+   "do": "wait",
+   "ms": 1000,
+   "note": "touches closer together than this count as one"
+  },
+  {
+   "do": "note",
+   "note": "Undo, touch by touch"
+  },
+  {
+   "do": "tap",
+   "caption": "Scan home"
+  },
+  {
+   "do": "expectFunction",
+   "id": 310,
+   "running": true
+  },
+  {
+   "do": "wait",
+   "ms": 1000,
+   "note": "touches closer together than this count as one"
+  },
+  {
+   "do": "tap",
+   "caption": "Scan spot B",
+   "note": "in this frame one key lets go of the other"
+  },
+  {
+   "do": "expectFunction",
+   "id": 311,
+   "running": true
+  },
+  {
+   "do": "expectFunction",
+   "id": 310,
+   "running": false
+  },
+  {
+   "do": "wait",
+   "ms": 1000,
+   "note": "touches closer together than this count as one"
+  },
+  {
+   "do": "tap",
+   "object": "trayUndo"
+  },
+  {
+   "do": "expectFunction",
+   "id": 310,
+   "running": true,
+   "note": "Undo brings back the key that was pushed out"
+  },
+  {
+   "do": "expectFunction",
+   "id": 311,
+   "running": false
+  },
+  {
+   "do": "wait",
+   "ms": 1000,
+   "note": "touches closer together than this count as one"
+  },
+  {
+   "do": "tap",
+   "object": "trayUndo"
+  },
+  {
+   "do": "expectFunction",
+   "id": 310,
+   "running": false,
+   "note": "and one more step back, that key is off too"
+  },
+  {
+   "do": "wait",
+   "ms": 1000,
+   "note": "touches closer together than this count as one"
+  },
+  {
+   "do": "drag",
+   "caption": "Par 3 red",
+   "from": [
+    0.5,
+    0.6
+   ],
+   "to": [
+    0.5,
+    0.2
+   ]
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 3,
+   "channel": 0,
+   "min": 40,
+   "max": 255
+  },
+  {
+   "do": "wait",
+   "ms": 1000,
+   "note": "touches closer together than this count as one"
+  },
+  {
+   "do": "tap",
+   "object": "trayUndo"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 3,
+   "channel": 0,
+   "value": 0,
+   "timeout": 3000,
+   "note": "the fader is given back"
+  },
+  {
+   "do": "waitText",
+   "text": "Nothing is taken over from the cue"
+  },
+  {
+   "do": "wait",
+   "ms": 1000,
+   "note": "touches closer together than this count as one"
+  },
+  {
+   "do": "tap",
+   "text": "GO"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 2,
+   "channel": 1,
+   "value": 255,
+   "note": "cue 2 is green"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 2,
+   "channel": 0,
+   "value": 0
+  },
+  {
+   "do": "wait",
+   "ms": 1000,
+   "note": "touches closer together than this count as one"
+  },
+  {
+   "do": "expectText",
+   "text": "Undo:",
+   "contains": true
+  },
+  {
+   "do": "tap",
+   "object": "trayUndo"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 2,
+   "channel": 0,
+   "value": 255,
+   "timeout": 4000,
+   "note": "Undo after GO goes back to cue 1"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 2,
+   "channel": 1,
+   "value": 0
+  },
+  {
+   "do": "wait",
+   "ms": 1000,
+   "note": "touches closer together than this count as one"
+  },
+  {
+   "do": "note",
+   "note": "masters below full are shown in the tray but not given back"
+  },
+  {
+   "do": "tap",
+   "text": "1 Sunday"
+  },
+  {
+   "do": "waitText",
+   "text": "Grand master"
+  },
+  {
+   "do": "drag",
+   "caption": "Grand master",
+   "from": [
+    0.5,
+    0.3
+   ],
+   "to": [
+    0.5,
+    0.6
+   ]
+  },
+  {
+   "do": "waitText",
+   "text": "Masters: Grand master",
+   "contains": true
+  },
+  {
+   "do": "expectText",
+   "text": "Nothing is taken over from the cue",
+   "note": "a master is not a take-over"
+  },
+  {
+   "do": "shot",
+   "file": "tray-master.png"
+  }
+ ]
+}

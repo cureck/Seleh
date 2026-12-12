@@ -666,6 +666,28 @@ Rectangle
         buildNoticePopup.open()
     }
 
+    /* Selah: a show that was not closed properly. Offered to the keeper of the console only;
+       the kept copy stays in "Selah copies" whatever start is used */
+    RecoveryPopup { id: recoveryPopup }
+
+    Timer
+    {
+        id: recoveryOffer
+        interval: 1200
+        running: true
+        onTriggered:
+        {
+            if (mainView.selahKeeperStart && safetyNet.recoveredTime !== "" && !recoveryPopup.visible)
+                recoveryPopup.open()
+        }
+    }
+
+    Connections
+    {
+        target: safetyNet
+        function onRecoveredChanged() { if (safetyNet.recoveredTime !== "") recoveryOffer.restart() }
+    }
+
     Timer
     {
         id: showUpdateOffer
@@ -676,7 +698,13 @@ Rectangle
         {
             if (mainView.selahKeeperStart && showUpdates.pendingCount > 0 &&
                 !showUpdatePopup.visible && !rigCheckPopup.visible)
-                showUpdatePopup.open()
+            {
+                // one question at a time: the kept copy first
+                if (recoveryPopup.visible || safetyNet.recoveredTime !== "")
+                    showUpdateOffer.restart()
+                else
+                    showUpdatePopup.open()
+            }
         }
     }
 

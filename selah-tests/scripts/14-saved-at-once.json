@@ -1,0 +1,577 @@
+{
+ "name": "safety net: a stored look is in the show file at once, with a copy and an Undo",
+ "steps": [
+  {
+   "do": "waitText",
+   "text": "Virtual Console"
+  },
+  {
+   "do": "tap",
+   "text": "Virtual Console"
+  },
+  {
+   "do": "waitText",
+   "text": "3 Programming"
+  },
+  {
+   "do": "tap",
+   "text": "3 Programming"
+  },
+  {
+   "do": "waitText",
+   "text": "Rec cue 1"
+  },
+  {
+   "do": "tap",
+   "text": "GO"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 2,
+   "channel": 0,
+   "value": 255
+  },
+  {
+   "do": "rememberFile",
+   "name": "show.qxw"
+  },
+  {
+   "do": "wait",
+   "ms": 1000
+  },
+  {
+   "do": "drag",
+   "caption": "Par 3 red",
+   "from": [
+    0.5,
+    0.55
+   ],
+   "to": [
+    0.5,
+    -0.3
+   ]
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 3,
+   "channel": 0,
+   "value": 255
+  },
+  {
+   "do": "waitText",
+   "text": "Par 3 red 100%"
+  },
+  {
+   "do": "wait",
+   "ms": 1000
+  },
+  {
+   "do": "remember",
+   "name": "stage"
+  },
+  {
+   "do": "note",
+   "note": "Update cue: no question, saved at once, the fader is given back, the stage does not move"
+  },
+  {
+   "do": "tap",
+   "text": "Update cue"
+  },
+  {
+   "do": "waitText",
+   "text": "Updated: Rec cue 1"
+  },
+  {
+   "do": "expectText",
+   "text": "Saved to the show file",
+   "contains": true
+  },
+  {
+   "do": "expectText",
+   "text": "Replace cue",
+   "contains": true,
+   "absent": true
+  },
+  {
+   "do": "waitText",
+   "text": "Nothing is taken over from the cue"
+  },
+  {
+   "do": "expectSame",
+   "name": "stage",
+   "timeout": 3000
+  },
+  {
+   "do": "expectFile",
+   "name": "show.qxw",
+   "contains": [
+    "<FixtureVal ID=\"3\">0,255,1,0,2,0</FixtureVal>",
+    "Name=\"Rec cue 1\""
+   ]
+  },
+  {
+   "do": "expectFile",
+   "name": "show * before save.qxw",
+   "folder": "Selah copies",
+   "contains": [
+    "<FixtureVal ID=\"3\">0,0,1,0,2,0</FixtureVal>"
+   ],
+   "lacks": [
+    "<FixtureVal ID=\"3\">0,255,1,0,2,0</FixtureVal>"
+   ]
+  },
+  {
+   "do": "expectModified",
+   "value": false,
+   "note": "nothing is left to save"
+  },
+  {
+   "do": "shot",
+   "file": "saved-banner.png"
+  },
+  {
+   "do": "note",
+   "note": "Undo within ten seconds: the file is byte for byte what it was, and so is the console"
+  },
+  {
+   "do": "tap",
+   "object": "savedUndo"
+  },
+  {
+   "do": "waitText",
+   "text": "Updated: Rec cue 1",
+   "absent": true
+  },
+  {
+   "do": "expectFileSame",
+   "name": "show.qxw"
+  },
+  {
+   "do": "waitText",
+   "text": "Par 3 red 100%",
+   "note": "the fader holds the stage again"
+  },
+  {
+   "do": "expectSame",
+   "name": "stage",
+   "timeout": 3000
+  },
+  {
+   "do": "expectModified",
+   "value": false
+  },
+  {
+   "do": "wait",
+   "ms": 1000
+  },
+  {
+   "do": "tap",
+   "object": "trayReleaseAll"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 3,
+   "channel": 0,
+   "value": 0,
+   "timeout": 3000,
+   "note": "the cue itself is what it was before the update"
+  },
+  {
+   "do": "wait",
+   "ms": 1000
+  },
+  {
+   "do": "note",
+   "note": "once more, and this time it stays"
+  },
+  {
+   "do": "drag",
+   "caption": "Par 3 red",
+   "from": [
+    0.5,
+    0.55
+   ],
+   "to": [
+    0.5,
+    -0.3
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 1000
+  },
+  {
+   "do": "tap",
+   "text": "Update cue"
+  },
+  {
+   "do": "waitText",
+   "text": "Updated: Rec cue 1"
+  },
+  {
+   "do": "wait",
+   "ms": 10500
+  },
+  {
+   "do": "waitText",
+   "text": "Updated: Rec cue 1",
+   "absent": true,
+   "note": "the banner leaves after ten seconds"
+  },
+  {
+   "do": "expectFile",
+   "name": "show.qxw",
+   "contains": [
+    "<FixtureVal ID=\"3\">0,255,1,0,2,0</FixtureVal>"
+   ]
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 3,
+   "channel": 0,
+   "value": 255,
+   "note": "held by the cue now, with nothing taken over"
+  },
+  {
+   "do": "expectText",
+   "text": "Nothing is taken over from the cue"
+  },
+  {
+   "do": "note",
+   "note": "New cue: the cue and the list are in the file; Undo takes both back"
+  },
+  {
+   "do": "rememberFile",
+   "name": "show.qxw"
+  },
+  {
+   "do": "tap",
+   "text": "New cue"
+  },
+  {
+   "do": "waitText",
+   "text": "OK"
+  },
+  {
+   "do": "tap",
+   "text": "OK"
+  },
+  {
+   "do": "waitText",
+   "text": "New cue: New look 4"
+  },
+  {
+   "do": "expectText",
+   "text": "New look 4"
+  },
+  {
+   "do": "expectFile",
+   "name": "show.qxw",
+   "contains": [
+    "Name=\"New look 4\"",
+    "<Step Number=\"3\""
+   ]
+  },
+  {
+   "do": "expectModified",
+   "value": false
+  },
+  {
+   "do": "tap",
+   "object": "savedUndo"
+  },
+  {
+   "do": "waitText",
+   "text": "New look 4",
+   "absent": true
+  },
+  {
+   "do": "expectFileSame",
+   "name": "show.qxw"
+  },
+  {
+   "do": "expectFunction",
+   "id": 300,
+   "running": true
+  },
+  {
+   "do": "wait",
+   "ms": 1000
+  },
+  {
+   "do": "note",
+   "note": "Store: aim with the pad, Store, tap the key. The key is filled, saved and switched on; the pad is given back"
+  },
+  {
+   "do": "tap",
+   "caption": "Scan home"
+  },
+  {
+   "do": "wait",
+   "ms": 1000
+  },
+  {
+   "do": "drag",
+   "caption": "Scan aim",
+   "from": [
+    0.5,
+    0.5
+   ],
+   "to": [
+    0.7,
+    0.3
+   ]
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 4,
+   "channel": 0,
+   "min": 101,
+   "max": 255
+  },
+  {
+   "do": "wait",
+   "ms": 1000
+  },
+  {
+   "do": "remember",
+   "name": "aimed"
+  },
+  {
+   "do": "tap",
+   "caption": "Store"
+  },
+  {
+   "do": "tap",
+   "caption": "Scan spot B",
+   "after": 800
+  },
+  {
+   "do": "waitText",
+   "text": "Stored: Scan spot B"
+  },
+  {
+   "do": "expectText",
+   "text": "Save the look on stage",
+   "contains": true,
+   "absent": true
+  },
+  {
+   "do": "expectFunction",
+   "id": 311,
+   "running": true,
+   "note": "the key that was filled holds the stage"
+  },
+  {
+   "do": "expectFunction",
+   "id": 310,
+   "running": false
+  },
+  {
+   "do": "waitText",
+   "text": "Scan aim",
+   "absent": true,
+   "note": "the pad was given back"
+  },
+  {
+   "do": "expectSame",
+   "name": "aimed",
+   "timeout": 3000,
+   "note": "and the stage did not move"
+  },
+  {
+   "do": "expectModified",
+   "value": false
+  },
+  {
+   "do": "wait",
+   "ms": 10500
+  },
+  {
+   "do": "note",
+   "note": "twenty copies are kept, the oldest go"
+  },
+  {
+   "do": "tap",
+   "text": "Update cue"
+  },
+  {
+   "do": "wait",
+   "ms": 1100
+  },
+  {
+   "do": "tap",
+   "text": "Update cue"
+  },
+  {
+   "do": "wait",
+   "ms": 1100
+  },
+  {
+   "do": "tap",
+   "text": "Update cue"
+  },
+  {
+   "do": "wait",
+   "ms": 1100
+  },
+  {
+   "do": "tap",
+   "text": "Update cue"
+  },
+  {
+   "do": "wait",
+   "ms": 1100
+  },
+  {
+   "do": "tap",
+   "text": "Update cue"
+  },
+  {
+   "do": "wait",
+   "ms": 1100
+  },
+  {
+   "do": "tap",
+   "text": "Update cue"
+  },
+  {
+   "do": "wait",
+   "ms": 1100
+  },
+  {
+   "do": "tap",
+   "text": "Update cue"
+  },
+  {
+   "do": "wait",
+   "ms": 1100
+  },
+  {
+   "do": "tap",
+   "text": "Update cue"
+  },
+  {
+   "do": "wait",
+   "ms": 1100
+  },
+  {
+   "do": "tap",
+   "text": "Update cue"
+  },
+  {
+   "do": "wait",
+   "ms": 1100
+  },
+  {
+   "do": "tap",
+   "text": "Update cue"
+  },
+  {
+   "do": "wait",
+   "ms": 1100
+  },
+  {
+   "do": "tap",
+   "text": "Update cue"
+  },
+  {
+   "do": "wait",
+   "ms": 1100
+  },
+  {
+   "do": "tap",
+   "text": "Update cue"
+  },
+  {
+   "do": "wait",
+   "ms": 1100
+  },
+  {
+   "do": "tap",
+   "text": "Update cue"
+  },
+  {
+   "do": "wait",
+   "ms": 1100
+  },
+  {
+   "do": "tap",
+   "text": "Update cue"
+  },
+  {
+   "do": "wait",
+   "ms": 1100
+  },
+  {
+   "do": "tap",
+   "text": "Update cue"
+  },
+  {
+   "do": "wait",
+   "ms": 1100
+  },
+  {
+   "do": "tap",
+   "text": "Update cue"
+  },
+  {
+   "do": "wait",
+   "ms": 1100
+  },
+  {
+   "do": "tap",
+   "text": "Update cue"
+  },
+  {
+   "do": "wait",
+   "ms": 1100
+  },
+  {
+   "do": "tap",
+   "text": "Update cue"
+  },
+  {
+   "do": "wait",
+   "ms": 1100
+  },
+  {
+   "do": "tap",
+   "text": "Update cue"
+  },
+  {
+   "do": "wait",
+   "ms": 1100
+  },
+  {
+   "do": "tap",
+   "text": "Update cue"
+  },
+  {
+   "do": "wait",
+   "ms": 1100
+  },
+  {
+   "do": "tap",
+   "text": "Update cue"
+  },
+  {
+   "do": "wait",
+   "ms": 1100
+  },
+  {
+   "do": "tap",
+   "text": "Update cue"
+  },
+  {
+   "do": "wait",
+   "ms": 1100
+  },
+  {
+   "do": "expectFile",
+   "name": "show * before save.qxw",
+   "folder": "Selah copies",
+   "count": 20
+  }
+ ]
+}

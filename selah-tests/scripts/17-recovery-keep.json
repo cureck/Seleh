@@ -1,0 +1,49 @@
+{
+ "name": "safety net: or the saved show can be kept",
+ "steps": [
+  {
+   "do": "waitText",
+   "text": "Selah did not close properly last time",
+   "timeout": 12000
+  },
+  {
+   "do": "rememberFile",
+   "name": "show.qxw"
+  },
+  {
+   "do": "tap",
+   "object": "recoveryKeep"
+  },
+  {
+   "do": "waitText",
+   "text": "Selah did not close properly last time",
+   "absent": true
+  },
+  {
+   "do": "tap",
+   "text": "Virtual Console"
+  },
+  {
+   "do": "waitText",
+   "text": "Altar wash"
+  },
+  {
+   "do": "expectText",
+   "text": "Recovered key",
+   "absent": true
+  },
+  {
+   "do": "expectFileSame",
+   "name": "show.qxw"
+  },
+  {
+   "do": "expectFile",
+   "name": "show * recovered.qxw",
+   "folder": "Selah copies",
+   "contains": [
+    "Recovered key"
+   ],
+   "note": "the copy is still there for later"
+  }
+ ]
+}

@@ -34,6 +34,7 @@
 #include "scene.h"
 #include "doc.h"
 #include "vccuelist.h"
+#include "safetynet.h"
 #include "listmodel.h"
 #include "qlcmacros.h"
 #include "chaser.h"
@@ -63,6 +64,10 @@ VCCueList::VCCueList(Doc *doc, QObject *parent)
     , m_playbackIndex(-1)
     , m_timer(new QTimer())
 {
+    /* Selah: Undo of a saved cue changes the list behind this widget's back */
+    if (SafetyNet::instance() != nullptr)
+        connect(SafetyNet::instance(), &SafetyNet::cuesChanged, this, &VCCueList::slotCuesChanged);
+
     setType(VCWidget::CueListWidget);
 
     registerExternalControl(INPUT_NEXT_STEP_ID, tr("Next Cue"), true);
@@ -797,6 +802,10 @@ void VCCueList::slotInputValueChanged(quint8 id, uchar value)
 
 void VCCueList::playClicked()
 {
+    /* Selah: a touch Undo can step back */
+    if (SafetyNet::instance() != nullptr)
+        SafetyNet::instance()->noteTouch(this);
+
     Chaser *ch = chaser();
     if (ch == nullptr)
         return;
@@ -831,6 +840,10 @@ void VCCueList::playClicked()
 
 void VCCueList::stopClicked()
 {
+    /* Selah: a touch Undo can step back */
+    if (SafetyNet::instance() != nullptr)
+        SafetyNet::instance()->noteTouch(this);
+
     Chaser *ch = chaser();
     if (ch == nullptr)
         return;
@@ -857,6 +870,10 @@ void VCCueList::stopClicked()
 
 void VCCueList::previousClicked()
 {
+    /* Selah: a touch Undo can step back */
+    if (SafetyNet::instance() != nullptr)
+        SafetyNet::instance()->noteTouch(this);
+
     Chaser *ch = chaser();
     if (ch == nullptr)
         return;
@@ -900,6 +917,10 @@ void VCCueList::previousClicked()
 
 void VCCueList::nextClicked()
 {
+    /* Selah: a touch Undo can step back */
+    if (SafetyNet::instance() != nullptr)
+        SafetyNet::instance()->noteTouch(this);
+
     Chaser *ch = chaser();
     if (ch == nullptr)
         return;
@@ -1074,6 +1095,10 @@ int VCCueList::goIndex() const
 
 void VCCueList::stepTapped(int index)
 {
+    /* Selah: a touch Undo can step back */
+    if (SafetyNet::instance() != nullptr)
+        SafetyNet::instance()->noteTouch(this);
+
     if (isDisabled())
         return;
 
@@ -1085,6 +1110,10 @@ void VCCueList::stepTapped(int index)
 
 void VCCueList::stepDoubleTapped(int index)
 {
+    /* Selah: a touch Undo can step back */
+    if (SafetyNet::instance() != nullptr)
+        SafetyNet::instance()->noteTouch(this);
+
     if (isDisabled())
         return;
 
@@ -1094,6 +1123,10 @@ void VCCueList::stepDoubleTapped(int index)
 
 void VCCueList::jumpToStep(int index)
 {
+    /* Selah: a touch Undo can step back */
+    if (SafetyNet::instance() != nullptr)
+        SafetyNet::instance()->noteTouch(this);
+
     Chaser *ch = chaser();
     if (ch == nullptr || index < 0 || index >= ch->stepsCount())
         return;
@@ -1190,8 +1223,17 @@ bool VCCueList::updateRunningStep()
     if (scene == nullptr)
         return false;
 
+    /* Selah: the cue goes into the show file at once when the keeper of the console
+     * stores it, and what was held on top of it is given back */
+    SafetyNet *net = SafetyNet::instance();
+    if (net != nullptr)
+        net->beginStore(this, QList<Scene *>() << scene, m_chaserID);
+
     captureOutput(scene);
     m_doc->setModified();
+
+    if (net != nullptr)
+        net->endStore(tr("Updated: %1").arg(scene->name()), QList<quint32>() << scene->id(), QList<quint32>());
 
     return true;
 }
@@ -1212,6 +1254,10 @@ int VCCueList::addStepFromOutput(QString name)
     Scene *sourceScene = qobject_cast<Scene *>(m_doc->function(source->fid));
     if (sourceScene == nullptr)
         return -1;
+
+    SafetyNet *net = SafetyNet::instance();
+    if (net != nullptr)
+        net->beginStore(this, QList<Scene *>(), m_chaserID);
 
     Scene *scene = qobject_cast<Scene *>(sourceScene->createCopy(m_doc, true));
     if (scene == nullptr)
@@ -1236,7 +1282,47 @@ int VCCueList::addStepFromOutput(QString name)
     setArmedIndex(index);
     m_doc->setModified();
 
+    /* Selah: the new cue and the list go into the show file at once */
+    if (net != nullptr)
+        net->endStore(tr("New cue: %1").arg(scene->name()), QList<quint32>() << m_chaserID, QList<quint32>() << scene->id());
+
     return index;
+}
+
+void VCCueList::restorePlayback(bool running, int index, int armed)
+{
+    Chaser *ch = chaser();
+    if (ch == nullptr)
+        return;
+
+    if (running == false)
+    {
+        if (ch->isRunning())
+            stopChaser();
+    }
+    else if (ch->isRunning() == false || m_playbackIndex != index)
+    {
+        jumpToStep(index);
+    }
+
+    setArmedIndex(armed);
+}
+
+bool VCCueList::savesAtOnce() const
+{
+    return SafetyNet::instance() != nullptr && SafetyNet::instance()->savesAtOnce(const_cast<VCCueList *>(this));
+}
+
+void VCCueList::slotCuesChanged(quint32 chaserId)
+{
+    Chaser *ch = chaser();
+    if (ch == nullptr || ch->id() != chaserId)
+        return;
+
+    ChaserEditor::updateStepsList(m_doc, ch, m_stepsList);
+    emit stepsListChanged();
+    if (m_armedIndex >= ch->stepsCount())
+        setArmedIndex(-1);
 }
 
 void VCCueList::clearProgrammer()

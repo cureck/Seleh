@@ -1244,6 +1244,38 @@
    <Step Duration="0" Number="0" FadeOut="0" FadeIn="0">100</Step>
    <Step Duration="0" Number="1" FadeOut="0" FadeIn="0">105</Step>
   </Function>
+<Function ID="300" Type="Chaser" Name="Record list">
+<Speed FadeIn="0" FadeOut="0" Duration="0"/>
+<Direction>Forward</Direction>
+<RunOrder>SingleShot</RunOrder>
+<SpeedModes FadeIn="PerStep" FadeOut="PerStep" Duration="PerStep"/>
+<Step Number="0" FadeIn="0" Hold="4294967294" FadeOut="0" Note="red">301</Step>
+<Step Number="1" FadeIn="0" Hold="4294967294" FadeOut="0" Note="green">302</Step>
+<Step Number="2" FadeIn="0" Hold="4294967294" FadeOut="0" Note="blue">303</Step>
+</Function>
+<Function ID="301" Type="Scene" Name="Rec cue 1">
+<Speed FadeIn="0" FadeOut="0" Duration="0"/>
+<FixtureVal ID="2">0,255,1,0,2,0</FixtureVal>
+<FixtureVal ID="3">0,0,1,0,2,0</FixtureVal>
+</Function>
+<Function ID="302" Type="Scene" Name="Rec cue 2">
+<Speed FadeIn="0" FadeOut="0" Duration="0"/>
+<FixtureVal ID="2">0,0,1,255,2,0</FixtureVal>
+<FixtureVal ID="3">0,0,1,0,2,0</FixtureVal>
+</Function>
+<Function ID="303" Type="Scene" Name="Rec cue 3">
+<Speed FadeIn="0" FadeOut="0" Duration="0"/>
+<FixtureVal ID="2">0,0,1,0,2,255</FixtureVal>
+<FixtureVal ID="3">0,0,1,0,2,0</FixtureVal>
+</Function>
+<Function ID="310" Type="Scene" Name="Scan home">
+<Speed FadeIn="0" FadeOut="0" Duration="0"/>
+<FixtureVal ID="4">0,100,1,100</FixtureVal>
+</Function>
+<Function ID="311" Type="Scene" Name="Scan spot B">
+<Speed FadeIn="0" FadeOut="0" Duration="0"/>
+<FixtureVal ID="4">0,100,1,100</FixtureVal>
+</Function>
 <Function ID="200" Type="Scene" Name="0.10 Prayer">
 <Speed FadeIn="0" FadeOut="0" Duration="0"/>
 <FixtureVal ID="0">0,40,1,20,2,90</FixtureVal>
@@ -2294,6 +2326,112 @@
 <Font>Selah Sans,-1,28,5,700,0,0,0,0,0,0,0,0,0,0,1</Font>
 </Appearance>
 </Label>
+<CueList Caption="Record list">
+<WindowState Width="700" X="20" Y="120" Height="600" Visible="True"/>
+<Appearance>
+<FrameStyle>None</FrameStyle>
+<ForegroundColor>Default</ForegroundColor>
+<BackgroundColor>Default</BackgroundColor>
+<BackgroundImage>None</BackgroundImage>
+<Font>Selah Sans,-1,17,5,700,0,0,0,0,0,0,0,0,0,0,1</Font>
+</Appearance>
+<Chaser>300</Chaser>
+<PlaybackLayout>0</PlaybackLayout>
+<NextPrevBehavior>0</NextPrevBehavior>
+<SlidersMode>None</SlidersMode>
+<Record>1</Record>
+<ColumnsWidths>5,33,7,7,7,7</ColumnsWidths>
+</CueList>
+<Slider Caption="Par 3 red" InvertedAppearance="false">
+<WindowState Width="140" X="760" Y="120" Height="500" Visible="True"/>
+<Appearance>
+<FrameStyle>None</FrameStyle>
+<ForegroundColor>Default</ForegroundColor>
+<BackgroundColor>Default</BackgroundColor>
+<BackgroundImage>None</BackgroundImage>
+<Font>Selah Sans,-1,17,5,700,0,0,0,0,0,0,0,0,0,0,1</Font>
+</Appearance>
+<SliderMode ValueDisplayStyle="Percentage" Monitor="true">Level</SliderMode>
+<Level HighLimit="255" LowLimit="0" Value="0">
+<Channel Fixture="3">0</Channel>
+</Level>
+</Slider>
+<Slider Caption="Par 3 green" InvertedAppearance="false">
+<WindowState Width="140" X="910" Y="120" Height="500" Visible="True"/>
+<Appearance>
+<FrameStyle>None</FrameStyle>
+<ForegroundColor>Default</ForegroundColor>
+<BackgroundColor>Default</BackgroundColor>
+<BackgroundImage>None</BackgroundImage>
+<Font>Selah Sans,-1,17,5,700,0,0,0,0,0,0,0,0,0,0,1</Font>
+</Appearance>
+<SliderMode ValueDisplayStyle="Percentage" Monitor="true">Level</SliderMode>
+<Level HighLimit="255" LowLimit="0" Value="0">
+<Channel Fixture="3">1</Channel>
+</Level>
+</Slider>
+<Button Icon="" Caption="Store">
+<Action>Store</Action>
+<WindowState Width="290" X="760" Y="640" Height="84" Visible="True"/>
+<Appearance>
+<FrameStyle>None</FrameStyle>
+<ForegroundColor>Default</ForegroundColor>
+<BackgroundColor>Default</BackgroundColor>
+<BackgroundImage>None</BackgroundImage>
+<Font>Selah Sans,-1,17,5,700,0,0,0,0,0,0,0,0,0,0,1</Font>
+</Appearance>
+</Button>
+<XYPad Caption="Scan aim" InvertedAppearance="0">
+<WindowState Width="400" X="1220" Y="120" Height="420" Visible="True"/>
+<Fixture ID="4" Head="0">
+<Axis ID="X" LowLimit="0" HighLimit="1" Reverse="False"/>
+<Axis ID="Y" LowLimit="0" HighLimit="1" Reverse="False"/>
+</Fixture>
+<Window hMin="0" hMax="255" vMin="0" vMax="255"/>
+<Pan Position="127"/>
+<Tilt Position="127"/>
+<FloorPosition X="0" Y="0" Z="0"/>
+</XYPad>
+<SoloFrame Caption="Scan positions">
+<Appearance>
+<FrameStyle>None</FrameStyle>
+<ForegroundColor>Default</ForegroundColor>
+<BackgroundColor>Default</BackgroundColor>
+<BackgroundImage>None</BackgroundImage>
+<Font>Selah Sans,-1,17,5,700,0,0,0,0,0,0,0,0,0,0,1</Font>
+</Appearance>
+<WindowState Width="600" X="1220" Y="560" Height="180" Visible="True"/>
+<AllowChildren>True</AllowChildren>
+<AllowResize>True</AllowResize>
+<ShowHeader>True</ShowHeader>
+<ShowEnableButton>False</ShowEnableButton>
+<Button Icon="" Caption="Scan home">
+<Function ID="310"/>
+<Action>Toggle</Action>
+<Intensity Adjust="False">100</Intensity>
+<WindowState Width="280" X="14" Y="52" Height="110" Visible="True"/>
+<Appearance>
+<FrameStyle>None</FrameStyle>
+<ForegroundColor>Default</ForegroundColor>
+<BackgroundColor>Default</BackgroundColor>
+<BackgroundImage>None</BackgroundImage>
+<Font>Selah Sans,-1,17,5,700,0,0,0,0,0,0,0,0,0,0,1</Font>
+</Appearance>
+</Button>
+<Button Icon="" Caption="Scan spot B">
+<Function ID="311"/>
+<Action>Toggle</Action>
+<Intensity Adjust="False">100</Intensity>
+<WindowState Width="280" X="304" Y="52" Height="110" Visible="True"/>
+<Appearance>
+<FrameStyle>None</FrameStyle>
+<ForegroundColor>Default</ForegroundColor>
+<BackgroundColor>Default</BackgroundColor>
+<BackgroundImage>None</BackgroundImage>
+<Font>Selah Sans,-1,17,5,700,0,0,0,0,0,0,0,0,0,0,1</Font>
+</Appearance>
+</Button>
+</SoloFrame>
 </Frame>
 <Frame Caption="4 Levels">
 <Appearance>

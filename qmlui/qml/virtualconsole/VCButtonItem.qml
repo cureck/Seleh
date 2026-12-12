@@ -172,6 +172,14 @@ VCWidgetItem
         if (!buttonObj || !buttonObj.storeArmed || !buttonObj.canStore())
             return false
 
+        // Selah: saved at once, with "Saved, Undo" in the tray: no question first
+        if (safetyNet.savesAtOnceById(buttonObj.id))
+        {
+            if (buttonObj.storeFromOutput())
+                blink.start()
+            return true
+        }
+
         storeUi = true
         storePopup.item.message = qsTr("Save the look on stage in \"%1\"?").arg(buttonObj.caption)
         storePopup.item.open()

@@ -751,6 +751,14 @@ bool SelfTest::execute(const QJsonObject &step, QString &error, bool &again)
         /* sorted by name: with a date in the name, the last one is the newest */
         const QStringList found = dir.entryList(QStringList() << step.value("name").toString(), QDir::Files, QDir::Name);
         bool absent = step.value("absent").toBool();
+        if (step.contains("count"))
+        {
+            /* how many files match, and nothing more */
+            if (found.count() == step.value("count").toInt())
+                return true;
+            error = QString("%1 file(s) match \"%2\"").arg(found.count()).arg(step.value("name").toString());
+            return false;
+        }
         if (found.isEmpty())
         {
             if (absent)

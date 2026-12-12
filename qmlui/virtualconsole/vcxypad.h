@@ -190,6 +190,9 @@ public:
      *  (position keys, the base look) take over again */
     Q_INVOKABLE void releasePosition();
 
+    /** The pan and tilt channels (coarse) of every light on this pad */
+    QList<SceneValue> positionChannels() const;
+
 signals:
     void isHoldingChanged();
 

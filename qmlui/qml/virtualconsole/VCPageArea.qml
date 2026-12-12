@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): a page that is a little too large is drawn to fit.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -22,12 +24,33 @@ import QtQuick.Controls
 
 Rectangle
 {
+    id: pageArea
     anchors.fill: parent
     color: "transparent"
 
     property int page: -1
 
-    onPageChanged: virtualConsole.renderPage(vcPage, vcPage.contentItem, page)
+    /* Selah: a page that is a little too large for the room it has is drawn a little
+       smaller, so that nothing sits under the tray or needs scrolling. Only the drawing
+       is scaled: the layout in the show is not touched, and while the page is being
+       edited it is shown at its own size. A page much larger than the screen scrolls as before */
+    property real fitScale:
+    {
+        if (pageSize.contentWidth <= 0 || pageSize.contentHeight <= 0 || virtualConsole.editMode)
+            return 1.0
+        var s = Math.min(width / pageSize.contentWidth, height / pageSize.contentHeight)
+        return (s < 1.0 && s >= 0.85) ? s : 1.0
+    }
+
+    /* renderPage() writes the size of the page here */
+    QtObject
+    {
+        id: pageSize
+        property real contentWidth: 0
+        property real contentHeight: 0
+    }
+
+    onPageChanged: virtualConsole.renderPage(pageSize, vcPage.contentItem, page)
 
     Flickable
     {
@@ -35,6 +58,11 @@ Rectangle
         objectName: "vcPage" + page
         anchors.fill: parent
         boundsBehavior: Flickable.StopAtBounds
+        contentWidth: pageSize.contentWidth * pageArea.fitScale
+        contentHeight: pageSize.contentHeight * pageArea.fitScale
+
+        Binding { target: vcPage.contentItem; property: "scale"; value: pageArea.fitScale }
+        Binding { target: vcPage.contentItem; property: "transformOrigin"; value: Item.TopLeft }
 
         MouseArea
         {

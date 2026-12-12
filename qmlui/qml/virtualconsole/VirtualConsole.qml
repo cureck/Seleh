@@ -335,7 +335,8 @@ Rectangle
             z: 0
             anchors.top: vcToolbar.bottom
             width: centerView.width
-            height: parent.height - vcToolbar.height
+            // Selah: the tray keeps its strip at the bottom at all times, so nothing jumps when it fills
+            height: parent.height - vcToolbar.height - takeOverTray.height
             source: "qrc:/VCPageArea.qml"
 
             onLoaded:
@@ -343,6 +344,15 @@ Rectangle
                 // set the page
                 pageLoader.item.page = selectedPage
             }
+        }
+
+        // Selah: what is taken over from the cue, Undo and Release all
+        TakeOverTray
+        {
+            id: takeOverTray
+            anchors.bottom: parent.bottom
+            width: centerView.width
+            z: 9
         }
     }
 

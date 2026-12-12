@@ -6,17 +6,32 @@
 #   NO_RIGCHECK=1 opens the show without its "<show>.rigcheck.json".
 #   RIG_AS=<name> gives the rig check questions another name than the show's.
 #   UPDATES="a.json b.json" puts show updates next to the show.
+#   AUTOSAVE=1 leaves an autosave copy next to the show; REUSE=<folder> opens what an earlier run left.
 set -u
 BIN="$1"; SHOW="$2"; SCRIPT="$(cd "$(dirname "$3")" && pwd)/$(basename "$3")"; shift 3
-WORK="$(mktemp -d)"
-cp "$(dirname "$SHOW")"/*.qxf "$WORK"/ 2>/dev/null
-cp "$SHOW" "$WORK/show.qxw"
+# REUSE=<folder> runs in that folder and leaves it behind. A second run with the same
+# folder opens the show as the first run left it
+if [ -n "${REUSE:-}" ]; then
+    WORK="$REUSE"; KEEP=1; mkdir -p "$WORK"
+else
+    WORK="$(mktemp -d)"
+fi
+if [ ! -f "$WORK/show.qxw" ]; then
+    cp "$(dirname "$SHOW")"/*.qxf "$WORK"/ 2>/dev/null
+    cp "$SHOW" "$WORK/show.qxw"
+fi
 # the show's own rig check questions travel with it (NO_RIGCHECK=1 leaves them behind)
 RIG="${SHOW%.qxw}.rigcheck.json"
 [ -z "${NO_RIGCHECK:-}" ] && [ -f "$RIG" ] && cp "$RIG" "$WORK/${RIG_AS:-show}.rigcheck.json"
 # show updates to put next to the show: UPDATES="a.json b.json" become show.update-1.json, show.update-2.json
 N=0
 for U in ${UPDATES:-}; do N=$((N+1)); cp "$U" "$WORK/show.update-$N.json"; done
+# AUTOSAVE=1 leaves an autosave copy next to the show, newer than the show, as a session
+# that did not end properly would. In the copy the key "Altar wash" is called "Recovered key"
+if [ -n "${AUTOSAVE:-}" ]; then
+    sed 's/Caption="Altar wash"/Caption="Recovered key"/' "$WORK/show.qxw" > "$WORK/show.autosave.qxw"
+    touch -d '1 hour ago' "$WORK/show.qxw"
+fi
 export HOME="$WORK/home"; mkdir -p "$HOME"
 BDIR="$(cd "$(dirname "$BIN")/.." && pwd)"
 export LD_LIBRARY_PATH="$BDIR/engine/src:$BDIR/webaccess/src:$BDIR/engine/audio/src:${LD_LIBRARY_PATH:-}"

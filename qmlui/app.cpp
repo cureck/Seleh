@@ -44,6 +44,7 @@
 
 #include "app.h"
 #include "rigcheck.h"
+#include "safetynet.h"
 #include "showupdates.h"
 #include "selahbuilds.h"
 #include "selahstatus.h"
@@ -119,6 +120,7 @@ App::App()
     , m_stageWizard(nullptr)
     , m_selahStatus(nullptr)
     , m_rigCheck(nullptr)
+    , m_safetyNet(nullptr)
     , m_showUpdates(nullptr)
     , m_buildNotice(nullptr)
     , m_doc(nullptr)
@@ -255,6 +257,10 @@ void App::startup()
     rootContext()->setContextProperty("selahStatus", m_selahStatus);
     m_rigCheck = new RigCheck(this, m_doc, m_selahStatus, this);
     rootContext()->setContextProperty("rigCheck", m_rigCheck);
+
+    /* Selah: take-overs in one list, Undo, looks saved at once, recovery */
+    m_safetyNet = new SafetyNet(this, m_doc, m_virtualConsole, this);
+    rootContext()->setContextProperty("safetyNet", m_safetyNet);
 
     /* Selah: show updates by script, and the notice that a newer build is out */
     m_showUpdates = new ShowUpdates(this, m_doc, this);
@@ -1045,6 +1051,12 @@ bool App::loadWorkspace(const QString &fileName)
     {
         setTitle(QString("%1 - %2").arg(APPNAME).arg(localFilename));
         setFileName(localFilename);
+        /* Selah: an autosave copy left next to the show means the last session did not end properly */
+        if (m_safetyNet != nullptr)
+        {
+            m_safetyNet->showOpened();
+            m_safetyNet->checkForRecovery(localFilename);
+        }
         updateRecentFilesList(localFilename);
         setDocLoaded(true);
         m_doc->resetModified();

@@ -111,7 +111,8 @@ protected:
      * Pages
      *********************************************************************/
 public:
-    Q_INVOKABLE void renderPage(QQuickItem *parent, QQuickItem *contentItem, int page) const;
+    /** Selah: $parent is any object with contentWidth and contentHeight to write the page size to */
+    Q_INVOKABLE void renderPage(QObject *parent, QQuickItem *contentItem, int page) const;
 
     /** Enable/disable flicking on the active page.
       * This is necessary to drag widgets */

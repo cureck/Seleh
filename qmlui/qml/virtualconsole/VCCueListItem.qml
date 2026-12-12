@@ -487,6 +487,12 @@ VCWidgetItem
                     if (cueListRoot.recordBlocked())
                         return
                     var idx = cueListObj.playbackIndex
+                    // Selah: saved at once, with "Saved, Undo" in the tray: no question first
+                    if (cueListObj.savesAtOnce())
+                    {
+                        cueListObj.updateRunningStep()
+                        return
+                    }
                     var popup = recordPopups.item.update
                     popup.cueIndex = idx
                     popup.message = qsTr("Replace cue %1, \"%2\", with the look on stage now?").arg(idx + 1).arg(cueListObj.stepName(idx))

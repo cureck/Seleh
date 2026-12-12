@@ -22,6 +22,7 @@ set(SRC_FILES
     selftest.cpp selftest.h
     selahstatus.cpp selahstatus.h
     rigcheck.cpp rigcheck.h
+    safetynet.cpp safetynet.h
     showupdates.cpp showupdates.h
     selahbuilds.cpp selahbuilds.h
     audioeditor.cpp audioeditor.h

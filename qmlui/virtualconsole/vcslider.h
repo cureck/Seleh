@@ -241,6 +241,9 @@ public:
 
     /** Get/Set if the slider is overriding a monitoring level */
     bool isOverriding() const;
+
+    /** Selah: take hold of the channels at $value, as if the fader had been moved there */
+    void takeOver(int value);
     void setIsOverriding(bool enable);
 
     /**

@@ -49,6 +49,7 @@ class FixtureEditor;
 class StageWizard;
 class SelahStatus;
 class RigCheck;
+class SafetyNet;
 class ShowUpdates;
 class BuildNotice;
 class Tardis;
@@ -278,6 +279,7 @@ private:
     /* Selah */
     SelahStatus *m_selahStatus;
     RigCheck *m_rigCheck;
+    SafetyNet *m_safetyNet;
     ShowUpdates *m_showUpdates;
     BuildNotice *m_buildNotice;
 

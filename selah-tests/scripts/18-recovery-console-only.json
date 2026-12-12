@@ -1,0 +1,60 @@
+{
+ "name": "safety net: a console-only start keeps the copy and asks nothing",
+ "steps": [
+  {
+   "do": "waitText",
+   "text": "1 Sunday"
+  },
+  {
+   "do": "wait",
+   "ms": 3500
+  },
+  {
+   "do": "expectText",
+   "text": "Selah did not close properly last time",
+   "absent": true
+  },
+  {
+   "do": "expectText",
+   "text": "Altar wash"
+  },
+  {
+   "do": "expectFile",
+   "name": "show.autosave.qxw",
+   "absent": true
+  },
+  {
+   "do": "expectFile",
+   "name": "show * recovered.qxw",
+   "folder": "Selah copies",
+   "contains": [
+    "Recovered key"
+   ]
+  },
+  {
+   "do": "expectText",
+   "text": "Nothing is taken over from the cue",
+   "note": "the tray is there in this start too"
+  },
+  {
+   "do": "tap",
+   "text": "Altar wash"
+  },
+  {
+   "do": "waitText",
+   "text": "Quick looks: Altar wash"
+  },
+  {
+   "do": "tap",
+   "object": "trayReleaseAll",
+   "after": 1000
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 0,
+   "channel": 1,
+   "value": 0,
+   "timeout": 3000
+  }
+ ]
+}

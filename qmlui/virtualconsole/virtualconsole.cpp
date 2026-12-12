@@ -322,7 +322,7 @@ QVariantList VirtualConsole::widgetsList(QVariantList typeFilters, quint32 exclu
  * Pages
  *********************************************************************/
 
-void VirtualConsole::renderPage(QQuickItem *parent, QQuickItem *contentItem, int page) const
+void VirtualConsole::renderPage(QObject *parent, QQuickItem *contentItem, int page) const
 {
     if (parent == nullptr)
         return;

@@ -25,6 +25,7 @@
 #include <climits>
 
 #include "vcxypad.h"
+#include "safetynet.h"
 #include "vcxypadpreset.h"
 #include "monitorproperties.h"
 #include "fixturemanager.h"
@@ -970,6 +971,10 @@ bool VCXYPad::isHolding() const
 
 void VCXYPad::grab()
 {
+    /* Selah: taking hold of the pad is a touch Undo can step back */
+    if (SafetyNet::instance() != nullptr)
+        SafetyNet::instance()->noteTouch(this);
+
     m_grabRequested = true;
 
     if (m_holding == false)
@@ -981,6 +986,9 @@ void VCXYPad::grab()
 
 void VCXYPad::releasePosition()
 {
+    if (m_holding && SafetyNet::instance() != nullptr)
+        SafetyNet::instance()->noteTouch(this);
+
     m_releaseRequested = true;
 
     if (m_holding)
@@ -988,6 +996,28 @@ void VCXYPad::releasePosition()
         m_holding = false;
         emit isHoldingChanged();
     }
+}
+
+QList<SceneValue> VCXYPad::positionChannels() const
+{
+    QList<SceneValue> list;
+    for (const XYPadFixture &entry : m_fixtures)
+    {
+        const QList<GroupHead> heads = entryHeads(entry);
+        for (const GroupHead &head : heads)
+        {
+            Fixture *fixture = m_doc->fixture(head.fxi);
+            if (fixture == nullptr)
+                continue;
+            quint32 pan = fixture->channelNumber(QLCChannel::Pan, QLCChannel::MSB, head.head);
+            quint32 tilt = fixture->channelNumber(QLCChannel::Tilt, QLCChannel::MSB, head.head);
+            if (pan != QLCChannel::invalid())
+                list << SceneValue(head.fxi, pan);
+            if (tilt != QLCChannel::invalid())
+                list << SceneValue(head.fxi, tilt);
+        }
+    }
+    return list;
 }
 
 int VCXYPad::addFixtureGroupPreset(QVariant reference)

@@ -22,6 +22,9 @@ them another name than the show's. `UPDATES="a.json b.json"` puts show updates
 (from `updates/`) next to the show. `SELAH_BUILD_FEED=<file>` and
 `SELAH_BUILD_TIME=<seconds>` give Selah a list of published builds (from
 `feeds/`) and the age it should pretend to have.
+`AUTOSAVE=1` leaves an autosave copy next to the show, as a session that did not
+end properly would. `REUSE=<folder>` runs in that folder and leaves it behind; a
+second run with the same folder opens the show as the first run left it.
 
 The show in `shows/` is made for the tests. Do not put a real show in this
 repository: run a real show the same way from a copy outside it.
@@ -45,7 +48,7 @@ Each step has a `do` and may have `note`, `after` (ms to wait afterwards) and
 | `expectPage`, `expectText`, `expectWindows`, `expectModified`, `expectFunction` | what the screen and the show should be like |
 | `expectChannel`, `expectFixture` | a value on the signal: `universe` + `address`, or `fixture` + `channel`; `value` (with `tol`) or `min`/`max`; `timeout` for fades; `from` counts the value from a remembered picture |
 | `remember`, `expectSame` | take a picture of every channel of every universe under `name`, and later require the signal to be back to it |
-| `expectFile` | a file next to the show (or in `folder` there): `name` (wildcards), `contains`, `lacks`, `absent`; with several matches the newest is read |
+| `expectFile` | a file next to the show (or in `folder` there): `name` (wildcards), `contains`, `lacks`, `absent`, `count`; with several matches the newest is read |
 | `rememberFile`, `expectFileSame` | keep a file next to the show byte for byte, and later require it to be unchanged |
 | `closeWindows`, `shot` | close extra windows; save a picture of the window |
 

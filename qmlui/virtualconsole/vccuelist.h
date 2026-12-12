@@ -374,6 +374,16 @@ public:
      *  cue list is left on stage */
     Q_INVOKABLE void clearProgrammer();
 
+    /** Put the list back where it stood: running at $index or stopped, with $armed marked as next */
+    void restorePlayback(bool running, int index, int armed);
+
+    /** True when Update cue and New cue write to the show file at once (then no question is asked first) */
+    Q_INVOKABLE bool savesAtOnce() const;
+
+public slots:
+    /** The cues of $chaserId changed behind this list's back: draw them again */
+    void slotCuesChanged(quint32 chaserId);
+
 signals:
     void recordEnabledChanged();
 

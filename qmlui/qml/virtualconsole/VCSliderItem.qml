@@ -131,6 +131,9 @@ VCWidgetItem
             handleLineColor: masterLook ? UISettings.activeDropArea :
                              (sliderMode === VCSlider.GrandMaster ? "#3A0E0E" : "#14161A")
 
+            // Selah: on the console a fader moves with the finger instead of jumping to it
+            followFinger: true
+            onFingerMoved: (newValue) => { if (sliderObj) sliderObj.value = newValue }
             onMoved: if (sliderObj) sliderObj.value = valueAt(position)
         }
 

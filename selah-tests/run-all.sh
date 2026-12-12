@@ -38,6 +38,14 @@ run 09-show-update-sidecar.json "UPDATES=$HERE/updates/sidecar-only.json"
 run 10-notice-of-a-new-build.json "SELAH_BUILD_FEED=$HERE/feeds/published.json" SELAH_BUILD_TIME=1000
 run 11-no-notice-when-newest.json "SELAH_BUILD_FEED=$HERE/feeds/published.json" SELAH_BUILD_TIME=2000
 run 12-rig-check-renamed-show.json RIG_AS=an-older-name
+run 13-tray-and-undo.json
+STORE_DIR="$(mktemp -d)"
+run 14-saved-at-once.json "REUSE=$STORE_DIR" SELAH_TEST_TIMEOUT=300
+run 15-saved-look-survives.json "REUSE=$STORE_DIR"
+rm -rf "$STORE_DIR"
+run 16-recovery-use.json AUTOSAVE=1
+run 17-recovery-keep.json AUTOSAVE=1
+run 18-recovery-console-only.json AUTOSAVE=1 -- -k
 
 if [ $FAILED -ne 0 ]; then echo "SELF-TESTS FAILED"; exit 1; fi
 echo "ALL SELF-TESTS PASSED"

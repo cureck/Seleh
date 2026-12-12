@@ -1,0 +1,72 @@
+{
+ "name": "safety net: what was stored is there after the app is started again",
+ "steps": [
+  {
+   "do": "waitText",
+   "text": "Virtual Console"
+  },
+  {
+   "do": "wait",
+   "ms": 2500
+  },
+  {
+   "do": "tap",
+   "object": "recoveryKeep",
+   "optional": true,
+   "note": "the run before did not close properly, which is the point"
+  },
+  {
+   "do": "tap",
+   "text": "Virtual Console"
+  },
+  {
+   "do": "waitText",
+   "text": "3 Programming"
+  },
+  {
+   "do": "tap",
+   "text": "3 Programming"
+  },
+  {
+   "do": "waitText",
+   "text": "Rec cue 1"
+  },
+  {
+   "do": "expectText",
+   "text": "Nothing is taken over from the cue"
+  },
+  {
+   "do": "tap",
+   "text": "GO"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 2,
+   "channel": 0,
+   "value": 255
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 3,
+   "channel": 0,
+   "value": 255,
+   "note": "the updated cue came back from the file"
+  },
+  {
+   "do": "wait",
+   "ms": 1000
+  },
+  {
+   "do": "tap",
+   "caption": "Scan spot B"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 4,
+   "channel": 0,
+   "min": 101,
+   "max": 255,
+   "note": "and so did the stored position"
+  }
+ ]
+}

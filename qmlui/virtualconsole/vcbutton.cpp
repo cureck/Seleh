@@ -25,6 +25,7 @@
 #include "chaseraction.h"
 #include "qlcmacros.h"
 #include "vcbutton.h"
+#include "safetynet.h"
 #include "chaser.h"
 #include "tardis.h"
 #include "scene.h"
@@ -347,8 +348,18 @@ bool VCButton::storeFromOutput()
     if (canStore() == false)
         return false;
 
-    VCWidget::captureOutput(m_doc, qobject_cast<Scene *>(m_doc->function(m_functionID)));
+    /* Selah: the look goes into the show file at once when the keeper of the console
+     * stores it; the key is switched on and the pad or faders that set it are given back */
+    Scene *scene = qobject_cast<Scene *>(m_doc->function(m_functionID));
+    SafetyNet *net = SafetyNet::instance();
+    if (net != nullptr)
+        net->beginStore(this, QList<Scene *>() << scene);
+
+    VCWidget::captureOutput(m_doc, scene);
     m_doc->setModified();
+
+    if (net != nullptr)
+        net->endStore(tr("Stored: %1").arg(functionName()), QList<quint32>() << m_functionID, QList<quint32>(), m_functionID);
 
     return true;
 }
@@ -463,6 +474,11 @@ void VCButton::setVisible(bool isVisible)
 void VCButton::requestStateChange(bool pressed)
 {
     qDebug() << "Requested button state" << pressed;
+
+    /* Selah: a press is a touch Undo can step back (a latching key is switched off
+     * by a call with "not pressed", so for those every call counts) */
+    if ((pressed || actionType() == Toggle || actionType() == Blackout) && SafetyNet::instance() != nullptr)
+        SafetyNet::instance()->noteTouch(this);
 
     switch(actionType())
     {
