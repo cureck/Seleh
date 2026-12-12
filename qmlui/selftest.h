@@ -94,6 +94,13 @@ private:
     QMap<QString, QList<QByteArray> > m_snapshots;
     /** Files kept by "rememberFile" */
     QMap<QString, QByteArray> m_files;
+
+    /* a tap that is being held, and the random taps done so far */
+    bool m_holding;
+    QQuickWindow *m_holdWindow;
+    QPointF m_holdPos;
+    int m_randomDone;
+    quint32 m_randomState;
 };
 
 #endif // SELFTEST_H

@@ -1,0 +1,105 @@
+{
+ "name": "service screen: a console-only start of a show with a lock shows the open pages only",
+ "settle": 300,
+ "steps": [
+  {
+   "do": "waitText",
+   "text": "1 Sunday"
+  },
+  {
+   "do": "expectText",
+   "text": "Locked",
+   "note": "the lock set in the test before is in the show file"
+  },
+  {
+   "do": "expectText",
+   "text": "2 Live",
+   "note": "page 2 was left open"
+  },
+  {
+   "do": "expectText",
+   "text": "3 Programming",
+   "absent": true
+  },
+  {
+   "do": "expectText",
+   "text": "4 Levels",
+   "absent": true
+  },
+  {
+   "do": "expectText",
+   "text": "5 Wall",
+   "absent": true
+  },
+  {
+   "do": "expectText",
+   "text": "Show: saved"
+  },
+  {
+   "do": "tap",
+   "text": "2 Live"
+  },
+  {
+   "do": "expectPage",
+   "index": 1
+  },
+  {
+   "do": "expectText",
+   "text": "Page PIN",
+   "absent": true
+  },
+  {
+   "do": "tap",
+   "object": "lockKey"
+  },
+  {
+   "do": "waitText",
+   "text": "PIN for the other pages"
+  },
+  {
+   "do": "tap",
+   "object": "keypad1"
+  },
+  {
+   "do": "tap",
+   "object": "keypad3"
+  },
+  {
+   "do": "tap",
+   "object": "keypad5"
+  },
+  {
+   "do": "tap",
+   "object": "keypad7"
+  },
+  {
+   "do": "waitText",
+   "text": "3 Programming"
+  },
+  {
+   "do": "tap",
+   "text": "3 Programming"
+  },
+  {
+   "do": "expectPage",
+   "index": 2
+  },
+  {
+   "do": "tap",
+   "object": "lockKey"
+  },
+  {
+   "do": "expectText",
+   "text": "3 Programming",
+   "absent": true
+  },
+  {
+   "do": "expectPage",
+   "index": 0
+  },
+  {
+   "do": "expectModified",
+   "value": false
+  }
+ ]
+}

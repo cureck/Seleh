@@ -1428,6 +1428,11 @@
 <PlaybackLayout>0</PlaybackLayout>
 <NextPrevBehavior>0</NextPrevBehavior>
 <SlidersMode>None</SlidersMode>
+<Cards>1</Cards>
+<FitRows>1</FitRows>
+<HoldToStop>1</HoldToStop>
+<Swatch Name="Pars" Kind="Colour">0,1</Swatch>
+<Swatch Name="Dimmers" Kind="Level">10</Swatch>
 <ColumnsWidths>5,33,7,7,7,7</ColumnsWidths>
 </CueList>
 </Frame>
@@ -1702,8 +1707,19 @@
 <AllowResize>True</AllowResize>
 <ShowHeader>True</ShowHeader>
 <ShowEnableButton>False</ShowEnableButton>
+<Label Caption="GO brings the next cue. To skip, touch the cue you want and then GO.&#10;Hold the stop key for a second to stop the list.&#10;A key or fader you touch is listed at the bottom: Release all gives it back to the cue.">
+<WindowState Width="150" X="324" Y="50" Height="40" Visible="True"/>
+<Appearance>
+<FrameStyle>None</FrameStyle>
+<ForegroundColor>Default</ForegroundColor>
+<BackgroundColor>Default</BackgroundColor>
+<BackgroundImage>None</BackgroundImage>
+<Font>Selah Sans,-1,22,5,700,0,0,0,0,0,0,0,0,0,0,1</Font>
+</Appearance>
+<KeyText>Help</KeyText>
+</Label>
 <Label Caption="Sunday 9:00 and 11:00">
-<WindowState Width="460" X="14" Y="50" Height="40" Visible="True"/>
+<WindowState Width="300" X="14" Y="50" Height="40" Visible="True"/>
 <Appearance>
 <FrameStyle>None</FrameStyle>
 <ForegroundColor>Default</ForegroundColor>

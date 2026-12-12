@@ -4,6 +4,9 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): page PINs made safe, the lock of the service screen,
+  and the part of a page that is in use.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -334,6 +337,27 @@ void VirtualConsole::renderPage(QObject *parent, QQuickItem *contentItem, int pa
     parent->setProperty("contentWidth", pageRect.width());
     parent->setProperty("contentHeight", pageRect.height());
 
+    /* Selah: the part of the page that is in use (what its controls cover, with the same margin
+     * on the right and at the bottom as on the left and at the top). A console-only start
+     * fits this part to the screen instead of the whole page */
+    QRectF used;
+    const QList<VCWidget *> controls = m_pages.at(page)->children(false);
+    for (VCWidget *widget : controls)
+    {
+        if (widget->isVisible())
+            used = used.united(widget->geometry());
+    }
+    if (used.isValid() && used.left() >= 0 && used.top() >= 0)
+    {
+        parent->setProperty("usedWidth", qMin(pageRect.width(), used.right() + used.left()));
+        parent->setProperty("usedHeight", qMin(pageRect.height(), used.bottom() + used.top()));
+    }
+    else
+    {
+        parent->setProperty("usedWidth", pageRect.width());
+        parent->setProperty("usedHeight", pageRect.height());
+    }
+
     qDebug() << "[VC] renderPage. Parent:" << parent << "contents rect:" << pageRect;
 
     m_pages.at(page)->render(m_view, contentItem);
@@ -467,6 +491,7 @@ bool VirtualConsole::setPagePIN(int index, QString currentPIN, QString newPIN)
         page->setPIN(newPIN.toInt());
     }
 
+    emit locksChanged();
     return true;
 }
 
@@ -479,9 +504,119 @@ bool VirtualConsole::validatePagePIN(int index, QString PIN, bool remember) cons
         return false;
 
     if (remember)
+    {
         m_pages.at(index)->validatePIN();
+        emit const_cast<VirtualConsole *>(this)->locksChanged();
+    }
 
     return true;
+}
+
+/*********************************************************************
+ * Selah: the lock of the service screen
+ *********************************************************************/
+
+int VirtualConsole::lockedPagesCount() const
+{
+    int count = 0;
+    for (VCPage *page : m_pages)
+    {
+        if (page->PIN() != 0)
+            count++;
+    }
+    return count;
+}
+
+bool VirtualConsole::unlocked() const
+{
+    for (VCPage *page : m_pages)
+    {
+        if (page->PIN() != 0 && page->PINValidated())
+            return true;
+    }
+    return false;
+}
+
+bool VirtualConsole::pageOpen(int index) const
+{
+    if (index < 0 || index >= m_pages.count())
+        return false;
+    return m_pages.at(index)->requirePIN() == false;
+}
+
+bool VirtualConsole::unlock(QString PIN)
+{
+    bool ok = false;
+    int value = PIN.toInt(&ok);
+    if (ok == false || value == 0)
+        return false;
+
+    bool opened = false;
+    for (VCPage *page : m_pages)
+    {
+        if (page->PIN() == value)
+        {
+            page->validatePIN();
+            opened = true;
+        }
+    }
+
+    if (opened)
+        emit locksChanged();
+    return opened;
+}
+
+void VirtualConsole::lock()
+{
+    for (VCPage *page : m_pages)
+        page->forgetPIN();
+
+    /* the page in view may be one that is locked now */
+    if (pageOpen(m_selectedPage) == false)
+    {
+        for (int i = 0; i < m_pages.count(); i++)
+        {
+            if (pageOpen(i))
+            {
+                setSelectedPage(i);
+                break;
+            }
+        }
+    }
+
+    emit locksChanged();
+}
+
+QString VirtualConsole::setServicePages(QVariantList openPages, QString PIN)
+{
+    bool ok = false;
+    int value = 0;
+    if (PIN.isEmpty() == false)
+    {
+        value = PIN.toInt(&ok);
+        if (PIN.length() != 4 || ok == false || value < 1000)
+            return tr("The PIN has to be four digits and must not start with 0.");
+    }
+
+    QList<int> open;
+    for (const QVariant &var : openPages)
+        open << var.toInt();
+    if (value != 0 && open.isEmpty())
+        return tr("At least one page has to stay open.");
+
+    for (int i = 0; i < m_pages.count(); i++)
+    {
+        VCPage *page = m_pages.at(i);
+        int pin = (value != 0 && open.contains(i) == false) ? value : 0;
+        if (page->PIN() != pin)
+            page->setPIN(pin);
+        /* the keeper who has just set the PIN does not have to type it again in this session */
+        if (pin != 0)
+            page->validatePIN();
+    }
+
+    emit locksChanged();
+    return QString();
 }
 
 int VirtualConsole::selectedPage() const
@@ -1652,6 +1787,8 @@ bool VirtualConsole::loadXML(QXmlStreamReader &root)
     /* Selah: pages added while loading have to reach the tab row too
      * (in a console-only start the row is drawn before the show loads) */
     QMetaObject::invokeMethod(this, &VirtualConsole::pagesCountChanged, Qt::QueuedConnection);
+    /* Selah: and so does the lock key, since the pages may carry PINs */
+    QMetaObject::invokeMethod(this, &VirtualConsole::locksChanged, Qt::QueuedConnection);
 
     updatePageInputs();
 

@@ -33,6 +33,8 @@
 #include "vcframe.h"
 #include "scene.h"
 #include "doc.h"
+#include <QColor>
+
 #include "vccuelist.h"
 #include "safetynet.h"
 #include "listmodel.h"
@@ -1308,6 +1310,167 @@ void VCCueList::restorePlayback(bool running, int index, int armed)
     setArmedIndex(armed);
 }
 
+/*********************************************************************
+ * Selah: the service look of a cue list
+ *********************************************************************/
+
+bool VCCueList::showCards() const
+{
+    return m_showCards;
+}
+
+void VCCueList::setShowCards(bool enable)
+{
+    if (m_showCards == enable)
+        return;
+    m_showCards = enable;
+    emit serviceLookChanged();
+}
+
+bool VCCueList::fitRows() const
+{
+    return m_fitRows;
+}
+
+void VCCueList::setFitRows(bool enable)
+{
+    if (m_fitRows == enable)
+        return;
+    m_fitRows = enable;
+    emit serviceLookChanged();
+}
+
+bool VCCueList::holdToStop() const
+{
+    return m_holdToStop;
+}
+
+void VCCueList::setHoldToStop(bool enable)
+{
+    if (m_holdToStop == enable)
+        return;
+    m_holdToStop = enable;
+    emit serviceLookChanged();
+}
+
+int VCCueList::stepsCount() const
+{
+    Chaser *ch = chaser();
+    return ch != nullptr ? ch->stepsCount() : 0;
+}
+
+QVariantMap VCCueList::stepCard(int index) const
+{
+    QVariantMap card;
+    Chaser *ch = chaser();
+    ChaserStep *step = ch != nullptr ? ch->stepAt(index) : nullptr;
+    if (step == nullptr)
+        return card;
+
+    Function *function = m_doc->function(step->fid);
+    card["number"] = index + 1;
+    card["name"] = function != nullptr ? function->name() : QString();
+    card["note"] = step->note;
+
+    /* the look itself, as far as a few swatches can show it */
+    QVariantList swatches;
+    Scene *scene = qobject_cast<Scene *>(function);
+    QHash<quint64, uchar> values;
+    if (scene != nullptr)
+    {
+        const QList<SceneValue> list = scene->values();
+        for (const SceneValue &scv : list)
+            values[(quint64(scv.fxi) << 32) | scv.channel] = scv.value;
+    }
+
+    for (const Swatch &swatch : m_swatches)
+    {
+        QVariantMap entry;
+        entry["name"] = swatch.name;
+        entry["kind"] = swatch.kind;
+
+        qreal levelSum = 0, red = 0, green = 0, blue = 0;
+        int counted = 0;
+
+        for (quint32 id : swatch.fixtures)
+        {
+            Fixture *fixture = m_doc->fixture(id);
+            if (fixture == nullptr)
+                continue;
+
+            /* what the cue holds for this light: its dimmer, and its colours averaged over its cells */
+            qreal dimmer = -1, r = 0, g = 0, b = 0, w = 0, amber = 0;
+            int nr = 0, ng = 0, nb = 0, nw = 0, na = 0;
+            bool inCue = false;
+
+            for (quint32 chIdx = 0; chIdx < fixture->channels(); chIdx++)
+            {
+                const QLCChannel *channel = fixture->channel(chIdx);
+                quint64 key = (quint64(id) << 32) | chIdx;
+                if (channel == nullptr || channel->group() != QLCChannel::Intensity ||
+                    channel->controlByte() != QLCChannel::MSB || values.contains(key) == false)
+                    continue;
+
+                inCue = true;
+                qreal value = values.value(key) / 255.0;
+                switch (channel->colour())
+                {
+                    case QLCChannel::NoColour: dimmer = qMax(dimmer, value); break;
+                    case QLCChannel::Red: r += value; nr++; break;
+                    case QLCChannel::Green: g += value; ng++; break;
+                    case QLCChannel::Blue: b += value; nb++; break;
+                    case QLCChannel::White: w += value; nw++; break;
+                    case QLCChannel::Amber: amber += value; na++; break;
+                    default: break;
+                }
+            }
+            if (inCue == false)
+                continue;
+
+            r = nr ? r / nr : 0; g = ng ? g / ng : 0; b = nb ? b / nb : 0;
+            w = nw ? w / nw : 0; amber = na ? amber / na : 0;
+            bool hasColour = (nr + ng + nb + nw + na) > 0;
+
+            /* white lifts all three, amber is a warm orange */
+            qreal cr = qMin(1.0, r + w + amber), cg = qMin(1.0, g + w + amber * 0.55), cb = qMin(1.0, b + w * 0.9);
+            qreal brightness = hasColour ? qMax(cr, qMax(cg, cb)) : 1.0;
+            qreal level = (dimmer < 0 ? 1.0 : dimmer) * brightness;
+
+            levelSum += level;
+            if (hasColour == false)
+            {
+                /* a white light: its colour is its level */
+                cr = cg = cb = 1.0;
+            }
+            qreal scale = dimmer < 0 ? 1.0 : dimmer;
+            red += cr * scale; green += cg * scale; blue += cb * scale;
+            counted++;
+        }
+
+        entry["known"] = counted > 0;
+        if (counted > 0)
+        {
+            entry["level"] = qRound(levelSum / counted * 100.0);
+            /* the swatch shows the hue at full strength; how bright it is stands beside it as a number */
+            qreal cr = red / counted, cg = green / counted, cb = blue / counted;
+            qreal top = qMax(cr, qMax(cg, cb));
+            if (top > 0.02)
+                entry["colour"] = QColor::fromRgbF(float(cr / top), float(cg / top), float(cb / top)).name();
+            else
+                entry["colour"] = QString("#000000");
+        }
+        else
+        {
+            entry["level"] = -1;
+            entry["colour"] = QString("#000000");
+        }
+        swatches << entry;
+    }
+    card["swatches"] = swatches;
+
+    return card;
+}
+
 bool VCCueList::savesAtOnce() const
 {
     return SafetyNet::instance() != nullptr && SafetyNet::instance()->savesAtOnce(const_cast<VCCueList *>(this));
@@ -1515,6 +1678,28 @@ bool VCCueList::loadXML(QXmlStreamReader &root)
         {
             setRecordEnabled(root.readElementText().toInt() != 0);
         }
+        else if (root.name() == KXMLQLCVCCueListCards)
+        {
+            setShowCards(root.readElementText().toInt() != 0);
+        }
+        else if (root.name() == KXMLQLCVCCueListFitRows)
+        {
+            setFitRows(root.readElementText().toInt() != 0);
+        }
+        else if (root.name() == KXMLQLCVCCueListHoldToStop)
+        {
+            setHoldToStop(root.readElementText().toInt() != 0);
+        }
+        else if (root.name() == KXMLQLCVCCueListSwatch)
+        {
+            Swatch swatch;
+            swatch.name = root.attributes().value("Name").toString();
+            swatch.kind = root.attributes().value("Kind").toString();
+            const QStringList ids = root.readElementText().split(",", Qt::SkipEmptyParts);
+            for (const QString &id : ids)
+                swatch.fixtures << id.trimmed().toUInt();
+            m_swatches << swatch;
+        }
         else if (root.name() == KXMLQLCVCCueListColumnsWidths)
         {
             QVariantList widths;
@@ -1565,6 +1750,23 @@ bool VCCueList::saveXML(QXmlStreamWriter *doc) const
         doc->writeTextElement(KXMLQLCVCCueListTapAction, QString::number(tapAction()));
     if (recordEnabled())
         doc->writeTextElement(KXMLQLCVCCueListRecord, QStringLiteral("1"));
+    if (m_showCards)
+        doc->writeTextElement(KXMLQLCVCCueListCards, QStringLiteral("1"));
+    if (m_fitRows)
+        doc->writeTextElement(KXMLQLCVCCueListFitRows, QStringLiteral("1"));
+    if (m_holdToStop)
+        doc->writeTextElement(KXMLQLCVCCueListHoldToStop, QStringLiteral("1"));
+    for (const Swatch &swatch : m_swatches)
+    {
+        QStringList ids;
+        for (quint32 id : swatch.fixtures)
+            ids << QString::number(id);
+        doc->writeStartElement(KXMLQLCVCCueListSwatch);
+        doc->writeAttribute("Name", swatch.name);
+        doc->writeAttribute("Kind", swatch.kind);
+        doc->writeCharacters(ids.join(","));
+        doc->writeEndElement();
+    }
 
     /* Crossfade cue list */
     if (sideFaderMode() != None)

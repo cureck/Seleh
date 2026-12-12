@@ -9,10 +9,14 @@ The "Selah self-tests" job in `.github/workflows/selah.yml` runs every script
 in `scripts/` on Linux for each push. The macOS build waits for that job, so a
 build that fails a test never becomes a disk image.
 
+The same job also builds and runs the unit tests of the console widgets
+(`qmlui/test`, from QLC+), which the macOS job compiles as part of its build.
+
 ## Running them
 
     selah-tests/run-all.sh  <path to qlcplus5>
     selah-tests/run-test.sh <path to qlcplus5> <show.qxw> <script.json> [Selah options]
+    selah-tests/run-unit.sh <build folder>     (after: cmake --build <build folder> --target qmlui/test/all)
 
 `run-test.sh` copies the show (and a `<show>.rigcheck.json` beside it) to a
 scratch folder, starts Selah under `xvfb-run` at 1920 x 1080 and prints the
@@ -41,13 +45,14 @@ Each step has a `do` and may have `note`, `after` (ms to wait afterwards) and
 | `note` | prints the note |
 | `wait` | waits `ms` |
 | `waitText` | waits until `text` is on screen (or gone, with `absent`); `timeout`; `contains` matches a part of a text |
-| `tap` | a touch on `text`, a console widget by `caption` or `widget` id, an item by `object` name, or `x`,`y`; `fx`,`fy` pick the spot inside it, `button: "right"`, `nth` |
+| `tap` | a touch on `text`, a console widget by `caption` or `widget` id, an item by `object` name, or `x`,`y`; `fx`,`fy` pick the spot inside it, `button: "right"`, `nth`; `hold` keeps the finger down for that many ms |
+| `randomTaps` | `count` taps anywhere in the window, the same ones on every run for the same `seed`: what a hand resting on the glass would do. The steps after it say what must not have happened |
 | `drag` | a drag inside a target, `from` [fx, fy] `to` [fx, fy] |
 | `key`, `type` | a key by name (`Space`, `Escape`, ...) or a text |
 | `page`, `setPin`, `editMode` | go to a console page, set a page PIN, switch edit mode |
-| `expectPage`, `expectText`, `expectWindows`, `expectModified`, `expectFunction` | what the screen and the show should be like |
+| `expectPage`, `expectText`, `expectObject`, `expectWindows`, `expectModified`, `expectFunction` | what the screen and the show should be like (`expectObject`: an item by `object` name is on screen, or `absent`) |
 | `expectChannel`, `expectFixture` | a value on the signal: `universe` + `address`, or `fixture` + `channel`; `value` (with `tol`) or `min`/`max`; `timeout` for fades; `from` counts the value from a remembered picture |
-| `remember`, `expectSame` | take a picture of every channel of every universe under `name`, and later require the signal to be back to it |
+| `remember`, `expectSame` | take a picture of every channel of every universe under `name`, and later require the signal to be back to it; `only: "position,level"` compares just those kinds of channel (`position`, `level`, `colour`, `other`) |
 | `expectFile` | a file next to the show (or in `folder` there): `name` (wildcards), `contains`, `lacks`, `absent`, `count`; with several matches the newest is read |
 | `rememberFile`, `expectFileSame` | keep a file next to the show byte for byte, and later require it to be unchanged |
 | `closeWindows`, `shot` | close extra windows; save a picture of the window |

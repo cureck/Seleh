@@ -4,6 +4,9 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): page PINs made safe, the lock of the service screen,
+  and the part of a page that is in use.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -45,6 +48,8 @@ class VirtualConsole final : public PreviewContext
 
     Q_PROPERTY(int pagesCount READ pagesCount NOTIFY pagesCountChanged)
     Q_PROPERTY(int selectedPage READ selectedPage WRITE setSelectedPage NOTIFY selectedPageChanged)
+    Q_PROPERTY(int lockedPagesCount READ lockedPagesCount NOTIFY locksChanged)
+    Q_PROPERTY(bool unlocked READ unlocked NOTIFY locksChanged)
     Q_PROPERTY(bool editMode READ editMode WRITE setEditMode NOTIFY editModeChanged)
     Q_PROPERTY(bool snapping READ snapping WRITE setSnapping NOTIFY snappingChanged)
     Q_PROPERTY(qreal snappingSize READ snappingSize CONSTANT)
@@ -143,6 +148,38 @@ public:
      *  for the entire session (on PIN check success) */
     Q_INVOKABLE bool validatePagePIN(int index, QString PIN, bool remember) const;
 
+    /*********************************************************************
+     * Selah: the lock of the service screen
+     *
+     * Pages that carry a PIN are the keeper's pages. In a console-only start
+     * their tabs are hidden behind a lock key; one PIN opens every page that
+     * carries it, until the console is locked again.
+     *********************************************************************/
+public:
+    /** How many pages carry a PIN */
+    int lockedPagesCount() const;
+
+    /** True when at least one locked page has been opened with its PIN */
+    bool unlocked() const;
+
+    /** True when the page needs no PIN, or its PIN has been entered */
+    Q_INVOKABLE bool pageOpen(int index) const;
+
+    /** Open every page that carries $PIN. Returns false when no page does */
+    Q_INVOKABLE bool unlock(QString PIN);
+
+    /** Ask for the PIN again on every page that carries one, and go to the first open page */
+    Q_INVOKABLE void lock();
+
+    /** Keeper's setup: the pages in $openPages need no PIN, every other page gets $PIN
+     *  (four digits, not starting with 0; empty removes all PINs).
+     *  Returns an empty string, or what is wrong with the request */
+    Q_INVOKABLE QString setServicePages(QVariantList openPages, QString PIN);
+
+signals:
+    void locksChanged();
+
+public:
     /** Set/Get the currently selected VC page index */
     int selectedPage() const;
     void setSelectedPage(int selectedPage);

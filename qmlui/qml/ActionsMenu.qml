@@ -4,6 +4,9 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): entries for the rig check, show updates, the build notice
+  and the service screen.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -614,6 +617,21 @@ Popup
             {
                 menuRoot.close()
                 mainView.openRigCheck()
+            }
+        }
+
+        ContextMenuEntry
+        {
+            id: serviceSetupEntry
+            visible: virtualConsole.pagesCount > 1
+            faSource: FontAwesome.fa_lock
+            faColor: UISettings.accent
+            entryText: qsTr("Service screen")
+            onEntered: submenuItem = null
+            onClicked:
+            {
+                menuRoot.close()
+                mainView.openServiceSetup()
             }
         }
 

@@ -62,6 +62,10 @@ SelfTest::SelfTest(App *app, const QString &scriptFile, QObject *parent)
     , m_defaultSettle(350)
     , m_keepGoing(false)
     , m_waiting(false)
+    , m_holding(false)
+    , m_holdWindow(nullptr)
+    , m_randomDone(0)
+    , m_randomState(1)
 {
     QFile file(scriptFile);
     if (file.open(QIODevice::ReadOnly) == false)
@@ -135,7 +139,8 @@ void SelfTest::runStep()
     if (again)
     {
         m_waiting = true;
-        QTimer::singleShot(120, this, &SelfTest::runStep);
+        /* random taps come in bursts with a short breath between them, so that timers and animations run */
+        QTimer::singleShot(step.value("do").toString() == "randomTaps" ? 25 : 120, this, &SelfTest::runStep);
         return;
     }
     m_waiting = false;
@@ -479,10 +484,62 @@ bool SelfTest::execute(const QJsonObject &step, QString &error, bool &again)
             tap(m_app, QPointF(step.value("x").toDouble(), step.value("y").toDouble()), button);
             return true;
         }
+        /* "hold": the finger stays down for that many milliseconds */
+        const int hold = step.value("hold").toInt(0);
+        if (m_holding)
+        {
+            if (m_stepTimer.elapsed() < hold)
+            {
+                again = true;
+                return true;
+            }
+            sendMouse(m_holdWindow, QEvent::MouseButtonRelease, m_holdPos, button, Qt::NoButton);
+            m_holding = false;
+            return true;
+        }
         QQuickItem *item = target(step, error);
         if (item == nullptr)
             return false;
-        tap(windowOf(item), pointIn(item, step.value("fx").toDouble(0.5), step.value("fy").toDouble(0.5)), button);
+        const QPointF pos = pointIn(item, step.value("fx").toDouble(0.5), step.value("fy").toDouble(0.5));
+        if (hold > 0)
+        {
+            m_holdWindow = windowOf(item);
+            m_holdPos = pos;
+            sendMouse(m_holdWindow, QEvent::MouseMove, pos, Qt::NoButton, Qt::NoButton);
+            sendMouse(m_holdWindow, QEvent::MouseButtonPress, pos, button, button);
+            m_holding = true;
+            again = true;
+            return true;
+        }
+        tap(windowOf(item), pos, button);
+        return true;
+    }
+
+    /* Taps all over the main window, the same ones on every run ("seed"): what a hand resting on
+       the glass, a sleeve or a child would do. What must not have happened is checked by the steps after it */
+    if (action == "randomTaps")
+    {
+        const int count = step.value("count").toInt(1000);
+        if (m_randomDone == 0)
+            m_randomState = quint32(step.value("seed").toInt(1)) | 1u;
+
+        const qreal width = m_app->width(), height = m_app->height();
+        for (int i = 0; i < 50 && m_randomDone < count; i++, m_randomDone++)
+        {
+            /* a small generator of its own: the same taps on every machine and every Qt */
+            m_randomState = m_randomState * 1664525u + 1013904223u;
+            const qreal fx = ((m_randomState >> 8) & 0xFFFF) / 65535.0;
+            m_randomState = m_randomState * 1664525u + 1013904223u;
+            const qreal fy = ((m_randomState >> 8) & 0xFFFF) / 65535.0;
+            tap(m_app, QPointF(fx * (width - 1), fy * (height - 1)), Qt::LeftButton);
+            QCoreApplication::processEvents();
+        }
+        if (m_randomDone < count)
+        {
+            again = true;
+            return true;
+        }
+        m_randomDone = 0;
         return true;
     }
 
@@ -577,6 +634,32 @@ bool SelfTest::execute(const QJsonObject &step, QString &error, bool &again)
         return false;
     }
 
+    /* an item by its object name is on screen, or ("absent") is not */
+    if (action == "expectObject")
+    {
+        const QString objectName = step.value("object").toString();
+        bool absent = step.value("absent").toBool(false);
+        bool there = false;
+        const QList<QQuickItem *> items = allItems();
+        for (QQuickItem *item : items)
+        {
+            if (item->objectName() == objectName && isOnScreen(item))
+            {
+                there = true;
+                break;
+            }
+        }
+        if (there != absent)
+            return true;
+        if (m_stepTimer.elapsed() < step.value("timeout").toInt(1500))
+        {
+            again = true;
+            return true;
+        }
+        error = absent ? "is on screen" : "is not on screen";
+        return false;
+    }
+
     if (action == "expectChannel" || action == "expectFixture")
     {
         quint32 universe = quint32(step.value("universe").toInt());
@@ -641,8 +724,12 @@ bool SelfTest::execute(const QJsonObject &step, QString &error, bool &again)
             return true;
         }
 
+        /* "only" narrows the comparison to kinds of channels, for example "position,level":
+         * position = pan and tilt, level = a dimmer, colour = a colour of a light, other = the rest */
+        const QStringList only = step.value("only").toString().split(",", Qt::SkipEmptyParts);
         const QList<QByteArray> then = m_snapshots.value(name);
         QStringList differences;
+        QMap<QString, int> perKind;
         int count = 0;
         for (int u = 0; u < qMin(then.count(), now.count()); u++)
         {
@@ -650,13 +737,32 @@ bool SelfTest::execute(const QJsonObject &step, QString &error, bool &again)
             {
                 if (then.at(u).at(a) == now.at(u).at(a))
                     continue;
+
+                QString kind = "other";
+                Fixture *fixture = m_app->doc()->fixture(m_app->doc()->fixtureForAddress(quint32((u << 9) | a)));
+                const QLCChannel *channel = fixture != nullptr ? fixture->channel(quint32(a) - fixture->address()) : nullptr;
+                if (channel != nullptr)
+                {
+                    if (channel->group() == QLCChannel::Pan || channel->group() == QLCChannel::Tilt)
+                        kind = "position";
+                    else if (channel->group() == QLCChannel::Intensity)
+                        kind = channel->colour() == QLCChannel::NoColour ? "level" : "colour";
+                }
+                if (only.isEmpty() == false && only.contains(kind) == false)
+                    continue;
+
+                perKind[kind]++;
                 if (count++ < 6)
-                    differences << QString("universe %1 address %2 was %3, is %4").arg(u + 1).arg(a + 1)
+                    differences << QString("universe %1 address %2 (%3) was %4, is %5").arg(u + 1).arg(a + 1).arg(kind)
                                        .arg(uchar(then.at(u).at(a))).arg(uchar(now.at(u).at(a)));
             }
         }
         if (count == 0 && then.count() == now.count())
             return true;
+        QStringList kinds;
+        for (auto it = perKind.constBegin(); it != perKind.constEnd(); ++it)
+            kinds << QString("%1 %2").arg(it.value()).arg(it.key());
+        differences.prepend(kinds.join(", "));
         if (m_stepTimer.elapsed() < step.value("timeout").toInt(3000))
         {
             again = true;

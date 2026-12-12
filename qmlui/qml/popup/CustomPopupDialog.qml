@@ -112,7 +112,10 @@ Dialog
             id: buttonBoxControl
             visible: count > 0
 
-            contentItem.implicitHeight: UISettings.iconSizeDefault
+            // Selah: keys a finger can hit
+            contentItem.implicitHeight: UISettings.iconSizeDefault * 1.5
+            padding: UISettings.iconSizeDefault * 0.25
+            spacing: UISettings.iconSizeDefault * 0.25
 
             onClicked: function(button)
             {
@@ -132,7 +135,7 @@ Dialog
             background:
                 Rectangle
                 {
-                    implicitHeight: UISettings.iconSizeDefault
+                    implicitHeight: UISettings.iconSizeDefault * 1.5
                     color: "transparent"
                 }
 
@@ -140,8 +143,8 @@ Dialog
                 Button
                 {
                     id: buttonControl
-                    implicitWidth: UISettings.bigItemHeight * 2
-                    //implicitWidth: width
+                    implicitWidth: UISettings.bigItemHeight * 2.4
+                    implicitHeight: UISettings.iconSizeDefault * 1.5
 
                     hoverEnabled: true
 
@@ -150,7 +153,8 @@ Dialog
                         {
                             text: buttonControl.text
                             font.family: UISettings.robotoFontName
-                            font.pixelSize: UISettings.textSizeDefault
+                            font.pixelSize: UISettings.textSizeDefault * 1.2
+                            font.bold: true
                             opacity: enabled ? 1.0 : 0.3
                             color: UISettings.fgMain
                             horizontalAlignment: Text.AlignHCenter

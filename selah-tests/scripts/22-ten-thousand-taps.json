@@ -1,0 +1,60 @@
+{
+ "name": "service screen: ten thousand random taps on the locked screen leave the show file unchanged",
+ "settle": 300,
+ "steps": [
+  {
+   "do": "waitText",
+   "text": "1 Sunday"
+  },
+  {
+   "do": "expectText",
+   "text": "Locked"
+  },
+  {
+   "do": "rememberFile",
+   "name": "show.qxw"
+  },
+  {
+   "do": "randomTaps",
+   "count": 10000,
+   "seed": 20261212,
+   "note": "a hand on the glass, a sleeve, a child: ten thousand taps anywhere on the locked screen"
+  },
+  {
+   "do": "wait",
+   "ms": 2500
+  },
+  {
+   "do": "expectWindows",
+   "count": 1,
+   "note": "Selah is still running, in its one window"
+  },
+  {
+   "do": "expectFileSame",
+   "name": "show.qxw",
+   "note": "and the show file is what it was, byte for byte"
+  },
+  {
+   "do": "expectFile",
+   "folder": "Selah copies",
+   "name": "*before save.qxw",
+   "absent": true,
+   "note": "nothing was stored"
+  },
+  {
+   "do": "expectFile",
+   "name": "show.autosave.qxw",
+   "absent": true
+  },
+  {
+   "do": "expectText",
+   "text": "3 Programming",
+   "absent": true,
+   "note": "the keeper's pages are still behind the lock"
+  },
+  {
+   "do": "expectModified",
+   "value": false
+  }
+ ]
+}

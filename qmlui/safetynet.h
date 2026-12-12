@@ -153,7 +153,17 @@ public:
     /** Leave the show as saved. The recovered copy stays in "Selah copies" */
     Q_INVOKABLE void dismissRecovered();
 
+    /*********************************************************************
+     * The keeper's setup of the service screen
+     *********************************************************************/
+public:
+    /** The pages in $openPages need no PIN, every other page gets $PIN; the change goes into
+     *  the show file at once (only the PINs are written). Returns an empty string or what went wrong */
+    Q_INVOKABLE QString applyServicePages(QVariantList openPages, QString PIN);
+
 signals:
+    /** A person touched the console (every touch, also those that count as one for Undo) */
+    void touched();
     void takeOversChanged();
     void undoChanged();
     void savedChanged();

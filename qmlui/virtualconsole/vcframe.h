@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): a PIN can be asked for again (the lock of the service screen).
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -290,6 +292,15 @@ public:
 
     /** Validate the Frame PIN for the entire session */
     void validatePIN();
+
+    /** Selah: ask for the PIN again (the lock key of the service screen) */
+    void forgetPIN();
+
+    /** Selah: true when the PIN was entered in this session */
+    bool PINValidated() const;
+
+    /** Selah: $pin as it is written in a show file */
+    static QString encryptedPIN(int pin);
 
     /** Returns true if this Frame has a PIN set and has not been validated for the session.
      *  Otherwise false is returned, and the Frame can be displayed by everyone */

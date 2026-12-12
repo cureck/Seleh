@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): a PIN can be asked for again (the lock of the service screen).
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -1069,6 +1071,22 @@ void VCFrame::setPIN(int newPIN)
 void VCFrame::validatePIN()
 {
     m_validatedPIN = true;
+}
+
+void VCFrame::forgetPIN()
+{
+    m_validatedPIN = false;
+}
+
+bool VCFrame::PINValidated() const
+{
+    return m_validatedPIN;
+}
+
+QString VCFrame::encryptedPIN(int pin)
+{
+    SimpleCrypt crypter(encKey);
+    return crypter.encryptToString(QString("%1").arg(pin));
 }
 
 bool VCFrame::requirePIN() const

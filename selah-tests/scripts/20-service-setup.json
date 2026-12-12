@@ -1,0 +1,302 @@
+{
+ "name": "service screen: the keeper chooses the open pages and the PIN, and it is in the show file at once",
+ "settle": 300,
+ "steps": [
+  {
+   "do": "waitText",
+   "text": "Virtual Console"
+  },
+  {
+   "do": "tap",
+   "text": "Virtual Console"
+  },
+  {
+   "do": "waitText",
+   "text": "1 Sunday"
+  },
+  {
+   "do": "rememberFile",
+   "name": "show.qxw"
+  },
+  {
+   "do": "tap",
+   "text": "Actions"
+  },
+  {
+   "do": "waitText",
+   "text": "Service screen"
+  },
+  {
+   "do": "tap",
+   "text": "Service screen"
+  },
+  {
+   "do": "waitText",
+   "text": "Choose the pages",
+   "contains": true
+  },
+  {
+   "do": "expectText",
+   "text": "Open",
+   "count": 1,
+   "note": "the first page is suggested for the people at the console"
+  },
+  {
+   "do": "expectText",
+   "text": "Behind the PIN",
+   "count": 4
+  },
+  {
+   "do": "tap",
+   "object": "serviceSetupCancel"
+  },
+  {
+   "do": "waitText",
+   "text": "Choose the pages",
+   "contains": true,
+   "absent": true
+  },
+  {
+   "do": "expectFileSame",
+   "name": "show.qxw",
+   "note": "Cancel changes nothing"
+  },
+  {
+   "do": "tap",
+   "text": "Actions"
+  },
+  {
+   "do": "waitText",
+   "text": "Service screen"
+  },
+  {
+   "do": "tap",
+   "text": "Service screen"
+  },
+  {
+   "do": "waitText",
+   "text": "Choose the pages",
+   "contains": true
+  },
+  {
+   "do": "tap",
+   "object": "servicePage1",
+   "note": "page 2 stays open as well"
+  },
+  {
+   "do": "expectText",
+   "text": "Open",
+   "count": 2
+  },
+  {
+   "do": "tap",
+   "object": "keypad0"
+  },
+  {
+   "do": "tap",
+   "object": "keypad1"
+  },
+  {
+   "do": "tap",
+   "object": "keypad3"
+  },
+  {
+   "do": "tap",
+   "object": "keypad5"
+  },
+  {
+   "do": "tap",
+   "object": "serviceSetupSet"
+  },
+  {
+   "do": "expectText",
+   "text": "Not starting with 0"
+  },
+  {
+   "do": "tap",
+   "object": "keypad1"
+  },
+  {
+   "do": "tap",
+   "object": "keypad3"
+  },
+  {
+   "do": "tap",
+   "object": "keypad5"
+  },
+  {
+   "do": "tap",
+   "object": "keypad7"
+  },
+  {
+   "do": "tap",
+   "object": "serviceSetupSet"
+  },
+  {
+   "do": "waitText",
+   "text": "Done, and in the show file now",
+   "contains": true
+  },
+  {
+   "do": "tap",
+   "object": "serviceSetupClose"
+  },
+  {
+   "do": "expectFile",
+   "name": "show.qxw",
+   "contains": "<PIN>",
+   "note": "the PINs are in the show file at once"
+  },
+  {
+   "do": "expectFile",
+   "folder": "Selah copies",
+   "name": "*before PIN.qxw",
+   "count": 1,
+   "note": "and the show as it was is kept"
+  },
+  {
+   "do": "expectModified",
+   "value": false
+  },
+  {
+   "do": "expectText",
+   "text": "Show: saved"
+  },
+  {
+   "do": "expectText",
+   "text": "3 Programming",
+   "note": "the keeper's start shows every tab"
+  },
+  {
+   "do": "tap",
+   "text": "3 Programming"
+  },
+  {
+   "do": "expectPage",
+   "index": 2,
+   "note": "who has just set the PIN is not asked for it"
+  },
+  {
+   "do": "expectText",
+   "text": "Page PIN",
+   "absent": true
+  },
+  {
+   "do": "tap",
+   "text": "1 Sunday"
+  },
+  {
+   "do": "note",
+   "note": "the lock can be taken off again"
+  },
+  {
+   "do": "tap",
+   "text": "Actions"
+  },
+  {
+   "do": "waitText",
+   "text": "Service screen"
+  },
+  {
+   "do": "tap",
+   "text": "Service screen"
+  },
+  {
+   "do": "waitText",
+   "text": "Choose the pages",
+   "contains": true
+  },
+  {
+   "do": "expectText",
+   "text": "Open",
+   "count": 2,
+   "note": "the popup shows the lock as it is"
+  },
+  {
+   "do": "expectText",
+   "text": "Behind the PIN",
+   "count": 3
+  },
+  {
+   "do": "tap",
+   "object": "serviceSetupOff"
+  },
+  {
+   "do": "waitText",
+   "text": "The lock is off",
+   "contains": true
+  },
+  {
+   "do": "tap",
+   "object": "serviceSetupClose"
+  },
+  {
+   "do": "expectFile",
+   "name": "show.qxw",
+   "lacks": "<PIN>"
+  },
+  {
+   "do": "note",
+   "note": "and set once more, for the two tests that open this show next"
+  },
+  {
+   "do": "tap",
+   "text": "Actions"
+  },
+  {
+   "do": "waitText",
+   "text": "Service screen"
+  },
+  {
+   "do": "tap",
+   "text": "Service screen"
+  },
+  {
+   "do": "waitText",
+   "text": "Choose the pages",
+   "contains": true
+  },
+  {
+   "do": "tap",
+   "object": "servicePage1"
+  },
+  {
+   "do": "tap",
+   "object": "keypad1"
+  },
+  {
+   "do": "tap",
+   "object": "keypad3"
+  },
+  {
+   "do": "tap",
+   "object": "keypad5"
+  },
+  {
+   "do": "tap",
+   "object": "keypad7"
+  },
+  {
+   "do": "tap",
+   "object": "serviceSetupSet"
+  },
+  {
+   "do": "waitText",
+   "text": "Done, and in the show file now",
+   "contains": true
+  },
+  {
+   "do": "tap",
+   "object": "serviceSetupClose"
+  },
+  {
+   "do": "expectFile",
+   "name": "show.qxw",
+   "contains": "<PIN>"
+  },
+  {
+   "do": "expectModified",
+   "value": false
+  }
+ ]
+}

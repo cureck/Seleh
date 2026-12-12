@@ -22,6 +22,8 @@
 import QtQuick
 import QtQuick.Controls
 
+import org.qlcplus.classes 1.0
+
 Rectangle
 {
     id: pageArea
@@ -36,18 +38,29 @@ Rectangle
        edited it is shown at its own size. A page much larger than the screen scrolls as before */
     property real fitScale:
     {
-        if (pageSize.contentWidth <= 0 || pageSize.contentHeight <= 0 || virtualConsole.editMode)
+        if (fitWidth <= 0 || fitHeight <= 0 || virtualConsole.editMode)
             return 1.0
-        var s = Math.min(width / pageSize.contentWidth, height / pageSize.contentHeight)
-        return (s < 1.0 && s >= 0.85) ? s : 1.0
+        var s = Math.min(width / fitWidth, height / fitHeight)
+        // a console-only start fills the monitor it is on: the page may grow as well (up to double)
+        if (s > 1.0)
+            return consoleOnly ? Math.min(s, 2.0) : 1.0
+        return (s >= 0.85) ? s : 1.0
     }
 
-    /* renderPage() writes the size of the page here */
+    /* A console-only start fits the part of the page that is in use, so that a page laid out
+       smaller than the screen fills it; the keeper's start shows the whole page */
+    readonly property bool consoleOnly: qlcplus.accessMask === App.AC_VCControl
+    readonly property real fitWidth: (consoleOnly && !virtualConsole.editMode && pageSize.usedWidth > 0) ? pageSize.usedWidth : pageSize.contentWidth
+    readonly property real fitHeight: (consoleOnly && !virtualConsole.editMode && pageSize.usedHeight > 0) ? pageSize.usedHeight : pageSize.contentHeight
+
+    /* renderPage() writes the size of the page here, and the size of the part in use */
     QtObject
     {
         id: pageSize
         property real contentWidth: 0
         property real contentHeight: 0
+        property real usedWidth: 0
+        property real usedHeight: 0
     }
 
     onPageChanged: virtualConsole.renderPage(pageSize, vcPage.contentItem, page)
@@ -58,8 +71,8 @@ Rectangle
         objectName: "vcPage" + page
         anchors.fill: parent
         boundsBehavior: Flickable.StopAtBounds
-        contentWidth: pageSize.contentWidth * pageArea.fitScale
-        contentHeight: pageSize.contentHeight * pageArea.fitScale
+        contentWidth: pageArea.fitWidth * pageArea.fitScale
+        contentHeight: pageArea.fitHeight * pageArea.fitScale
 
         Binding { target: vcPage.contentItem; property: "scale"; value: pageArea.fitScale }
         Binding { target: vcPage.contentItem; property: "transformOrigin"; value: Item.TopLeft }

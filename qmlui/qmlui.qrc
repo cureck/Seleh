@@ -98,6 +98,8 @@
     <file alias="ShowUpdatePopup.qml">qml/popup/ShowUpdatePopup.qml</file>
     <file alias="BuildNoticePopup.qml">qml/popup/BuildNoticePopup.qml</file>
     <file alias="SelahKey.qml">qml/SelahKey.qml</file>
+    <file alias="SelahKeypad.qml">qml/SelahKeypad.qml</file>
+    <file alias="ServiceSetupPopup.qml">qml/popup/ServiceSetupPopup.qml</file>
     <file alias="TakeOverTray.qml">qml/virtualconsole/TakeOverTray.qml</file>
     <file alias="RecoveryPopup.qml">qml/popup/RecoveryPopup.qml</file>
     <file alias="PopupPINSetup.qml">qml/popup/PopupPINSetup.qml</file>

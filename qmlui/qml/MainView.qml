@@ -4,6 +4,9 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): the popups of the rig check, show updates, the build notice,
+  the recovery of a show and the service screen.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -664,6 +667,14 @@ Rectangle
     function openBuildNotice()
     {
         buildNoticePopup.open()
+    }
+
+    /* Selah: the keeper's setup of the service screen (open pages and the PIN for the others) */
+    ServiceSetupPopup { id: serviceSetupPopup }
+
+    function openServiceSetup()
+    {
+        serviceSetupPopup.open()
     }
 
     /* Selah: a show that was not closed properly. Offered to the keeper of the console only;

@@ -46,6 +46,12 @@ rm -rf "$STORE_DIR"
 run 16-recovery-use.json AUTOSAVE=1
 run 17-recovery-keep.json AUTOSAVE=1
 run 18-recovery-console-only.json AUTOSAVE=1 -- -k
+run 19-service-screen.json -- -k
+LOCK_DIR="$(mktemp -d)"
+run 20-service-setup.json "REUSE=$LOCK_DIR"
+run 21-service-screen-from-the-file.json "REUSE=$LOCK_DIR" -- -k
+run 22-ten-thousand-taps.json "REUSE=$LOCK_DIR" SELAH_TEST_TIMEOUT=600 -- -k
+rm -rf "$LOCK_DIR"
 
 if [ $FAILED -ne 0 ]; then echo "SELF-TESTS FAILED"; exit 1; fi
 echo "ALL SELF-TESTS PASSED"

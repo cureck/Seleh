@@ -77,6 +77,129 @@ Rectangle
 
     /** Selah: put the highlight back on the tab of the page in view
      *  (after a PIN was cancelled or refused) */
+    /* Selah: the service screen. A console-only start of a show in which pages carry a PIN
+       shows the open pages only; the lock key and the PIN bring up the rest */
+    readonly property bool serviceMode: qlcplus.accessMask === App.AC_VCControl && lockRev >= 0 &&
+                                        virtualConsole.lockedPagesCount > 0
+    readonly property bool consoleUnlocked: lockRev >= 0 && virtualConsole.unlocked
+    property int lockRev: 0
+
+    Connections
+    {
+        target: virtualConsole
+        function onLocksChanged()
+        {
+            vcContainer.lockRev++
+            vcContainer.leaveLockedPage()
+        }
+        function onPagesCountChanged() { vcContainer.leaveLockedPage() }
+    }
+
+    /* never sit on a page whose tab is hidden */
+    function leaveLockedPage()
+    {
+        if (!serviceMode || virtualConsole.pageOpen(virtualConsole.selectedPage))
+            return
+        for (var i = 0; i < virtualConsole.pagesCount; i++)
+        {
+            if (virtualConsole.pageOpen(i))
+            {
+                virtualConsole.selectedPage = i
+                break
+            }
+        }
+    }
+
+    /* left open and untouched for a quarter of an hour, the console locks itself again */
+    Timer
+    {
+        id: autoLock
+        interval: 15 * 60 * 1000
+        running: vcContainer.serviceMode && vcContainer.consoleUnlocked
+        onTriggered: virtualConsole.lock()
+    }
+
+    Connections
+    {
+        target: safetyNet
+        function onTouched() { if (autoLock.running) autoLock.restart() }
+    }
+
+    Popup
+    {
+        id: lockPopup
+        objectName: "lockPopup"
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        modal: true
+        closePolicy: Popup.CloseOnEscape
+        padding: UISettings.iconSizeDefault * 0.6
+
+        /* three wrong tries and the pad closes: a hand resting on the glass does not get in */
+        property int wrongTries: 0
+
+        onOpened:
+        {
+            wrongTries = 0
+            lockPad.clear()
+            lockPad.note = ""
+            lockPad.forceActiveFocus()
+        }
+
+        background:
+            Rectangle
+            {
+                color: UISettings.bgMedium
+                radius: UISettings.radiusLarge
+                border.color: UISettings.bgLight
+                border.width: 1
+            }
+
+        contentItem:
+            ColumnLayout
+            {
+                spacing: UISettings.iconSizeDefault * 0.4
+
+                Text
+                {
+                    Layout.alignment: Qt.AlignHCenter
+                    text: qsTr("PIN for the other pages")
+                    font.family: UISettings.robotoFontName
+                    font.pixelSize: UISettings.textSizeDefault * 1.5
+                    font.bold: true
+                    color: UISettings.fgMain
+                }
+
+                SelahKeypad
+                {
+                    id: lockPad
+                    Layout.alignment: Qt.AlignHCenter
+                    onCompleted: (value) =>
+                    {
+                        if (virtualConsole.unlock(value))
+                        {
+                            lockPopup.close()
+                        }
+                        else
+                        {
+                            lockPad.clear()
+                            lockPad.note = qsTr("That is not the PIN")
+                            if (++lockPopup.wrongTries >= 3)
+                                lockPopup.close()
+                        }
+                    }
+                }
+
+                SelahKey
+                {
+                    objectName: "lockCancel"
+                    implicitHeight: UISettings.iconSizeDefault * 1.4
+                    label: qsTr("Cancel")
+                    onClicked: lockPopup.close()
+                }
+            }
+    }
+
     function restoreTabSelection()
     {
         var current = pagesRepeater.itemAt(virtualConsole.selectedPage)
@@ -157,6 +280,10 @@ Rectangle
                             property string contextName: "PAGE-" + index
 
                             implicitHeight: vcToolbar.height
+
+                            // Selah: in a console-only start the tab of a page that carries a PIN
+                            // stays hidden until the lock key has opened it
+                            visible: !vcContainer.serviceMode || (vcContainer.lockRev >= 0 && virtualConsole.pageOpen(index))
 
                             entryText: wObj ? wObj.caption : qsTr("Page " + index)
                             mFontSize: UISettings.textSizeDefault
@@ -318,8 +445,67 @@ Rectangle
                     onToggled: virtualConsole.snapping = checked
                 }
 
+                // Selah: the lock key of the service screen. Locked, it asks for the PIN
+                // that opens the keeper's pages; open, one touch locks them again
+                Rectangle
+                {
+                    id: lockKey
+                    objectName: "lockKey"
+                    visible: vcContainer.serviceMode
+                    Layout.alignment: Qt.AlignVCenter
+                    Layout.rightMargin: 6
+                    height: vcToolbar.height * 0.8
+                    width: lockRow.implicitWidth + height * 0.8
+                    radius: height / 2
+                    color: lockArea.pressed ? UISettings.highlightPressed : UISettings.bgControl
+                    border.width: 1
+                    border.color: vcContainer.consoleUnlocked ? UISettings.accent : UISettings.bgLight
+
+                    Row
+                    {
+                        id: lockRow
+                        anchors.centerIn: parent
+                        spacing: 6
+
+                        Text
+                        {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: vcContainer.consoleUnlocked ? FontAwesome.fa_lock_open : FontAwesome.fa_lock
+                            font.family: UISettings.fontAwesomeFontName
+                            font.pixelSize: UISettings.textSizeDefault * 0.85
+                            color: vcContainer.consoleUnlocked ? UISettings.accent : UISettings.fgLight
+                        }
+                        Text
+                        {
+                            id: lockText
+                            anchors.verticalCenter: parent.verticalCenter
+                            property string label: vcContainer.consoleUnlocked ? qsTr("Lock") : qsTr("Locked")
+                            text: label
+                            font.family: UISettings.robotoFontName
+                            font.pixelSize: UISettings.textSizeDefault * 0.85
+                            font.bold: true
+                            color: vcContainer.consoleUnlocked ? UISettings.accent : UISettings.fgLight
+                        }
+                    }
+
+                    MouseArea
+                    {
+                        id: lockArea
+                        anchors.fill: parent
+                        onClicked:
+                        {
+                            if (vcContainer.consoleUnlocked)
+                                virtualConsole.lock()
+                            else
+                                lockPopup.open()
+                        }
+                    }
+                }
+
                 ZoomItem
                 {
+                    // Selah: the zoom keys belong to the keeper of the console
+                    visible: (qlcplus.accessMask & App.AC_VCEditing) !== 0
                     width: UISettings.iconSizeMedium * 2
                     implicitHeight: vcToolbar.height - 2
                     fontColor: UISettings.fgLight

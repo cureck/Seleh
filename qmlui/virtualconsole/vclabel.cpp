@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): a note can sit behind a key (KeyText).
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -90,6 +92,19 @@ VCWidget *VCLabel::createCopy(VCWidget *parent) const
  * Load & Save
  *********************************************************************/
 
+QString VCLabel::keyText() const
+{
+    return m_keyText;
+}
+
+void VCLabel::setKeyText(QString text)
+{
+    if (m_keyText == text)
+        return;
+    m_keyText = text;
+    emit keyTextChanged();
+}
+
 bool VCLabel::loadXML(QXmlStreamReader &root)
 {
     if (root.name() != KXMLQLCVCLabel)
@@ -113,6 +128,10 @@ bool VCLabel::loadXML(QXmlStreamReader &root)
         else if (root.name() == KXMLQLCVCWidgetAppearance)
         {
             loadXMLAppearance(root);
+        }
+        else if (root.name() == QStringLiteral("KeyText"))
+        {
+            setKeyText(root.readElementText());
         }
         else
         {
@@ -138,6 +157,10 @@ bool VCLabel::saveXML(QXmlStreamWriter *doc) const
 
     /* Appearance */
     saveXMLAppearance(doc);
+
+    /* Selah: a note behind a key */
+    if (m_keyText.isEmpty() == false)
+        doc->writeTextElement(QStringLiteral("KeyText"), m_keyText);
 
     /* End the <Label> tag */
     doc->writeEndElement();

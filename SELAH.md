@@ -201,6 +201,44 @@ The map lives in the show file, as plugin parameters of the universe's OSC outpu
   If it is newer than the show, the normal start offers to use it; the saved show is
   copied first ("... before recovery.qxw"). A console-only start asks nothing.
 
+## The service screen
+
+A console-only start (`-k`, the "Selah Console" icon) of a show in which pages
+carry a PIN is the service screen: the screen for the people who run a service.
+
+- Pages with a PIN are the keeper's pages. Their tabs are hidden; a **lock key**
+  at the right of the tab row asks for the PIN on a number pad and brings them up.
+  One PIN opens every page that carries it. The lock key locks again with one
+  touch, and the console locks itself after fifteen minutes without a touch.
+  Three wrong tries close the pad. The PIN guards against a slip of the finger;
+  it is not a safe.
+- Setup, for the keeper: **Actions > Service screen**. Choose the pages that stay
+  open and type a PIN of four digits. The PINs are written into the show file at
+  once and nothing else is (a copy goes to "Selah copies", "... before PIN.qxw").
+  "Take the lock off" removes them again.
+- The page PIN dialog of QLC+ uses the same number pad. Four digits are enough,
+  no OK is needed, and a keyboard still works.
+- Fit to the screen: a console-only start scales the part of a page that is in
+  use to the window (up to double), so a page laid out for a smaller screen fills
+  a larger one. The zoom keys are shown in the keeper's start only.
+- Keys of dialogs are sized for a finger everywhere.
+- A cue list can be given a service look. These are elements of the `CueList`
+  in the show file (a show update can add them):
+  - `<Cards>1</Cards>`: two cards above the list, **Now** (the cue on stage) and
+    **Next** (the cue GO brings, also after a cue was touched to skip to it),
+    with the cue's number, name and note.
+  - `<Swatch Name="Key" Kind="Level">0,1,2</Swatch>` (any number of them): a
+    swatch on each card, read from the cue itself for the fixtures with these
+    ids. `Level` shows how bright, `Colour` shows the colour and how bright.
+    A cue that does not hold these fixtures shows a dash.
+  - `<FitRows>1</FitRows>`: the rows are sized so that every cue is on screen at
+    once (within limits; a very long list scrolls as before).
+  - `<HoldToStop>1</HoldToStop>`: the stop key has to be held for a second. A
+    short touch says so and does nothing. The keyboard key for stop is unchanged.
+- A label can sit behind a key: `<KeyText>Help</KeyText>` in a `Label` draws a
+  key with that text, and the label's caption opens in a dialog when it is
+  touched. Line breaks in the caption are kept.
+
 ## Show updates and the "new build" notice
 
 - Show updates: a change to a show can travel as a small script instead of a whole

@@ -1,231 +1,228 @@
 {
-  "name": "page PIN: a wrong PIN, a cancelled PIN and edit mode do no harm",
-  "steps": [
-    {
-      "do": "waitText",
-      "text": "Virtual Console"
-    },
-    {
-      "do": "tap",
-      "text": "Virtual Console"
-    },
-    {
-      "do": "waitText",
-      "text": "1 Sunday"
-    },
-    {
-      "do": "setPin",
-      "page": 1,
-      "pin": "1234",
-      "note": "lock page 2"
-    },
-    {
-      "do": "tap",
-      "text": "2 Live"
-    },
-    {
-      "do": "waitText",
-      "text": "Page PIN"
-    },
-    {
-      "do": "tap",
-      "text": "OK",
-      "note": "no PIN typed"
-    },
-    {
-      "do": "waitText",
-      "text": "Invalid PIN entered"
-    },
-    {
-      "do": "tap",
-      "text": "OK"
-    },
-    {
-      "do": "waitText",
-      "text": "Invalid PIN entered",
-      "absent": true
-    },
-    {
-      "do": "expectPage",
-      "index": 0,
-      "note": "a wrong PIN leaves you on the page you were on"
-    },
-    {
-      "do": "expectText",
-      "text": "WALL SAFE",
-      "note": "and that page is still drawn"
-    },
-    {
-      "do": "tap",
-      "object": "zoomInKey",
-      "note": "this used to crash after a wrong PIN"
-    },
-    {
-      "do": "tap",
-      "object": "zoomOutKey"
-    },
-    {
-      "do": "expectPage",
-      "index": 0
-    },
-    {
-      "do": "tap",
-      "text": "2 Live"
-    },
-    {
-      "do": "waitText",
-      "text": "Page PIN"
-    },
-    {
-      "do": "tap",
-      "text": "Cancel"
-    },
-    {
-      "do": "waitText",
-      "text": "Page PIN",
-      "absent": true
-    },
-    {
-      "do": "expectPage",
-      "index": 0
-    },
-    {
-      "do": "tap",
-      "text": "2 Live",
-      "note": "the tab answers again after a cancel"
-    },
-    {
-      "do": "waitText",
-      "text": "Page PIN"
-    },
-    {
-      "do": "type",
-      "text": "1234"
-    },
-    {
-      "do": "tap",
-      "text": "OK"
-    },
-    {
-      "do": "waitText",
-      "text": "Page PIN",
-      "absent": true
-    },
-    {
-      "do": "expectPage",
-      "index": 1,
-      "note": "the right PIN opens the page"
-    },
-    {
-      "do": "expectText",
-      "text": "Magenta"
-    },
-    {
-      "do": "tap",
-      "text": "1 Sunday"
-    },
-    {
-      "do": "expectPage",
-      "index": 0
-    },
-    {
-      "do": "editMode",
-      "value": true
-    },
-    {
-      "do": "tap",
-      "text": "2 Live"
-    },
-    {
-      "do": "waitText",
-      "text": "Page PIN"
-    },
-    {
-      "do": "tap",
-      "text": "OK",
-      "note": "edit mode on, no PIN typed: this used to crash"
-    },
-    {
-      "do": "waitText",
-      "text": "Invalid PIN entered"
-    },
-    {
-      "do": "tap",
-      "text": "OK"
-    },
-    {
-      "do": "waitText",
-      "text": "Invalid PIN entered",
-      "absent": true
-    },
-    {
-      "do": "expectPage",
-      "index": 0
-    },
-    {
-      "do": "editMode",
-      "value": false
-    },
-    {
-      "do": "tap",
-      "text": "2 Live",
-      "button": "right",
-      "note": "a locked page does not open in its own window"
-    },
-    {
-      "do": "wait",
-      "ms": 600
-    },
-    {
-      "do": "expectWindows",
-      "count": 1
-    },
-    {
-      "do": "expectText",
-      "text": "2 Live"
-    },
-    {
-      "do": "tap",
-      "text": "3 Programming"
-    },
-    {
-      "do": "expectText",
-      "text": "Third page of the test show"
-    },
-    {
-      "do": "tap",
-      "text": "3 Programming",
-      "button": "right",
-      "note": "an open page still can"
-    },
-    {
-      "do": "wait",
-      "ms": 1200
-    },
-    {
-      "do": "expectWindows",
-      "count": 2
-    },
-    {
-      "do": "closeWindows"
-    },
-    {
-      "do": "wait",
-      "ms": 1200
-    },
-    {
-      "do": "expectWindows",
-      "count": 1
-    },
-    {
-      "do": "expectText",
-      "text": "3 Programming",
-      "note": "its tab is back"
-    },
-    {
-      "do": "expectText",
-      "text": "Third page of the test show",
-      "note": "and the page is drawn again in the main window"
-    }
-  ]
+ "name": "page PIN: a wrong PIN, a cancelled PIN and edit mode do no harm",
+ "steps": [
+  {
+   "do": "waitText",
+   "text": "Virtual Console"
+  },
+  {
+   "do": "tap",
+   "text": "Virtual Console"
+  },
+  {
+   "do": "waitText",
+   "text": "1 Sunday"
+  },
+  {
+   "do": "setPin",
+   "page": 1,
+   "pin": "1234",
+   "note": "lock page 2"
+  },
+  {
+   "do": "tap",
+   "text": "2 Live"
+  },
+  {
+   "do": "waitText",
+   "text": "Page PIN"
+  },
+  {
+   "do": "tap",
+   "text": "OK",
+   "note": "no PIN typed"
+  },
+  {
+   "do": "waitText",
+   "text": "Invalid PIN entered"
+  },
+  {
+   "do": "tap",
+   "text": "OK"
+  },
+  {
+   "do": "waitText",
+   "text": "Invalid PIN entered",
+   "absent": true
+  },
+  {
+   "do": "expectPage",
+   "index": 0,
+   "note": "a wrong PIN leaves you on the page you were on"
+  },
+  {
+   "do": "expectText",
+   "text": "WALL SAFE",
+   "note": "and that page is still drawn"
+  },
+  {
+   "do": "tap",
+   "object": "zoomInKey",
+   "note": "this used to crash after a wrong PIN"
+  },
+  {
+   "do": "tap",
+   "object": "zoomOutKey"
+  },
+  {
+   "do": "expectPage",
+   "index": 0
+  },
+  {
+   "do": "tap",
+   "text": "2 Live"
+  },
+  {
+   "do": "waitText",
+   "text": "Page PIN"
+  },
+  {
+   "do": "tap",
+   "text": "Cancel"
+  },
+  {
+   "do": "waitText",
+   "text": "Page PIN",
+   "absent": true
+  },
+  {
+   "do": "expectPage",
+   "index": 0
+  },
+  {
+   "do": "tap",
+   "text": "2 Live",
+   "note": "the tab answers again after a cancel"
+  },
+  {
+   "do": "waitText",
+   "text": "Page PIN"
+  },
+  {
+   "do": "type",
+   "text": "1234",
+   "note": "four digits are enough: the pad closes by itself"
+  },
+  {
+   "do": "waitText",
+   "text": "Page PIN",
+   "absent": true
+  },
+  {
+   "do": "expectPage",
+   "index": 1,
+   "note": "the right PIN opens the page"
+  },
+  {
+   "do": "expectText",
+   "text": "Magenta"
+  },
+  {
+   "do": "tap",
+   "text": "1 Sunday"
+  },
+  {
+   "do": "expectPage",
+   "index": 0
+  },
+  {
+   "do": "editMode",
+   "value": true
+  },
+  {
+   "do": "tap",
+   "text": "2 Live"
+  },
+  {
+   "do": "waitText",
+   "text": "Page PIN"
+  },
+  {
+   "do": "tap",
+   "text": "OK",
+   "note": "edit mode on, no PIN typed: this used to crash"
+  },
+  {
+   "do": "waitText",
+   "text": "Invalid PIN entered"
+  },
+  {
+   "do": "tap",
+   "text": "OK"
+  },
+  {
+   "do": "waitText",
+   "text": "Invalid PIN entered",
+   "absent": true
+  },
+  {
+   "do": "expectPage",
+   "index": 0
+  },
+  {
+   "do": "editMode",
+   "value": false
+  },
+  {
+   "do": "tap",
+   "text": "2 Live",
+   "button": "right",
+   "note": "a locked page does not open in its own window"
+  },
+  {
+   "do": "wait",
+   "ms": 600
+  },
+  {
+   "do": "expectWindows",
+   "count": 1
+  },
+  {
+   "do": "expectText",
+   "text": "2 Live"
+  },
+  {
+   "do": "tap",
+   "text": "3 Programming"
+  },
+  {
+   "do": "expectText",
+   "text": "Third page of the test show"
+  },
+  {
+   "do": "tap",
+   "text": "3 Programming",
+   "button": "right",
+   "note": "an open page still can"
+  },
+  {
+   "do": "wait",
+   "ms": 1200
+  },
+  {
+   "do": "expectWindows",
+   "count": 2
+  },
+  {
+   "do": "closeWindows"
+  },
+  {
+   "do": "wait",
+   "ms": 1200
+  },
+  {
+   "do": "expectWindows",
+   "count": 1
+  },
+  {
+   "do": "expectText",
+   "text": "3 Programming",
+   "note": "its tab is back"
+  },
+  {
+   "do": "expectText",
+   "text": "Third page of the test show",
+   "note": "and the page is drawn again in the main window"
+  }
+ ]
 }

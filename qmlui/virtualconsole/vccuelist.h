@@ -42,6 +42,10 @@
 #define KXMLQLCVCCueListColumnsWidths       QStringLiteral("ColumnsWidths")
 #define KXMLQLCVCCueListTapAction           QStringLiteral("TapAction")
 #define KXMLQLCVCCueListRecord              QStringLiteral("Record")
+#define KXMLQLCVCCueListCards               QStringLiteral("Cards")
+#define KXMLQLCVCCueListFitRows             QStringLiteral("FitRows")
+#define KXMLQLCVCCueListHoldToStop          QStringLiteral("HoldToStop")
+#define KXMLQLCVCCueListSwatch              QStringLiteral("Swatch")
 
 class ListModel;
 class Scene;
@@ -70,6 +74,10 @@ class VCCueList : public VCWidget
     Q_PROPERTY(int armedIndex READ armedIndex WRITE setArmedIndex NOTIFY armedIndexChanged)
     Q_PROPERTY(int goIndex READ goIndex NOTIFY goIndexChanged)
     Q_PROPERTY(bool recordEnabled READ recordEnabled WRITE setRecordEnabled NOTIFY recordEnabledChanged)
+    Q_PROPERTY(bool showCards READ showCards WRITE setShowCards NOTIFY serviceLookChanged)
+    Q_PROPERTY(bool fitRows READ fitRows WRITE setFitRows NOTIFY serviceLookChanged)
+    Q_PROPERTY(bool holdToStop READ holdToStop WRITE setHoldToStop NOTIFY serviceLookChanged)
+    Q_PROPERTY(int stepsCount READ stepsCount NOTIFY stepsListChanged)
 
     /*********************************************************************
      * Initialization
@@ -383,6 +391,46 @@ public:
 public slots:
     /** The cues of $chaserId changed behind this list's back: draw them again */
     void slotCuesChanged(quint32 chaserId);
+
+    /*********************************************************************
+     * Selah: the service look of a cue list
+     *********************************************************************/
+public:
+    /** A "Now" and a "Next" card above the list, each with the cue's name, its note
+     *  and a few swatches read from the cue itself */
+    bool showCards() const;
+    void setShowCards(bool enable);
+
+    /** Size the rows so that every cue is on screen at once */
+    bool fitRows() const;
+    void setFitRows(bool enable);
+
+    /** The stop key has to be held for a second */
+    bool holdToStop() const;
+    void setHoldToStop(bool enable);
+
+    int stepsCount() const;
+
+    /** What a card shows for the cue at $index: number, name, note and swatches
+     *  (a list of maps with name, kind "Level" or "Colour", level 0-100 or -1, colour, known) */
+    Q_INVOKABLE QVariantMap stepCard(int index) const;
+
+    /** A swatch on the cards: the level or the colour that a set of fixtures has in a cue */
+    struct Swatch
+    {
+        QString name;
+        QString kind;
+        QList<quint32> fixtures;
+    };
+
+signals:
+    void serviceLookChanged();
+
+private:
+    bool m_showCards = false;
+    bool m_fitRows = false;
+    bool m_holdToStop = false;
+    QList<Swatch> m_swatches;
 
 signals:
     void recordEnabledChanged();

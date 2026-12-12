@@ -53,6 +53,11 @@ Column
     /* Selah: row size and the colours of the running step can be set by the
        Virtual Console cue list, which is used by touch */
     property real rowHeight: UISettings.listItemHeight
+    /* Selah: for a list that sizes its rows to show every cue at once */
+    readonly property real headerHeight: chListHeader.height
+    /* below the last row the list keeps an empty strip (a place to drop a step in the editor) */
+    property bool showFooter: true
+    readonly property real footerHeight: showFooter ? UISettings.listItemHeight : 0
     property real stepFontSize: UISettings.textSizeDefault * 0.75
     property color liveColor: UISettings.highlight
     property color liveMarkerColor: "transparent"
@@ -649,18 +654,26 @@ Column
                 } // MouseArea
             } // Item
 
-        footer: Item
-        {
-            width: cStepsList.width
-            height: UISettings.listItemHeight
+        // Selah: a list that only plays (a console cue list showing every cue at once) has no use for the strip
+        footer: widgetRoot.showFooter ? footerStrip : null
 
-            // bottom line drag highlight for dropping after last step
-            Rectangle
+        Component
+        {
+            id: footerStrip
+
+            Item
             {
-                visible: cStepsList.dragInsertIndex === cStepsList.count
-                width: parent.width
-                height: 2
-                color: UISettings.selection
+                width: cStepsList.width
+                height: UISettings.listItemHeight
+
+                // bottom line drag highlight for dropping after last step
+                Rectangle
+                {
+                    visible: cStepsList.dragInsertIndex === cStepsList.count
+                    width: parent.width
+                    height: 2
+                    color: UISettings.selection
+                }
             }
         }
 

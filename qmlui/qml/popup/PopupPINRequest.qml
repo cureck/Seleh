@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): a number pad instead of a text field.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -26,55 +28,45 @@ import "."
 CustomPopupDialog
 {
     id: pinRequestDialog
-    width: mainView.width / 3
+    // Selah: wide enough for the number pad
+    width: Math.max(mainView.width / 3, pinPad.implicitWidth + UISettings.iconSizeDefault * 2)
 
     property string currentPIN: ""
     property alias sessionValidate: validateCheck.checked
-    property alias pinField: currentPinEdit
+    property alias pinField: pinPad
 
     onOpened:
     {
-        // Selah: forget the PIN typed last time as well as clearing the field,
-        // or OK on an empty field would send the earlier (right) PIN again
+        // Selah: forget the PIN typed last time, or OK on an empty pad
+        // would send the earlier (right) PIN again
         currentPIN = ""
-        pinField.text = ""
-        pinField.selectAndFocus()
+        pinPad.clear()
+        pinPad.forceActiveFocus()
     }
 
     contentItem:
-        GridLayout
+        ColumnLayout
         {
-            id: pinGrid
-            width: parent.width
-            height: UISettings.iconSizeDefault * rows
-            columns: 2
-            rows: 2
-            rowSpacing: 5
-            columnSpacing: 5
+            spacing: UISettings.iconSizeDefault * 0.3
 
-            // Row 1
             RobotoText
             {
+                Layout.alignment: Qt.AlignHCenter
                 label: qsTr("Page PIN")
             }
 
-            CustomTextEdit
+            // Selah: a number pad for a console without a keyboard (a keyboard still works)
+            SelahKeypad
             {
-                id: currentPinEdit
-                Layout.fillWidth: true
-                echoMode: TextInput.Password
-                inputMethodHints: Qt.ImhFormattedNumbersOnly // accept 0-9 digits only
-                maximumLength: 4
-
-                onTextEdited: pinRequestDialog.currentPIN = currentPinEdit.text
-                onAccepted: pinRequestDialog.accept()
+                id: pinPad
+                Layout.alignment: Qt.AlignHCenter
+                onValueChanged: pinRequestDialog.currentPIN = value
+                onCompleted: pinRequestDialog.accept()
             }
 
-            // Row 2
             Row
             {
-                Layout.columnSpan: 2
-                Layout.fillWidth: true
+                Layout.alignment: Qt.AlignHCenter
                 spacing: 5
 
                 CustomCheckBox
@@ -89,4 +81,3 @@ CustomPopupDialog
             }
         }
 }
-

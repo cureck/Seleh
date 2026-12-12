@@ -1,0 +1,439 @@
+{
+ "name": "service screen: cards for now and next, every cue on screen, hold to stop, help behind a key, the lock and its number pad",
+ "settle": 300,
+ "steps": [
+  {
+   "do": "waitText",
+   "text": "1 Sunday"
+  },
+  {
+   "do": "expectText",
+   "text": "2 Live",
+   "note": "no page carries a PIN yet: every tab shows and there is no lock key"
+  },
+  {
+   "do": "expectObject",
+   "object": "lockKey",
+   "absent": true
+  },
+  {
+   "do": "expectObject",
+   "object": "zoomInKey",
+   "absent": true,
+   "note": "the zoom keys are the keeper's"
+  },
+  {
+   "do": "setPin",
+   "page": 1,
+   "pin": "2468"
+  },
+  {
+   "do": "setPin",
+   "page": 2,
+   "pin": "2468"
+  },
+  {
+   "do": "setPin",
+   "page": 3,
+   "pin": "2468"
+  },
+  {
+   "do": "setPin",
+   "page": 4,
+   "pin": "2468"
+  },
+  {
+   "do": "expectText",
+   "text": "Locked",
+   "note": "pages 2 to 5 carry a PIN now: this is the service screen"
+  },
+  {
+   "do": "expectText",
+   "text": "1 Sunday"
+  },
+  {
+   "do": "expectText",
+   "text": "2 Live",
+   "absent": true
+  },
+  {
+   "do": "expectText",
+   "text": "3 Programming",
+   "absent": true
+  },
+  {
+   "do": "expectText",
+   "text": "5 Wall",
+   "absent": true
+  },
+  {
+   "do": "note",
+   "note": "the cards: what is on stage now, and what GO brings"
+  },
+  {
+   "do": "expectText",
+   "text": "No cue is running"
+  },
+  {
+   "do": "expectText",
+   "text": "1  0.10 Prayer"
+  },
+  {
+   "do": "expectText",
+   "text": "Pars 35%",
+   "note": "a swatch read from the cue itself"
+  },
+  {
+   "do": "expectText",
+   "text": "15",
+   "note": "all fifteen cues are on screen at once"
+  },
+  {
+   "do": "expectText",
+   "text": "11.00 Post-service"
+  },
+  {
+   "do": "tap",
+   "object": "cueGoKey"
+  },
+  {
+   "do": "expectFunction",
+   "id": 215,
+   "running": true
+  },
+  {
+   "do": "expectText",
+   "text": "1  0.10 Prayer"
+  },
+  {
+   "do": "expectText",
+   "text": "2  0.11 Pre-service"
+  },
+  {
+   "do": "note",
+   "note": "a service that jumps about: cues 1 to 4, skip to 8, back to 5"
+  },
+  {
+   "do": "tap",
+   "object": "cueGoKey"
+  },
+  {
+   "do": "tap",
+   "object": "cueGoKey"
+  },
+  {
+   "do": "tap",
+   "object": "cueGoKey"
+  },
+  {
+   "do": "expectText",
+   "text": "4  1.00 Song 1"
+  },
+  {
+   "do": "expectText",
+   "text": "5  2.00 Song 2"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 0,
+   "channel": 2,
+   "value": 255,
+   "timeout": 6000
+  },
+  {
+   "do": "tap",
+   "text": "5.00 Transition",
+   "note": "touch the cue you want..."
+  },
+  {
+   "do": "expectText",
+   "text": "8  5.00 Transition",
+   "note": "...the Next card shows it..."
+  },
+  {
+   "do": "expectText",
+   "text": "4  1.00 Song 1",
+   "note": "...and the stage has not changed yet"
+  },
+  {
+   "do": "tap",
+   "object": "cueGoKey"
+  },
+  {
+   "do": "expectText",
+   "text": "9  6.00 Announcements"
+  },
+  {
+   "do": "tap",
+   "text": "2.00 Song 2"
+  },
+  {
+   "do": "expectText",
+   "text": "5  2.00 Song 2"
+  },
+  {
+   "do": "tap",
+   "object": "cueGoKey"
+  },
+  {
+   "do": "expectText",
+   "text": "6  3.00 Song 3"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 0,
+   "channel": 0,
+   "value": 150,
+   "timeout": 6000,
+   "note": "cue 5 is on stage"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 0,
+   "channel": 2,
+   "value": 220,
+   "timeout": 6000
+  },
+  {
+   "do": "note",
+   "note": "the stop key has to be held"
+  },
+  {
+   "do": "tap",
+   "object": "cueStopHold"
+  },
+  {
+   "do": "expectText",
+   "text": "Hold the stop key for a second to stop the cue list"
+  },
+  {
+   "do": "expectFunction",
+   "id": 215,
+   "running": true,
+   "note": "a short touch does not stop the service"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 0,
+   "channel": 0,
+   "value": 150
+  },
+  {
+   "do": "tap",
+   "object": "cueStopHold",
+   "hold": 1400
+  },
+  {
+   "do": "expectFunction",
+   "id": 215,
+   "running": false
+  },
+  {
+   "do": "expectText",
+   "text": "No cue is running"
+  },
+  {
+   "do": "note",
+   "note": "the help text sits behind a key"
+  },
+  {
+   "do": "expectText",
+   "text": "GO brings the next cue",
+   "contains": true,
+   "absent": true
+  },
+  {
+   "do": "tap",
+   "text": "Help"
+  },
+  {
+   "do": "waitText",
+   "text": "GO brings the next cue",
+   "contains": true
+  },
+  {
+   "do": "tap",
+   "text": "OK"
+  },
+  {
+   "do": "waitText",
+   "text": "GO brings the next cue",
+   "contains": true,
+   "absent": true
+  },
+  {
+   "do": "note",
+   "note": "the lock key and the number pad"
+  },
+  {
+   "do": "tap",
+   "object": "lockKey"
+  },
+  {
+   "do": "waitText",
+   "text": "PIN for the other pages"
+  },
+  {
+   "do": "tap",
+   "object": "keypad1"
+  },
+  {
+   "do": "tap",
+   "object": "keypad1"
+  },
+  {
+   "do": "tap",
+   "object": "keypad1"
+  },
+  {
+   "do": "tap",
+   "object": "keypad1"
+  },
+  {
+   "do": "expectText",
+   "text": "That is not the PIN"
+  },
+  {
+   "do": "expectText",
+   "text": "2 Live",
+   "absent": true
+  },
+  {
+   "do": "tap",
+   "object": "keypad2"
+  },
+  {
+   "do": "tap",
+   "object": "keypad4"
+  },
+  {
+   "do": "tap",
+   "object": "keypad6"
+  },
+  {
+   "do": "tap",
+   "object": "keypad9"
+  },
+  {
+   "do": "expectText",
+   "text": "PIN for the other pages",
+   "note": "two wrong tries: the pad is still there"
+  },
+  {
+   "do": "tap",
+   "object": "keypad9"
+  },
+  {
+   "do": "tap",
+   "object": "keypad9"
+  },
+  {
+   "do": "tap",
+   "object": "keypad9"
+  },
+  {
+   "do": "tap",
+   "object": "keypad9"
+  },
+  {
+   "do": "waitText",
+   "text": "PIN for the other pages",
+   "absent": true,
+   "note": "three wrong tries close the pad"
+  },
+  {
+   "do": "expectText",
+   "text": "Locked"
+  },
+  {
+   "do": "tap",
+   "object": "lockKey"
+  },
+  {
+   "do": "waitText",
+   "text": "PIN for the other pages"
+  },
+  {
+   "do": "tap",
+   "object": "keypad2"
+  },
+  {
+   "do": "tap",
+   "object": "keypad5"
+  },
+  {
+   "do": "tap",
+   "object": "keypadBack",
+   "note": "a slip, taken back"
+  },
+  {
+   "do": "tap",
+   "object": "keypad4"
+  },
+  {
+   "do": "tap",
+   "object": "keypad6"
+  },
+  {
+   "do": "tap",
+   "object": "keypad8"
+  },
+  {
+   "do": "waitText",
+   "text": "PIN for the other pages",
+   "absent": true
+  },
+  {
+   "do": "expectText",
+   "text": "2 Live",
+   "note": "one PIN opens every page that carries it"
+  },
+  {
+   "do": "expectText",
+   "text": "5 Wall"
+  },
+  {
+   "do": "expectText",
+   "text": "Lock"
+  },
+  {
+   "do": "tap",
+   "text": "3 Programming"
+  },
+  {
+   "do": "expectPage",
+   "index": 2
+  },
+  {
+   "do": "expectText",
+   "text": "Page PIN",
+   "absent": true
+  },
+  {
+   "do": "expectText",
+   "text": "Third page of the test show"
+  },
+  {
+   "do": "tap",
+   "object": "lockKey",
+   "note": "one touch locks again, and goes back to the open page"
+  },
+  {
+   "do": "expectText",
+   "text": "Locked"
+  },
+  {
+   "do": "expectText",
+   "text": "3 Programming",
+   "absent": true
+  },
+  {
+   "do": "expectPage",
+   "index": 0
+  },
+  {
+   "do": "expectText",
+   "text": "WALL SAFE"
+  }
+ ]
+}

@@ -525,6 +525,8 @@ void SafetyNet::noteTouch(VCWidget *widget, const QString &what)
     if (m_restoring || m_vc->loadStatus() == VirtualConsole::Loading)
         return;
 
+    emit touched();
+
     /* touches that follow each other closely are one step (a fader on its way, a double tap) */
     if (m_sinceTouch.isValid() && m_sinceTouch.elapsed() < KTouchGroupMs)
     {
@@ -1012,4 +1014,70 @@ void SafetyNet::useRecovered()
 
     /* opening the show tears the screens down: let the touch that asked for this finish first */
     QTimer::singleShot(0, this, [this, showFile]() { m_app->loadWorkspace(showFile); });
+}
+
+/*********************************************************************
+ * The keeper's setup of the service screen
+ *********************************************************************/
+
+QString SafetyNet::applyServicePages(QVariantList openPages, QString PIN)
+{
+    const bool wasModified = m_doc->isModified();
+
+    QString problem = m_vc->setServicePages(openPages, PIN);
+    if (problem.isEmpty() == false)
+        return problem;
+
+    /* into the show file at once, and only the PINs */
+    const QString showFile = m_app->fileName();
+    if (showFile.isEmpty() || showFile.endsWith(".gz") || QFile::exists(showFile) == false)
+        return tr("The PINs are set. This show has no file yet: save it from the Actions menu to keep them.");
+
+    QFile file(showFile);
+    if (file.open(QIODevice::ReadOnly) == false)
+        return tr("The PINs are set, but the show file cannot be read. Save the show from the Actions menu.");
+    const QByteArray before = file.readAll();
+    file.close();
+
+    QString error, dtdName;
+    XmlNodePtr root = ShowUpdates::readXml(before, error, &dtdName);
+    QList<XmlNode *> pages;
+    if (root.isNull() == false)
+        pages = ShowUpdates::select(root, "VirtualConsole/Frame", error);
+    if (root.isNull() || pages.count() != m_vc->pagesCount())
+        return tr("The PINs are set, but the pages in the show file are not the ones on screen. Save the show from the Actions menu.");
+
+    for (int i = 0; i < pages.count(); i++)
+    {
+        XmlNode *page = pages.at(i);
+        for (int c = page->children.count() - 1; c >= 0; c--)
+        {
+            if (page->children.at(c)->name == "PIN")
+                page->children.removeAt(c);
+        }
+        int pin = m_vc->page(i)->PIN();
+        if (pin != 0)
+        {
+            XmlNodePtr node(new XmlNode);
+            node->name = "PIN";
+            node->text = VCFrame::encryptedPIN(pin);
+            node->parent = page;
+            page->children.append(node);
+        }
+    }
+
+    const QByteArray after = ShowUpdates::writeXml(root, dtdName);
+    QDir().mkpath(copiesFolder());
+    QString copyName = QString("%1 %2 before PIN.qxw").arg(QFileInfo(showFile).completeBaseName(),
+                                                           QDateTime::currentDateTime().toString("yyyy-MM-dd HHmmss"));
+    QFile::copy(showFile, QDir(copiesFolder()).filePath(copyName));
+
+    QSaveFile out(showFile);
+    if (out.open(QIODevice::WriteOnly) == false || out.write(after) != after.size() || out.commit() == false)
+        return tr("The PINs are set, but the show file could not be written. Save the show from the Actions menu.");
+
+    if (wasModified == false)
+        m_doc->resetModified();
+
+    return QString();
 }
