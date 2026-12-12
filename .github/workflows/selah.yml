@@ -65,8 +65,12 @@ jobs:
             -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
 
       - name: Build
-        # the application only: the tests need no plugin
-        run: cmake --build build --target qlcplus5
+        # the application (the self-tests need no plugin) and the unit tests of the
+        # console widgets, which the macOS job builds as part of its plain "make"
+        run: cmake --build build --target qlcplus5 qmlui/test/all
+
+      - name: Unit tests
+        run: selah-tests/run-unit.sh "$PWD/build"
 
       - name: Install the resources
         # fixture definitions and the like are looked up where they are installed

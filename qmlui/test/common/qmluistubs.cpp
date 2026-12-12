@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for Selah (2026): stubs for what the safety net asks of the application.
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -158,4 +160,23 @@ const QMetaObject App::staticMetaObject = QQuickView::staticMetaObject;
 qreal App::pixelDensity() const
 {
     return 0;
+}
+
+/* Selah: the safety net and the show updates ask the application for the show file.
+ * The test units have no show file and no application to reopen one */
+
+QString App::fileName() const
+{
+    return QString();
+}
+
+int App::accessMask() const
+{
+    return 0;
+}
+
+bool App::loadWorkspace(const QString &fileName)
+{
+    Q_UNUSED(fileName)
+    return false;
 }

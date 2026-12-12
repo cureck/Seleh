@@ -53,7 +53,7 @@ void VCWidget_Test::initial()
     QCOMPARE(w.foregroundColor(), QColor(Qt::white));
     QCOMPARE(w.hasCustomForegroundColor(), false);
     QCOMPARE(w.hasCustomFont(), false);
-    QCOMPARE(w.font().family(), QString("Roboto Condensed"));
+    QCOMPARE(w.font().family(), QString("Selah Sans"));
     QCOMPARE(w.page(), 0);
     QCOMPARE(w.intensity(), qreal(1.0));
     QCOMPARE(w.isEditing(), false);
@@ -216,7 +216,7 @@ void VCWidget_Test::properties()
     /* setupLookAndFeel sets the default font size and the page */
     w.setupLookAndFeel(10, 4);
     QCOMPARE(w.page(), 4);
-    QCOMPARE(w.font().pixelSize(), 27);
+    QCOMPARE(w.font().pixelSize(), 32);
 }
 
 void VCWidget_Test::colors()
@@ -290,7 +290,7 @@ void VCWidget_Test::font()
     QCOMPARE(spy.count(), 1);
 
     w.resetFont();
-    QCOMPARE(w.font().family(), QString("Roboto Condensed"));
+    QCOMPARE(w.font().family(), QString("Selah Sans"));
     QCOMPARE(w.font().pixelSize(), 16);
     QCOMPARE(w.hasCustomFont(), false);
     QCOMPARE(spy.count(), 2);

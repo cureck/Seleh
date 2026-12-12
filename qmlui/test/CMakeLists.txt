@@ -15,6 +15,10 @@ add_library(qmluitestlib STATIC
     ${QMLUI_DIR}/functioneditor.cpp ${QMLUI_DIR}/functioneditor.h
     ${QMLUI_DIR}/listmodel.cpp ${QMLUI_DIR}/listmodel.h
     ${QMLUI_DIR}/previewcontext.cpp ${QMLUI_DIR}/previewcontext.h
+    # Selah: the console widgets report touches and stores to the safety net,
+    # which reads and writes the show file through the show-update tree
+    ${QMLUI_DIR}/safetynet.cpp ${QMLUI_DIR}/safetynet.h
+    ${QMLUI_DIR}/showupdates.cpp ${QMLUI_DIR}/showupdates.h
     ${QMLUI_DIR}/treemodel.cpp ${QMLUI_DIR}/treemodel.h
     ${QMLUI_DIR}/treemodelitem.cpp ${QMLUI_DIR}/treemodelitem.h
     ${QMLUI_DIR}/virtualconsole/vcanimation.cpp ${QMLUI_DIR}/virtualconsole/vcanimation.h

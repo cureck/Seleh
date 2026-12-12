@@ -68,7 +68,7 @@ void VCButton_Test::initial()
     QCOMPARE(btn.page(), 1);
     QCOMPARE(btn.backgroundColor(), QColor("#444"));
     QCOMPARE(btn.hasCustomBackgroundColor(), true);
-    QCOMPARE(btn.font().pixelSize(), 27);
+    QCOMPARE(btn.font().pixelSize(), 32);
 }
 
 void VCButton_Test::actionStrings()
