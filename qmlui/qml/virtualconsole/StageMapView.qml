@@ -34,6 +34,19 @@ Rectangle
     objectName: "stageMapView"
     color: UISettings.bgStrong
 
+    /* "Why is that light on?": a touch on a mark asks about it instead of picking it,
+       and the keys and the panel that change things are put away */
+    property bool askMode: false
+    signal asked(var answer)
+
+    function touched(id)
+    {
+        if (askMode)
+            asked(askConsole.whyLight(id))
+        else
+            stageMap.tapMark(id)
+    }
+
     /* the smallest mark a finger can pick with confidence */
     readonly property real markSize: Math.max(UISettings.iconSizeDefault * 1.35, 56)
     readonly property real gap: UISettings.iconSizeDefault * 0.25
@@ -69,7 +82,7 @@ Rectangle
         }
         if (hit.length === 1)
         {
-            stageMap.tapMark(hit[0].id)
+            mapRoot.touched(hit[0].id)
         }
         else if (hit.length > 1)
         {
@@ -85,6 +98,8 @@ Rectangle
     Flow
     {
         id: groupRow
+        visible: !mapRoot.askMode
+        height: visible ? implicitHeight : 0
         anchors.left: parent.left
         anchors.right: panel.left
         anchors.top: parent.top
@@ -131,7 +146,7 @@ Rectangle
     {
         id: planFrame
         anchors.left: parent.left
-        anchors.right: panel.left
+        anchors.right: mapRoot.askMode ? parent.right : panel.left
         anchors.top: groupRow.bottom
         anchors.bottom: parent.bottom
         anchors.margins: mapRoot.gap
@@ -265,6 +280,7 @@ Rectangle
     {
         id: panel
         objectName: "stageMapPanel"
+        visible: !mapRoot.askMode
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.bottom: parent.bottom
@@ -574,8 +590,8 @@ Rectangle
                         label: modelData.label
                         onClicked:
                         {
-                            stageMap.tapMark(modelData.id)
                             pickList.close()
+                            mapRoot.touched(modelData.id)
                         }
                     }
                 }

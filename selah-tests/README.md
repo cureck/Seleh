@@ -26,6 +26,8 @@ them another name than the show's. `UPDATES="a.json b.json"` puts show updates
 (from `updates/`) next to the show. `SELAH_BUILD_FEED=<file>` and
 `SELAH_BUILD_TIME=<seconds>` give Selah a list of published builds (from
 `feeds/`) and the age it should pretend to have.
+A `<show>.guides.json` beside the show travels with it, and `SELAH_PRACTICE_IDLE_MS=<ms>`
+shortens the ten minutes after which Practice ends by itself.
 A `<show>.stagemap.json` beside the show travels with it too (`NO_STAGEMAP=1`
 leaves it behind, `MAP_OPEN=1` marks it as open to everyone in the service screen).
 `AUTOSAVE=1` leaves an autosave copy next to the show, as a session that did not
@@ -54,6 +56,7 @@ Each step has a `do` and may have `note`, `after` (ms to wait afterwards) and
 | `page`, `setPin`, `editMode` | go to a console page, set a page PIN, switch edit mode |
 | `expectPage`, `expectText`, `expectObject`, `expectWindows`, `expectModified`, `expectFunction` | what the screen and the show should be like (`expectObject`: an item by `object` name is on screen, or `absent`) |
 | `expectChannel`, `expectFixture` | a value on the signal: `universe` + `address`, or `fixture` + `channel`; `value` (with `tol`) or `min`/`max`; `timeout` for fades; `from` counts the value from a remembered picture |
+| `expectHeld` | Practice: how many outputs of the show are held, `count` or at least `min` |
 | `remember`, `expectSame` | take a picture of every channel of every universe under `name`, and later require the signal to be back to it; `only: "position,level"` compares just those kinds of channel (`position`, `level`, `colour`, `other`) |
 | `expectFile` | a file next to the show (or in `folder` there): `name` (wildcards), `contains`, `lacks`, `absent`, `count`; with several matches the newest is read |
 | `rememberFile`, `expectFileSame` | keep a file next to the show byte for byte, and later require it to be unchanged |

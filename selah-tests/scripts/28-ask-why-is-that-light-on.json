@@ -1,0 +1,250 @@
+{
+ "name": "ask the console: why a light is on, traced to the key, the cue or the stage map that holds it",
+ "settle": 300,
+ "steps": [
+  {
+   "do": "waitText",
+   "text": "Virtual Console"
+  },
+  {
+   "do": "tap",
+   "text": "Virtual Console"
+  },
+  {
+   "do": "waitText",
+   "text": "1 Sunday"
+  },
+  {
+   "do": "tap",
+   "caption": "Altar wash"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 0,
+   "channel": 1,
+   "value": 255
+  },
+  {
+   "do": "tap",
+   "object": "askKey"
+  },
+  {
+   "do": "waitText",
+   "text": "Ask the console"
+  },
+  {
+   "do": "tap",
+   "object": "askEntry_why"
+  },
+  {
+   "do": "waitText",
+   "text": "Ask the console",
+   "absent": true
+  },
+  {
+   "do": "waitText",
+   "text": "Back wall"
+  },
+  {
+   "do": "tap",
+   "object": "mapMark_par1"
+  },
+  {
+   "do": "waitText",
+   "text": "Par 1 is on, at 100%"
+  },
+  {
+   "do": "expectText",
+   "text": "The key \"Altar wash\" on page \"1 Sunday\" gives it 100%."
+  },
+  {
+   "do": "tap",
+   "object": "askAnswerOk"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 0,
+   "channel": 1,
+   "value": 255,
+   "note": "asking changes nothing"
+  },
+  {
+   "do": "tap",
+   "object": "mapMark_scan1"
+  },
+  {
+   "do": "waitText",
+   "text": "Scan 1 is off"
+  },
+  {
+   "do": "expectText",
+   "text": "No cue, key or fader gives it light right now."
+  },
+  {
+   "do": "tap",
+   "object": "askAnswerOk"
+  },
+  {
+   "do": "tap",
+   "object": "mapMark_scan3",
+   "note": "two marks under the finger: the same question as when picking"
+  },
+  {
+   "do": "waitText",
+   "text": "Which one?"
+  },
+  {
+   "do": "tap",
+   "text": "Scan 4"
+  },
+  {
+   "do": "waitText",
+   "text": "Scan 4 is off"
+  },
+  {
+   "do": "tap",
+   "object": "askAnswerOk"
+  },
+  {
+   "do": "tap",
+   "object": "askDoneKey"
+  },
+  {
+   "do": "waitText",
+   "text": "Back wall",
+   "absent": true
+  },
+  {
+   "do": "tap",
+   "caption": "Altar wash"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 0,
+   "channel": 1,
+   "value": 0
+  },
+  {
+   "do": "note",
+   "note": "a cue"
+  },
+  {
+   "do": "tap",
+   "object": "cueGoKey"
+  },
+  {
+   "do": "expectFunction",
+   "id": 200,
+   "running": true
+  },
+  {
+   "do": "wait",
+   "ms": 3500
+  },
+  {
+   "do": "tap",
+   "object": "askKey"
+  },
+  {
+   "do": "waitText",
+   "text": "Ask the console"
+  },
+  {
+   "do": "tap",
+   "object": "askEntry_why"
+  },
+  {
+   "do": "waitText",
+   "text": "Ask the console",
+   "absent": true
+  },
+  {
+   "do": "tap",
+   "object": "mapMark_par1"
+  },
+  {
+   "do": "waitText",
+   "text": "Cue 1 \"0.10 Prayer\" of the cue list \"Sunday service\"",
+   "contains": true
+  },
+  {
+   "do": "tap",
+   "object": "askAnswerOk"
+  },
+  {
+   "do": "tap",
+   "object": "askDoneKey"
+  },
+  {
+   "do": "note",
+   "note": "the stage map itself"
+  },
+  {
+   "do": "tap",
+   "object": "stageMapKey"
+  },
+  {
+   "do": "waitText",
+   "text": "Back wall"
+  },
+  {
+   "do": "tap",
+   "object": "mapMark_par2"
+  },
+  {
+   "do": "tap",
+   "object": "mapLevel50"
+  },
+  {
+   "do": "tap",
+   "object": "stageMapKey"
+  },
+  {
+   "do": "waitText",
+   "text": "Back wall",
+   "absent": true
+  },
+  {
+   "do": "tap",
+   "object": "askKey"
+  },
+  {
+   "do": "waitText",
+   "text": "Ask the console"
+  },
+  {
+   "do": "tap",
+   "object": "askEntry_why"
+  },
+  {
+   "do": "waitText",
+   "text": "Ask the console",
+   "absent": true
+  },
+  {
+   "do": "tap",
+   "object": "mapMark_par2"
+  },
+  {
+   "do": "waitText",
+   "text": "The stage map holds it (level 50%)",
+   "contains": true
+  },
+  {
+   "do": "tap",
+   "object": "askAnswerOk"
+  },
+  {
+   "do": "tap",
+   "object": "askDoneKey"
+  },
+  {
+   "do": "tap",
+   "object": "trayReleaseAll"
+  },
+  {
+   "do": "expectModified",
+   "value": false
+  }
+ ]
+}

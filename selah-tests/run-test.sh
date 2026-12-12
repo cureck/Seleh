@@ -27,6 +27,8 @@ RIG="${SHOW%.qxw}.rigcheck.json"
 # so does its stage map (NO_STAGEMAP=1 leaves it behind; MAP_OPEN=1 opens it to everyone in the service screen)
 MAP="${SHOW%.qxw}.stagemap.json"
 [ -z "${NO_STAGEMAP:-}" ] && [ -f "$MAP" ] && cp "$MAP" "$WORK/show.stagemap.json"
+GUIDES="${SHOW%.qxw}.guides.json"
+[ -f "$GUIDES" ] && cp "$GUIDES" "$WORK/show.guides.json"
 [ -n "${MAP_OPEN:-}" ] && [ -f "$WORK/show.stagemap.json" ] && sed -i 's/"open": false/"open": true/' "$WORK/show.stagemap.json"
 # show updates to put next to the show: UPDATES="a.json b.json" become show.update-1.json, show.update-2.json
 N=0

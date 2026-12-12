@@ -91,6 +91,11 @@ Rectangle
                                        (!serviceMode || stageMap.openToAll || consoleUnlocked)
     onMapAllowedChanged: if (!mapAllowed) mapOpen = false
 
+    /* Selah: ask the console. mapAsk shows the stage map only to ask about a light:
+       nothing can be changed on it then, so it is open to everyone */
+    property bool mapAsk: false
+    onMapOpenChanged: if (mapOpen) mapAsk = false
+
     Connections
     {
         target: virtualConsole
@@ -301,7 +306,7 @@ Rectangle
                             ButtonGroup.group: vcToolbarGroup
 
                             // Selah: a touch on a tab, also the one of the page in view, puts the stage map away
-                            onClicked: vcContainer.mapOpen = false
+                            onClicked: { vcContainer.mapOpen = false; vcContainer.mapAsk = false }
 
                             onCheckedChanged:
                             {
@@ -455,6 +460,38 @@ Rectangle
                     onToggled: virtualConsole.snapping = checked
                 }
 
+                // Selah: ask the console
+                Rectangle
+                {
+                    id: askKey
+                    objectName: "askKey"
+                    visible: !virtualConsole.editMode
+                    Layout.alignment: Qt.AlignVCenter
+                    Layout.rightMargin: 6
+                    Layout.preferredHeight: vcToolbar.height * 0.8
+                    Layout.preferredWidth: vcToolbar.height * 0.8
+                    radius: height / 2
+                    color: askArea.pressed ? UISettings.highlightPressed : UISettings.bgControl
+                    border.width: 1
+                    border.color: askLayer.pointing || vcContainer.mapAsk ? UISettings.accent : UISettings.bgLight
+
+                    Text
+                    {
+                        anchors.centerIn: parent
+                        text: "?"
+                        font.family: UISettings.robotoFontName
+                        font.pixelSize: UISettings.textSizeDefault * 1.1
+                        font.bold: true
+                        color: UISettings.fgLight
+                    }
+                    MouseArea
+                    {
+                        id: askArea
+                        anchors.fill: parent
+                        onClicked: askLayer.openMenu()
+                    }
+                }
+
                 // Selah: the stage map, the rig seen from above. In the service screen it is
                 // behind the lock unless the map of the show says it is open to all
                 Rectangle
@@ -562,14 +599,145 @@ Rectangle
             }
 
         }
+        // Selah: what the console is doing differently right now, said across the full width:
+        // Practice (the lights are held), and the two ways of asking
+        Column
+        {
+            id: consoleBanners
+            anchors.top: vcToolbar.bottom
+            width: centerView.width
+            z: 8
+
+            Rectangle
+            {
+                id: practiceBanner
+                objectName: "practiceBanner"
+                visible: safetyNet.practice
+                width: parent.width
+                height: visible ? UISettings.iconSizeDefault * 1.5 : 0
+                color: UISettings.accent
+
+                Text
+                {
+                    anchors.left: parent.left
+                    anchors.leftMargin: UISettings.iconSizeDefault * 0.4
+                    anchors.right: practiceEndKey.left
+                    anchors.rightMargin: UISettings.iconSizeDefault * 0.3
+                    anchors.verticalCenter: parent.verticalCenter
+                    property string label: safetyNet.practiceEnding
+                        ? qsTr("Ending practice: the console is going back to where it was. The lights are still held.")
+                        : qsTr("Practice. The lights are held as they were. Nothing you touch reaches the stage, and nothing is stored.")
+                    text: label
+                    font.family: UISettings.robotoFontName
+                    font.pixelSize: UISettings.textSizeDefault * 1.15
+                    font.bold: true
+                    color: UISettings.fgOnAccent
+                    elide: Text.ElideRight
+                }
+                Rectangle
+                {
+                    id: practiceEndKey
+                    objectName: "practiceEndKey"
+                    visible: !safetyNet.practiceEnding
+                    anchors.right: parent.right
+                    anchors.rightMargin: UISettings.iconSizeDefault * 0.3
+                    anchors.verticalCenter: parent.verticalCenter
+                    height: parent.height * 0.76
+                    width: practiceEndText.implicitWidth + height
+                    radius: UISettings.radius * 1.5
+                    color: practiceEndArea.pressed ? UISettings.highlightPressed : UISettings.bgStrong
+
+                    Text
+                    {
+                        id: practiceEndText
+                        anchors.centerIn: parent
+                        property string label: qsTr("End practice")
+                        text: label
+                        font.family: UISettings.robotoFontName
+                        font.pixelSize: UISettings.textSizeDefault * 1.1
+                        font.bold: true
+                        color: UISettings.fgMain
+                    }
+                    MouseArea
+                    {
+                        id: practiceEndArea
+                        anchors.fill: parent
+                        onClicked: safetyNet.endPractice()
+                    }
+                }
+            }
+
+            Rectangle
+            {
+                id: askBanner
+                objectName: "askBanner"
+                visible: askLayer.pointing || vcContainer.mapAsk
+                width: parent.width
+                height: visible ? UISettings.iconSizeDefault * 1.5 : 0
+                color: UISettings.highlight
+
+                Text
+                {
+                    anchors.left: parent.left
+                    anchors.leftMargin: UISettings.iconSizeDefault * 0.4
+                    anchors.right: askDoneKey.left
+                    anchors.rightMargin: UISettings.iconSizeDefault * 0.3
+                    anchors.verticalCenter: parent.verticalCenter
+                    property string label: vcContainer.mapAsk
+                        ? qsTr("Why is that light on? Touch a light on the map to read what holds it.")
+                        : qsTr("What does this do? Touch a key, a fader or a list to read what it does. It will not be operated.")
+                    text: label
+                    font.family: UISettings.robotoFontName
+                    font.pixelSize: UISettings.textSizeDefault * 1.15
+                    font.bold: true
+                    color: "#FFFFFF"
+                    elide: Text.ElideRight
+                }
+                Rectangle
+                {
+                    id: askDoneKey
+                    objectName: "askDoneKey"
+                    anchors.right: parent.right
+                    anchors.rightMargin: UISettings.iconSizeDefault * 0.3
+                    anchors.verticalCenter: parent.verticalCenter
+                    height: parent.height * 0.76
+                    width: askDoneText.implicitWidth + height
+                    radius: UISettings.radius * 1.5
+                    color: askDoneArea.pressed ? UISettings.highlightPressed : UISettings.bgStrong
+
+                    Text
+                    {
+                        id: askDoneText
+                        anchors.centerIn: parent
+                        property string label: qsTr("Done asking")
+                        text: label
+                        font.family: UISettings.robotoFontName
+                        font.pixelSize: UISettings.textSizeDefault * 1.1
+                        font.bold: true
+                        color: UISettings.fgMain
+                    }
+                    MouseArea
+                    {
+                        id: askDoneArea
+                        anchors.fill: parent
+                        onClicked:
+                        {
+                            askLayer.pointing = false
+                            vcContainer.mapAsk = false
+                        }
+                    }
+                }
+            }
+        }
+
         Loader
         {
             id: pageLoader
             z: 0
-            anchors.top: vcToolbar.bottom
+            anchors.top: consoleBanners.bottom
             width: centerView.width
             // Selah: the tray keeps its strip at the bottom at all times, so nothing jumps when it fills
-            height: parent.height - vcToolbar.height - takeOverTray.height
+            height: parent.height - vcToolbar.height - consoleBanners.height - takeOverTray.height
             source: "qrc:/VCPageArea.qml"
 
             onLoaded:
@@ -584,11 +752,37 @@ Rectangle
         {
             id: stageMapLoader
             z: 5
-            anchors.top: vcToolbar.bottom
+            anchors.top: consoleBanners.bottom
             width: centerView.width
             height: pageLoader.height
-            active: vcContainer.mapOpen
+            active: vcContainer.mapOpen || vcContainer.mapAsk
             source: "qrc:/StageMapView.qml"
+            onLoaded: item.askMode = Qt.binding(function() { return vcContainer.mapAsk })
+        }
+
+        Connections
+        {
+            target: stageMapLoader.item
+            ignoreUnknownSignals: true
+            function onAsked(answer) { askLayer.showAnswer(answer) }
+        }
+
+        // Selah: ask the console (the menu behind the ? key, and the layer that turns a touch into a question)
+        AskLayer
+        {
+            id: askLayer
+            z: 7
+            anchors.top: consoleBanners.bottom
+            width: centerView.width
+            height: pageLoader.height
+            pageItem: pageLoader.item
+            onWhyRequested:
+            {
+                pointing = false
+                vcContainer.mapOpen = false
+                vcContainer.mapAsk = true
+            }
+            onPointingChanged: if (pointing) { vcContainer.mapOpen = false; vcContainer.mapAsk = false }
         }
 
         // Selah: what is taken over from the cue, Undo and Release all

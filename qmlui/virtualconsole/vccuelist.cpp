@@ -1228,6 +1228,8 @@ bool VCCueList::updateRunningStep()
     /* Selah: the cue goes into the show file at once when the keeper of the console
      * stores it, and what was held on top of it is given back */
     SafetyNet *net = SafetyNet::instance();
+    if (net != nullptr && net->storeBlocked())
+        return false;
     if (net != nullptr)
         net->beginStore(this, QList<Scene *>() << scene, m_chaserID);
 
@@ -1258,6 +1260,8 @@ int VCCueList::addStepFromOutput(QString name)
         return -1;
 
     SafetyNet *net = SafetyNet::instance();
+    if (net != nullptr && net->storeBlocked())
+        return -1;
     if (net != nullptr)
         net->beginStore(this, QList<Scene *>(), m_chaserID);
 

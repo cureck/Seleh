@@ -37,6 +37,7 @@
 #include "selftest.h"
 #include "app.h"
 #include "doc.h"
+#include "safetynet.h"
 #include "fixture.h"
 #include "function.h"
 #include "universe.h"
@@ -631,6 +632,22 @@ bool SelfTest::execute(const QJsonObject &step, QString &error, bool &again)
         if ((count > 0) != absent)
             return true;
         error = absent ? "is on screen" : "is not on screen";
+        return false;
+    }
+
+    /* Practice: how many outputs of the show are held ("count", or at least "min") */
+    if (action == "expectHeld")
+    {
+        int held = SafetyNet::instance() != nullptr ? SafetyNet::instance()->heldOutputs() : 0;
+        bool ok = step.contains("count") ? held == step.value("count").toInt() : held >= step.value("min").toInt(1);
+        if (ok)
+            return true;
+        if (m_stepTimer.elapsed() < step.value("timeout").toInt(1500))
+        {
+            again = true;
+            return true;
+        }
+        error = QString("%1 output(s) are held").arg(held);
         return false;
     }
 

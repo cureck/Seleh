@@ -1,0 +1,310 @@
+{
+ "name": "practice: the console can be tried, nothing is stored, and it is back where it was afterwards",
+ "settle": 300,
+ "steps": [
+  {
+   "do": "waitText",
+   "text": "Virtual Console"
+  },
+  {
+   "do": "tap",
+   "text": "Virtual Console"
+  },
+  {
+   "do": "waitText",
+   "text": "1 Sunday"
+  },
+  {
+   "do": "tap",
+   "caption": "Altar wash",
+   "note": "one key is on before practice starts"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 0,
+   "channel": 1,
+   "value": 255
+  },
+  {
+   "do": "wait",
+   "ms": 800
+  },
+  {
+   "do": "remember",
+   "name": "before"
+  },
+  {
+   "do": "rememberFile",
+   "name": "show.qxw"
+  },
+  {
+   "do": "tap",
+   "object": "askKey"
+  },
+  {
+   "do": "waitText",
+   "text": "Ask the console"
+  },
+  {
+   "do": "tap",
+   "object": "askEntry_practice"
+  },
+  {
+   "do": "waitText",
+   "text": "Ask the console",
+   "absent": true
+  },
+  {
+   "do": "waitText",
+   "text": "Start practice?"
+  },
+  {
+   "do": "tap",
+   "object": "practiceNotNow"
+  },
+  {
+   "do": "expectObject",
+   "object": "practiceBanner",
+   "absent": true
+  },
+  {
+   "do": "tap",
+   "object": "askKey"
+  },
+  {
+   "do": "waitText",
+   "text": "Ask the console"
+  },
+  {
+   "do": "tap",
+   "object": "askEntry_practice"
+  },
+  {
+   "do": "waitText",
+   "text": "Ask the console",
+   "absent": true
+  },
+  {
+   "do": "tap",
+   "object": "practiceStart",
+   "note": "a short touch does not start it"
+  },
+  {
+   "do": "expectObject",
+   "object": "practiceBanner",
+   "absent": true
+  },
+  {
+   "do": "expectText",
+   "text": "Start practice?"
+  },
+  {
+   "do": "tap",
+   "object": "practiceStart",
+   "hold": 1300
+  },
+  {
+   "do": "expectObject",
+   "object": "practiceBanner"
+  },
+  {
+   "do": "expectText",
+   "text": "The lights are held as they were",
+   "contains": true
+  },
+  {
+   "do": "note",
+   "note": "everything can be touched"
+  },
+  {
+   "do": "tap",
+   "caption": "Baptistery"
+  },
+  {
+   "do": "tap",
+   "object": "cueGoKey"
+  },
+  {
+   "do": "tap",
+   "object": "cueGoKey"
+  },
+  {
+   "do": "expectText",
+   "text": "2  0.11 Pre-service"
+  },
+  {
+   "do": "drag",
+   "caption": "House",
+   "from": [
+    0.5,
+    0.6
+   ],
+   "to": [
+    0.5,
+    0.2
+   ]
+  },
+  {
+   "do": "tap",
+   "object": "stageMapKey"
+  },
+  {
+   "do": "waitText",
+   "text": "Back wall"
+  },
+  {
+   "do": "tap",
+   "object": "mapMark_scan1"
+  },
+  {
+   "do": "tap",
+   "object": "mapLevel100"
+  },
+  {
+   "do": "tap",
+   "object": "mapAimRight",
+   "note": "and aimed a little to the side"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 4,
+   "channel": 0,
+   "value": 3,
+   "timeout": 2500
+  },
+  {
+   "do": "tap",
+   "object": "stageMapKey"
+  },
+  {
+   "do": "expectText",
+   "text": "Stage map: Scan 1"
+  },
+  {
+   "do": "note",
+   "note": "nothing is stored: Update cue and Store say so and leave the show file alone"
+  },
+  {
+   "do": "tap",
+   "text": "3 Programming"
+  },
+  {
+   "do": "waitText",
+   "text": "Rec cue 1"
+  },
+  {
+   "do": "tap",
+   "text": "GO"
+  },
+  {
+   "do": "drag",
+   "caption": "Par 3 red",
+   "from": [
+    0.5,
+    0.55
+   ],
+   "to": [
+    0.5,
+    -0.3
+   ]
+  },
+  {
+   "do": "waitText",
+   "text": "Par 3 red 100%"
+  },
+  {
+   "do": "tap",
+   "text": "Update cue"
+  },
+  {
+   "do": "waitText",
+   "text": "Practice: nothing is stored"
+  },
+  {
+   "do": "expectText",
+   "text": "Updated: Rec cue 1",
+   "absent": true
+  },
+  {
+   "do": "expectFileSame",
+   "name": "show.qxw"
+  },
+  {
+   "do": "expectFile",
+   "folder": "Selah copies",
+   "name": "*before save.qxw",
+   "absent": true
+  },
+  {
+   "do": "expectModified",
+   "value": false
+  },
+  {
+   "do": "tap",
+   "text": "1 Sunday"
+  },
+  {
+   "do": "note",
+   "note": "ending it: the console goes back first, then the banner goes"
+  },
+  {
+   "do": "tap",
+   "object": "practiceEndKey"
+  },
+  {
+   "do": "waitText",
+   "text": "The lights are held as they were",
+   "contains": true,
+   "absent": true,
+   "timeout": 25000
+  },
+  {
+   "do": "expectObject",
+   "object": "practiceBanner",
+   "absent": true,
+   "timeout": 25000
+  },
+  {
+   "do": "expectText",
+   "text": "No cue is running",
+   "note": "the cue list is stopped again"
+  },
+  {
+   "do": "expectText",
+   "text": "Stage map: Scan 1",
+   "absent": true,
+   "note": "what the map took over in practice is gone"
+  },
+  {
+   "do": "expectText",
+   "text": "Quick looks: Altar wash",
+   "note": "the key that was on before is on"
+  },
+  {
+   "do": "expectSame",
+   "name": "before",
+   "timeout": 8000,
+   "note": "the whole signal, channel for channel, is what it was before practice: also the aim of the scanner and the colours a cue left behind"
+  },
+  {
+   "do": "expectFileSame",
+   "name": "show.qxw"
+  },
+  {
+   "do": "expectModified",
+   "value": false
+  },
+  {
+   "do": "tap",
+   "caption": "Altar wash"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 0,
+   "channel": 1,
+   "value": 0,
+   "timeout": 2500,
+   "note": "and the console works as usual again"
+  }
+ ]
+}

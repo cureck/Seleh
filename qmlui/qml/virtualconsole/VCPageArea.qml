@@ -65,6 +65,26 @@ Rectangle
 
     onPageChanged: virtualConsole.renderPage(pageSize, vcPage.contentItem, page)
 
+    /* Selah: the id of the console control under a point of this area (the innermost one:
+       a key inside a frame, not the frame), or -1. Used by "What does this do?" */
+    function widgetAt(px, py)
+    {
+        var item = vcPage.contentItem
+        var point = pageArea.mapToItem(item, px, py)
+        var found = -1
+        while (item)
+        {
+            var child = item.childAt(point.x, point.y)
+            if (!child)
+                break
+            point = item.mapToItem(child, point.x, point.y)
+            if (child.wObj !== undefined && child.wObj !== null && child.wObj.id !== undefined)
+                found = child.wObj.id
+            item = child
+        }
+        return found
+    }
+
     Flickable
     {
         id: vcPage

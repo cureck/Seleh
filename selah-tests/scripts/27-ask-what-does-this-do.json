@@ -1,0 +1,265 @@
+{
+ "name": "ask the console: what a key, a fader and a cue list do, without operating them",
+ "settle": 300,
+ "steps": [
+  {
+   "do": "waitText",
+   "text": "1 Sunday"
+  },
+  {
+   "do": "tap",
+   "object": "askKey"
+  },
+  {
+   "do": "waitText",
+   "text": "Ask the console"
+  },
+  {
+   "do": "tap",
+   "object": "askEntry_what"
+  },
+  {
+   "do": "waitText",
+   "text": "Ask the console",
+   "absent": true
+  },
+  {
+   "do": "expectText",
+   "text": "It will not be operated",
+   "contains": true
+  },
+  {
+   "do": "tap",
+   "caption": "Altar wash"
+  },
+  {
+   "do": "waitText",
+   "text": "Key \"Altar wash\""
+  },
+  {
+   "do": "expectText",
+   "text": "Led All White",
+   "contains": true,
+   "note": "the look the key switches, by its name in the show"
+  },
+  {
+   "do": "expectText",
+   "text": "It is off now."
+  },
+  {
+   "do": "expectText",
+   "text": "Only one key of \"Quick looks\" is on at a time",
+   "contains": true
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 0,
+   "channel": 1,
+   "value": 0,
+   "note": "the key was asked about, not pressed"
+  },
+  {
+   "do": "tap",
+   "object": "askAnswerOk"
+  },
+  {
+   "do": "tap",
+   "caption": "House"
+  },
+  {
+   "do": "waitText",
+   "text": "Fader \"House\""
+  },
+  {
+   "do": "tap",
+   "object": "askAnswerOk"
+  },
+  {
+   "do": "tap",
+   "caption": "Grand master"
+  },
+  {
+   "do": "waitText",
+   "text": "Fader \"Grand master\""
+  },
+  {
+   "do": "expectText",
+   "text": "dims every light of the rig together",
+   "contains": true
+  },
+  {
+   "do": "tap",
+   "object": "askAnswerOk"
+  },
+  {
+   "do": "tap",
+   "caption": "Sunday service",
+   "fy": 0.5
+  },
+  {
+   "do": "waitText",
+   "text": "Cue list \"Sunday service\""
+  },
+  {
+   "do": "expectText",
+   "text": "15 cues, run from the top."
+  },
+  {
+   "do": "expectText",
+   "text": "hold it for a second",
+   "contains": true
+  },
+  {
+   "do": "expectFunction",
+   "id": 215,
+   "running": false
+  },
+  {
+   "do": "tap",
+   "object": "askAnswerOk"
+  },
+  {
+   "do": "tap",
+   "text": "Help"
+  },
+  {
+   "do": "waitText",
+   "text": "Key \"Help\""
+  },
+  {
+   "do": "expectText",
+   "text": "GO brings the next cue",
+   "contains": true,
+   "absent": true,
+   "note": "the note itself did not open"
+  },
+  {
+   "do": "tap",
+   "object": "askAnswerOk"
+  },
+  {
+   "do": "tap",
+   "object": "askDoneKey"
+  },
+  {
+   "do": "expectObject",
+   "object": "askBanner",
+   "absent": true
+  },
+  {
+   "do": "tap",
+   "caption": "Altar wash",
+   "note": "after Done asking the console works again"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 0,
+   "channel": 1,
+   "value": 255
+  },
+  {
+   "do": "tap",
+   "caption": "Altar wash"
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 0,
+   "channel": 1,
+   "value": 0
+  },
+  {
+   "do": "note",
+   "note": "on the locked service screen a light can still be asked about: the map opens to look, not to change"
+  },
+  {
+   "do": "setPin",
+   "page": 1,
+   "pin": "2468"
+  },
+  {
+   "do": "setPin",
+   "page": 2,
+   "pin": "2468"
+  },
+  {
+   "do": "setPin",
+   "page": 3,
+   "pin": "2468"
+  },
+  {
+   "do": "setPin",
+   "page": 4,
+   "pin": "2468"
+  },
+  {
+   "do": "expectText",
+   "text": "Locked"
+  },
+  {
+   "do": "expectObject",
+   "object": "stageMapKey",
+   "absent": true
+  },
+  {
+   "do": "tap",
+   "object": "askKey"
+  },
+  {
+   "do": "waitText",
+   "text": "Ask the console"
+  },
+  {
+   "do": "tap",
+   "object": "askEntry_why"
+  },
+  {
+   "do": "waitText",
+   "text": "Ask the console",
+   "absent": true
+  },
+  {
+   "do": "waitText",
+   "text": "Back wall"
+  },
+  {
+   "do": "expectObject",
+   "object": "mapGiveBack",
+   "absent": true
+  },
+  {
+   "do": "expectObject",
+   "object": "mapGroup0",
+   "absent": true
+  },
+  {
+   "do": "tap",
+   "object": "mapMark_par1"
+  },
+  {
+   "do": "waitText",
+   "text": "Par 1 is off"
+  },
+  {
+   "do": "tap",
+   "object": "askAnswerOk"
+  },
+  {
+   "do": "expectObject",
+   "object": "mapSelectionName",
+   "absent": true
+  },
+  {
+   "do": "tap",
+   "object": "askDoneKey"
+  },
+  {
+   "do": "waitText",
+   "text": "Back wall",
+   "absent": true
+  },
+  {
+   "do": "expectText",
+   "text": "WALL SAFE"
+  }
+ ]
+}

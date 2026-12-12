@@ -282,6 +282,44 @@ turn the band lights blue, aim the altar lights at the drums.
   its pan and tilt are used for the picked lights it holds. Lights, groups and
   scenes the show does not have are left off.
 
+## Ask the console, and Practice
+
+The **?** key in the tab row of the console opens four things. None of them
+changes the show.
+
+- **What does this do?** The next touches are questions: a key, a fader, a pad
+  or a cue list is not operated but described, from what it is attached to in
+  the show ("A touch switches "Altar wash" on (a look)", "It follows the cue
+  until you move it", "15 cues, run from the top"). **Done asking** in the band
+  at the top ends it.
+- **Why is that light on?** The stage map opens to look, not to change: a touch
+  on a mark says how bright the light is and what gives it that: the stage map,
+  a fader that holds it, a key (by name and page), a cue of a cue list (by number
+  and name), the look that comes up with the show, a colour effect; and whether
+  blackout or the grand master are turning everything down. This works on the
+  locked service screen too.
+- **Show me how**: short guides in steps, made for the show at hand (they name
+  its cue list, and appear only for what the show has: a lock, a stage map). A
+  guide stays at the side while the console is used. A show can bring guides of
+  its own in "<show name>.guides.json":
+  `{ "guides": [ { "title": "...", "steps": ["...", "..."] } ] }`.
+- **Practice**: after a question, every output of the show (the lights and the
+  wall link) keeps sending the picture it had at that moment. Keys, faders, cues
+  and the stage map can be tried; the screen shows what they would do, nothing
+  reaches the stage, and nothing is stored (Update cue, New cue and Store say
+  so). A band across the top says that Practice is on.
+  - **End practice** puts the console back first: keys, faders, pads, cue lists
+    and what the stage map held are as they were. Channels that keep the last
+    value written to them (colours and beams a cue left behind, the aim of a
+    mover) are written back. The outputs are let go when the signal is the held
+    picture again, so the stage does not move. If that picture is never met
+    again (Practice began in the middle of a fade), they are let go once the
+    signal stands still, and after twenty seconds at the latest.
+  - Left without a touch for ten minutes, Practice ends by itself in the same way.
+  - Opening a show ends Practice.
+  - It is not for a service: while it is on, cues do not reach the stage either.
+    The question before it starts says so.
+
 ## Show updates and the "new build" notice
 
 - Show updates: a change to a show can travel as a small script instead of a whole

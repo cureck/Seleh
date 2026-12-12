@@ -172,6 +172,10 @@ VCWidgetItem
         if (!buttonObj || !buttonObj.storeArmed || !buttonObj.canStore())
             return false
 
+        // Selah: in Practice nothing is stored, and no question is asked about it either
+        if (safetyNet.storeBlocked())
+            return true
+
         // Selah: saved at once, with "Saved, Undo" in the tray: no question first
         if (safetyNet.savesAtOnceById(buttonObj.id))
         {

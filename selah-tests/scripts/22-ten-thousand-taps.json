@@ -30,6 +30,16 @@
    "note": "Selah is still running, in its one window"
   },
   {
+   "do": "expectHeld",
+   "count": 0,
+   "note": "Practice, which would hold the lights, was not started by a stray touch"
+  },
+  {
+   "do": "expectObject",
+   "object": "practiceBanner",
+   "absent": true
+  },
+  {
    "do": "expectFileSame",
    "name": "show.qxw",
    "note": "and the show file is what it was, byte for byte"

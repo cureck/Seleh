@@ -102,6 +102,7 @@
     <file alias="ServiceSetupPopup.qml">qml/popup/ServiceSetupPopup.qml</file>
     <file alias="TakeOverTray.qml">qml/virtualconsole/TakeOverTray.qml</file>
     <file alias="StageMapView.qml">qml/virtualconsole/StageMapView.qml</file>
+    <file alias="AskLayer.qml">qml/virtualconsole/AskLayer.qml</file>
     <file alias="RecoveryPopup.qml">qml/popup/RecoveryPopup.qml</file>
     <file alias="PopupPINSetup.qml">qml/popup/PopupPINSetup.qml</file>
     <file alias="PopupRenameItems.qml">qml/popup/PopupRenameItems.qml</file>

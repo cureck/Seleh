@@ -49,6 +49,7 @@
 #include "rigcheck.h"
 #include "safetynet.h"
 #include "stagemap.h"
+#include "askconsole.h"
 #include "showupdates.h"
 #include "selahbuilds.h"
 #include "selahstatus.h"
@@ -125,6 +126,7 @@ App::App()
     , m_selahStatus(nullptr)
     , m_rigCheck(nullptr)
     , m_stageMap(nullptr)
+    , m_askConsole(nullptr)
     , m_safetyNet(nullptr)
     , m_showUpdates(nullptr)
     , m_buildNotice(nullptr)
@@ -270,6 +272,10 @@ void App::startup()
     /* Selah: the rig seen from above, to pick lights and set them as take-overs */
     m_stageMap = new StageMap(m_doc, this);
     rootContext()->setContextProperty("stageMap", m_stageMap);
+
+    /* Selah: answers about the console, made from the show ("What does this do?" and the like) */
+    m_askConsole = new AskConsole(m_doc, m_virtualConsole, m_stageMap, this);
+    rootContext()->setContextProperty("askConsole", m_askConsole);
 
     /* Selah: show updates by script, and the notice that a newer build is out */
     m_showUpdates = new ShowUpdates(this, m_doc, this);
@@ -944,6 +950,8 @@ void App::setFileName(const QString &fileName)
         m_rigCheck->setShowFile(fileName);
     if (m_stageMap != nullptr)
         m_stageMap->setShowFile(fileName);
+    if (m_askConsole != nullptr)
+        m_askConsole->setShowFile(fileName);
     if (m_selahStatus != nullptr)
         m_selahStatus->refresh();
     if (m_showUpdates != nullptr)

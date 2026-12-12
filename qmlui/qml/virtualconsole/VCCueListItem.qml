@@ -74,6 +74,10 @@ VCWidgetItem
 
     function recordBlocked()
     {
+        // Selah: in Practice nothing is stored, and no question is asked about it either
+        if (safetyNet.storeBlocked())
+            return true
+
         var reason = cueListObj.recordBlockReason()
         if (reason === "")
             return false

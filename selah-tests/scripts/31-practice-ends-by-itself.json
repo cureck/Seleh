@@ -1,0 +1,78 @@
+{
+ "name": "practice: left alone, it ends by itself",
+ "settle": 300,
+ "steps": [
+  {
+   "do": "waitText",
+   "text": "1 Sunday"
+  },
+  {
+   "do": "tap",
+   "object": "askKey"
+  },
+  {
+   "do": "waitText",
+   "text": "Ask the console"
+  },
+  {
+   "do": "tap",
+   "object": "askEntry_practice"
+  },
+  {
+   "do": "waitText",
+   "text": "Ask the console",
+   "absent": true
+  },
+  {
+   "do": "tap",
+   "object": "practiceStart",
+   "hold": 1300
+  },
+  {
+   "do": "expectObject",
+   "object": "practiceBanner"
+  },
+  {
+   "do": "wait",
+   "ms": 1500
+  },
+  {
+   "do": "tap",
+   "caption": "Altar wash",
+   "note": "a touch starts the waiting time again"
+  },
+  {
+   "do": "wait",
+   "ms": 1500
+  },
+  {
+   "do": "expectObject",
+   "object": "practiceBanner",
+   "note": "about 5 s after the start and 2 s after the last touch: still on (the time is 4 s in this test, so without that touch it would be over)"
+  },
+  {
+   "do": "waitText",
+   "text": "Practice ended by itself",
+   "contains": true,
+   "timeout": 8000
+  },
+  {
+   "do": "expectObject",
+   "object": "practiceBanner",
+   "absent": true,
+   "timeout": 25000
+  },
+  {
+   "do": "expectFixture",
+   "fixture": 0,
+   "channel": 1,
+   "value": 0,
+   "timeout": 3000,
+   "note": "the key touched in practice is off again"
+  },
+  {
+   "do": "expectText",
+   "text": "Nothing is taken over from the cue"
+  }
+ ]
+}

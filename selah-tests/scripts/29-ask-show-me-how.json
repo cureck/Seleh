@@ -1,0 +1,182 @@
+{
+ "name": "ask the console: guides made for the show, with one the show brought, and a guide that stays up while it is followed",
+ "settle": 300,
+ "steps": [
+  {
+   "do": "waitText",
+   "text": "1 Sunday"
+  },
+  {
+   "do": "tap",
+   "object": "askKey"
+  },
+  {
+   "do": "waitText",
+   "text": "Ask the console"
+  },
+  {
+   "do": "tap",
+   "object": "askEntry_how"
+  },
+  {
+   "do": "waitText",
+   "text": "Ask the console",
+   "absent": true
+  },
+  {
+   "do": "waitText",
+   "text": "Show me how"
+  },
+  {
+   "do": "expectText",
+   "text": "Blank the wall",
+   "note": "the guide the show brought comes first"
+  },
+  {
+   "do": "expectText",
+   "text": "A guide without steps is left out",
+   "absent": true
+  },
+  {
+   "do": "expectText",
+   "text": "Run the service"
+  },
+  {
+   "do": "expectText",
+   "text": "Skip to another cue"
+  },
+  {
+   "do": "expectText",
+   "text": "Stop the cue list"
+  },
+  {
+   "do": "expectText",
+   "text": "Give everything back to the cue"
+  },
+  {
+   "do": "expectText",
+   "text": "Bring one light up, or change its colour"
+  },
+  {
+   "do": "expectText",
+   "text": "Aim a light somewhere else"
+  },
+  {
+   "do": "expectText",
+   "text": "Try things without the stage changing"
+  },
+  {
+   "do": "expectText",
+   "text": "Open the other pages",
+   "absent": true,
+   "note": "this show has no lock yet"
+  },
+  {
+   "do": "tap",
+   "text": "Skip to another cue"
+  },
+  {
+   "do": "waitText",
+   "text": "In the cue list \"Sunday service\", touch the cue you want. Nothing changes on stage yet."
+  },
+  {
+   "do": "expectText",
+   "text": "The card Next now shows that cue."
+  },
+  {
+   "do": "note",
+   "note": "the guide stays at the side while the person does what it says"
+  },
+  {
+   "do": "tap",
+   "text": "5.00 Transition"
+  },
+  {
+   "do": "expectText",
+   "text": "8  5.00 Transition"
+  },
+  {
+   "do": "tap",
+   "object": "cueGoKey"
+  },
+  {
+   "do": "expectFunction",
+   "id": 207,
+   "running": true
+  },
+  {
+   "do": "expectText",
+   "text": "9  6.00 Announcements"
+  },
+  {
+   "do": "expectText",
+   "text": "Touch GO. The stage goes to that cue."
+  },
+  {
+   "do": "tap",
+   "object": "askGuideClose"
+  },
+  {
+   "do": "waitText",
+   "text": "Touch GO. The stage goes to that cue.",
+   "absent": true
+  },
+  {
+   "do": "note",
+   "note": "with a lock, the guide for it is there; a guide the show brought can be opened"
+  },
+  {
+   "do": "setPin",
+   "page": 1,
+   "pin": "2468"
+  },
+  {
+   "do": "setPin",
+   "page": 2,
+   "pin": "2468"
+  },
+  {
+   "do": "setPin",
+   "page": 3,
+   "pin": "2468"
+  },
+  {
+   "do": "setPin",
+   "page": 4,
+   "pin": "2468"
+  },
+  {
+   "do": "tap",
+   "object": "askKey"
+  },
+  {
+   "do": "waitText",
+   "text": "Ask the console"
+  },
+  {
+   "do": "tap",
+   "object": "askEntry_how"
+  },
+  {
+   "do": "waitText",
+   "text": "Ask the console",
+   "absent": true
+  },
+  {
+   "do": "waitText",
+   "text": "Open the other pages"
+  },
+  {
+   "do": "tap",
+   "text": "Blank the wall"
+  },
+  {
+   "do": "waitText",
+   "text": "Touch WALL SAFE on page 1."
+  },
+  {
+   "do": "tap",
+   "object": "askGuideClose"
+  }
+ ]
+}

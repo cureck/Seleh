@@ -62,9 +62,24 @@ StageMap::StageMap(Doc *doc, QObject *parent)
         connect(SafetyNet::instance(), &SafetyNet::externalRelease, this, [this](QString id)
         {
             if (id.isEmpty())
+            {
                 releaseAll();
+            }
             else if (id.startsWith(KExternalPrefix))
+            {
                 releaseMark(id.mid(KExternalPrefix.length()));
+            }
+            else if (id == QStringLiteral("practice:start"))
+            {
+                /* Practice begins: what the map holds now is what it holds again afterwards */
+                m_beforePractice = m_taken;
+            }
+            else if (id == QStringLiteral("practice:end"))
+            {
+                m_taken = m_beforePractice;
+                m_beforePractice.clear();
+                changed();
+            }
         });
     }
 }
@@ -867,6 +882,50 @@ void StageMap::releaseAll()
         return;
     m_taken.clear();
     changed();
+}
+
+/*********************************************************************
+ * For "Why is that light on?"
+ *********************************************************************/
+
+QList<quint32> StageMap::fixturesOfMark(const QString &id) const
+{
+    for (const Mark &mark : m_marks)
+    {
+        if (mark.id == id)
+            return mark.fixtures;
+    }
+    return QList<quint32>();
+}
+
+QString StageMap::labelOfMark(const QString &id) const
+{
+    for (const Mark &mark : m_marks)
+    {
+        if (mark.id == id)
+            return mark.label;
+    }
+    return QString();
+}
+
+QString StageMap::heldSummary(quint32 fixtureId) const
+{
+    if (m_taken.contains(fixtureId) == false)
+        return QString();
+
+    const Taken &held = m_taken[fixtureId];
+    QStringList parts;
+    if (held.level >= 0)
+        parts << tr("level %1%").arg(held.level);
+    if (held.colour.isValid())
+        parts << tr("a colour");
+    if (held.white.isEmpty() == false)
+        parts << (held.white == "warm" ? tr("warm white") : (held.white == "cool" ? tr("cool white") : tr("neutral white")));
+    if (held.beam >= 0)
+        parts << tr("beam %1%").arg(held.beam);
+    if (held.pan >= 0 || held.tilt >= 0)
+        parts << tr("its aim");
+    return parts.join(", ");
 }
 
 /*********************************************************************

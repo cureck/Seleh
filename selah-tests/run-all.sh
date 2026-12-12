@@ -56,6 +56,11 @@ run 23-stage-map.json
 run 24-stage-map-behind-the-lock.json -- -k
 run 25-stage-map-open-to-all.json MAP_OPEN=1 -- -k
 run 26-stage-map-without-a-map.json NO_STAGEMAP=1
+run 27-ask-what-does-this-do.json -- -k
+run 28-ask-why-is-that-light-on.json
+run 29-ask-show-me-how.json -- -k
+run 30-practice.json SELAH_TEST_TIMEOUT=300
+run 31-practice-ends-by-itself.json SELAH_PRACTICE_IDLE_MS=4000 -- -k
 
 if [ $FAILED -ne 0 ]; then echo "SELF-TESTS FAILED"; exit 1; fi
 echo "ALL SELF-TESTS PASSED"

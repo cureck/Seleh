@@ -1,0 +1,22 @@
+{
+ "guides": [
+  {
+   "title": "Blank the wall",
+   "steps": [
+    "Touch WALL SAFE on page 1.",
+    "The wall goes dark. The lights stay as they are.",
+    "Touch WALL SAFE again to bring the wall back."
+   ]
+  },
+  {
+   "title": "",
+   "steps": [
+    "a guide without a title is left out"
+   ]
+  },
+  {
+   "title": "A guide without steps is left out",
+   "steps": []
+  }
+ ]
+}

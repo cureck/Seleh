@@ -1,3 +1,4 @@
+# Modified for Selah (2026): the Selah sources are added to the application (see SELAH.md).
 set(module_name "qlcplus5")
 
 set(TS_FILES
@@ -24,6 +25,7 @@ set(SRC_FILES
     rigcheck.cpp rigcheck.h
     safetynet.cpp safetynet.h
     stagemap.cpp stagemap.h
+    askconsole.cpp askconsole.h
     showupdates.cpp showupdates.h
     selahbuilds.cpp selahbuilds.h
     audioeditor.cpp audioeditor.h

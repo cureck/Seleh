@@ -352,6 +352,8 @@ bool VCButton::storeFromOutput()
      * stores it; the key is switched on and the pad or faders that set it are given back */
     Scene *scene = qobject_cast<Scene *>(m_doc->function(m_functionID));
     SafetyNet *net = SafetyNet::instance();
+    if (net != nullptr && net->storeBlocked())
+        return false;
     if (net != nullptr)
         net->beginStore(this, QList<Scene *>() << scene);
 

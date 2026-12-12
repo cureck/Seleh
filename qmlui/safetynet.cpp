@@ -28,6 +28,14 @@
 
 #include "safetynet.h"
 #include "showupdates.h"
+#include "inputoutputmap.h"
+#include "genericfader.h"
+#include "fadechannel.h"
+#include "mastertimer.h"
+#include "outputpatch.h"
+#include "qlcchannel.h"
+#include "universe.h"
+#include "fixture.h"
 #include "virtualconsole.h"
 #include "vccuelist.h"
 #include "vcbutton.h"
@@ -68,10 +76,35 @@ SafetyNet::SafetyNet(App *app, Doc *doc, VirtualConsole *vc, QObject *parent)
     m_savedTimer.setSingleShot(true);
     m_savedTimer.setInterval(KSavedBannerMs);
     connect(&m_savedTimer, &QTimer::timeout, this, &SafetyNet::dismissSaved);
+
+    /* Practice ends by itself when nobody has touched the console for ten minutes
+     * (a test run sets a shorter time) */
+    bool ok = false;
+    int idle = qEnvironmentVariableIntValue("SELAH_PRACTICE_IDLE_MS", &ok);
+    m_practiceIdle.setSingleShot(true);
+    m_practiceIdle.setInterval(ok && idle > 0 ? idle : 10 * 60 * 1000);
+    connect(&m_practiceIdle, &QTimer::timeout, this, [this]()
+    {
+        if (m_practice && m_practiceEnding == false)
+        {
+            endPractice();
+            emit notice(tr("Practice ended by itself: nobody touched the console for a while"));
+        }
+    });
+    connect(this, &SafetyNet::touched, this, [this]()
+    {
+        if (m_practice && m_practiceEnding == false)
+            m_practiceIdle.start();
+    });
+    m_practiceRelease.setInterval(100);
+    connect(&m_practiceRelease, &QTimer::timeout, this, &SafetyNet::checkPracticeRelease);
+
+    m_doc->masterTimer()->registerDMXSource(this);
 }
 
 SafetyNet::~SafetyNet()
 {
+    m_doc->masterTimer()->unregisterDMXSource(this);
     if (s_instance == this)
         s_instance = nullptr;
 }
@@ -444,6 +477,17 @@ void SafetyNet::releaseExternal(QString id)
 
 void SafetyNet::showOpened()
 {
+    /* a show that is opened while Practice is on ends it: its outputs are new ones */
+    if (m_practice)
+    {
+        m_practiceRelease.stop();
+        m_practiceIdle.stop();
+        holdOutputs(false);
+        m_practice = false;
+        m_practiceEnding = false;
+        emit practiceChanged();
+    }
+
     m_masterBaseline.clear();
     m_undo.clear();
     m_sinceTouch.invalidate();
@@ -590,6 +634,9 @@ void SafetyNet::undo()
 
 bool SafetyNet::savesAtOnce(VCWidget *widget) const
 {
+    if (m_practice)
+        return false;
+
     QString showFile = m_app->fileName();
     if (showFile.isEmpty() || showFile.endsWith(".gz") || QFile::exists(showFile) == false)
         return false;
@@ -1108,4 +1155,245 @@ QString SafetyNet::applyServicePages(QVariantList openPages, QString PIN)
         m_doc->resetModified();
 
     return QString();
+}
+
+/*********************************************************************
+ * Practice
+ *********************************************************************/
+
+bool SafetyNet::practice() const
+{
+    return m_practice;
+}
+
+bool SafetyNet::practiceEnding() const
+{
+    return m_practiceEnding;
+}
+
+void SafetyNet::holdOutputs(bool hold)
+{
+    const QList<Universe *> universes = m_doc->inputOutputMap()->universes();
+    for (Universe *universe : universes)
+    {
+        for (int i = 0; i < universe->outputPatchesCount(); i++)
+        {
+            OutputPatch *patch = universe->outputPatch(i);
+            if (patch != nullptr)
+                patch->setPaused(hold);
+        }
+    }
+}
+
+int SafetyNet::heldOutputs() const
+{
+    int count = 0;
+    const QList<Universe *> universes = m_doc->inputOutputMap()->universes();
+    for (Universe *universe : universes)
+    {
+        for (int i = 0; i < universe->outputPatchesCount(); i++)
+        {
+            OutputPatch *patch = universe->outputPatch(i);
+            if (patch != nullptr && patch->paused())
+                count++;
+        }
+    }
+    return count;
+}
+
+QList<QByteArray> SafetyNet::outputPicture() const
+{
+    QList<QByteArray> picture;
+    const QList<Universe *> universes = m_doc->inputOutputMap()->universes();
+    for (Universe *universe : universes)
+        picture << QByteArray(*universe->postGMValues());
+    return picture;
+}
+
+void SafetyNet::startPractice()
+{
+    if (m_practice)
+        return;
+
+    /* the outputs first: from here on the stage does not change */
+    holdOutputs(true);
+
+    /* whoever holds take-overs of its own (the stage map) remembers them, to put them back at the end */
+    emit externalRelease(QStringLiteral("practice:start"));
+
+    m_practiceState = captureState();
+    m_practicePicture = outputPicture();
+    m_practiceBefore.clear();
+    const QList<Universe *> universes = m_doc->inputOutputMap()->universes();
+    for (Universe *universe : universes)
+        m_practiceBefore << universe->preGMValues();
+    m_practicePutBackDone = false;
+    m_practice = true;
+    m_practiceEnding = false;
+    m_undo.clear();
+    m_sinceTouch.invalidate();
+    emit undoChanged();
+    m_practiceIdle.start();
+    emit practiceChanged();
+}
+
+void SafetyNet::endPractice()
+{
+    if (m_practice == false || m_practiceEnding)
+        return;
+
+    m_practiceIdle.stop();
+
+    /* the console goes back to where it was while the outputs are still held... */
+    m_practiceEnding = true;
+    emit practiceChanged();
+
+    emit externalRelease(QStringLiteral("practice:end"));
+    restoreState(m_practiceState);
+    m_undo.clear();
+    m_sinceTouch.invalidate();
+    emit undoChanged();
+    refresh();
+
+    /* ...and the outputs are let go when the signal is the held picture again, or stands
+     * still: a cue that was put back fades in first, unseen */
+    m_practiceLast.clear();
+    m_practiceStable = 0;
+    m_practiceEndTimer.start();
+    m_practiceRelease.start();
+}
+
+QList<SceneValue> SafetyNet::practiceLeftovers() const
+{
+    QList<SceneValue> values;
+    const QList<Universe *> universes = m_doc->inputOutputMap()->universes();
+    for (int u = 0; u < qMin(universes.count(), m_practiceBefore.count()); u++)
+    {
+        const QByteArray now = universes.at(u)->preGMValues();
+        const QByteArray &before = m_practiceBefore.at(u);
+        for (int a = 0; a < qMin(now.size(), before.size()); a++)
+        {
+            if (now.at(a) == before.at(a))
+                continue;
+
+            Fixture *fixture = m_doc->fixture(m_doc->fixtureForAddress(quint32((u << 9) | a)));
+            if (fixture == nullptr)
+                continue;
+            quint32 channel = quint32(a) - fixture->address();
+
+            /* a level that the highest of its sources decides goes back with those sources (the
+             * console was put back); only a channel that keeps what was last written needs writing */
+            if (universes.at(u)->channelCapabilities(ushort(a)) & Universe::HTP)
+                continue;
+            values << SceneValue(fixture->id(), channel, uchar(before.at(a)));
+        }
+    }
+    return values;
+}
+
+void SafetyNet::checkPracticeRelease()
+{
+    const QList<QByteArray> now = outputPicture();
+
+    bool back = now == m_practicePicture;
+    if (now == m_practiceLast)
+        m_practiceStable++;
+    else
+        m_practiceStable = 0;
+    m_practiceLast = now;
+
+    /* The console is back and its fades have run out (the signal stands still), but a cue that ran
+     * in Practice has left colours and beams where it put them: those are written back, once */
+    bool still = m_practiceStable >= 12 && m_practiceEndTimer.elapsed() > 1500;
+    if (back == false && still && m_practicePutBackDone == false)
+    {
+        m_practicePutBackDone = true;
+        const QList<SceneValue> leftovers = practiceLeftovers();
+        if (leftovers.isEmpty() == false)
+        {
+            QMutexLocker locker(&m_putBackMutex);
+            m_putBack = leftovers;
+            m_putBackState = 1;
+            m_practiceStable = 0;
+            return;
+        }
+    }
+
+    /* let go when the signal is the held picture again; or, failing that, when it has stood still
+     * since the writing back (a picture taken in the middle of a fade is never met again); or
+     * after twenty seconds at most */
+    bool giveUp = m_practicePutBackDone && still && m_practiceEndTimer.elapsed() > 4000;
+    if (back == false && giveUp == false && m_practiceEndTimer.elapsed() < 20000)
+        return;
+
+    m_practiceRelease.stop();
+    {
+        QMutexLocker locker(&m_putBackMutex);
+        if (m_putBackState != 0)
+            m_putBackState = 3;
+    }
+    holdOutputs(false);
+    m_practice = false;
+    m_practiceEnding = false;
+    m_practicePicture.clear();
+    m_practiceBefore.clear();
+    m_practiceLast.clear();
+    emit practiceChanged();
+}
+
+void SafetyNet::writeDMX(MasterTimer *timer, QList<Universe *> universes)
+{
+    Q_UNUSED(timer)
+
+    QMutexLocker locker(&m_putBackMutex);
+    if (m_putBackState == 1)
+    {
+        for (const SceneValue &scv : std::as_const(m_putBack))
+        {
+            Fixture *fixture = m_doc->fixture(scv.fxi);
+            if (fixture == nullptr || fixture->universe() >= quint32(universes.count()))
+                continue;
+
+            quint32 universe = fixture->universe();
+            QSharedPointer<GenericFader> fader = m_putBackFaders.value(universe, QSharedPointer<GenericFader>());
+            if (fader.isNull())
+            {
+                fader = universes[universe]->requestFader();
+                m_putBackFaders[universe] = fader;
+            }
+            FadeChannel *fc = fader->getChannelFader(m_doc, universes[universe], scv.fxi, scv.channel);
+            if (fc->universe() == Universe::invalid())
+            {
+                fader->remove(fc);
+                continue;
+            }
+            fc->setStart(scv.value);
+            fc->setCurrent(scv.value);
+            fc->setTarget(scv.value);
+            fc->setFadeTime(0);
+            fc->setReady(false);
+            fc->setElapsed(0);
+        }
+        m_putBack.clear();
+        m_putBackState = 2;
+    }
+    else if (m_putBackState == 3)
+    {
+        /* the values stay where they were written: these channels keep the last value they got */
+        for (QSharedPointer<GenericFader> &fader : m_putBackFaders)
+        {
+            if (fader.isNull() == false)
+                fader->requestDelete();
+        }
+        m_putBackFaders.clear();
+        m_putBackState = 0;
+    }
+}
+
+bool SafetyNet::storeBlocked()
+{
+    if (m_practice == false)
+        return false;
+    emit notice(tr("Practice: nothing is stored"));
+    return true;
 }

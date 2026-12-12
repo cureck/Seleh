@@ -53,6 +53,7 @@ class StageWizard;
 class SelahStatus;
 class RigCheck;
 class StageMap;
+class AskConsole;
 class SafetyNet;
 class ShowUpdates;
 class BuildNotice;
@@ -284,6 +285,7 @@ private:
     SelahStatus *m_selahStatus;
     RigCheck *m_rigCheck;
     StageMap *m_stageMap;
+    AskConsole *m_askConsole;
     SafetyNet *m_safetyNet;
     ShowUpdates *m_showUpdates;
     BuildNotice *m_buildNotice;

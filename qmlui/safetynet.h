@@ -35,6 +35,11 @@
 #include <QTimer>
 #include <QHash>
 
+#include <QSharedPointer>
+#include <QMutex>
+#include <QMap>
+
+#include "dmxsource.h"
 #include "scenevalue.h"
 
 class VirtualConsole;
@@ -57,7 +62,9 @@ struct ConsoleState
     bool storeArmed = false;
 };
 
-class SafetyNet : public QObject
+class GenericFader;
+
+class SafetyNet : public QObject, public DMXSource
 {
     Q_OBJECT
 
@@ -75,6 +82,11 @@ class SafetyNet : public QObject
 
     /** A copy of the show from a session that did not end properly */
     Q_PROPERTY(QString recoveredTime READ recoveredTime NOTIFY recoveredChanged)
+
+    /** Practice: the lights are held as they were and nothing is stored */
+    Q_PROPERTY(bool practice READ practice NOTIFY practiceChanged)
+    /** True for the moment at the end of Practice in which the console goes back before the lights are let go */
+    Q_PROPERTY(bool practiceEnding READ practiceEnding NOTIFY practiceChanged)
 
 public:
     SafetyNet(App *app, Doc *doc, VirtualConsole *vc, QObject *parent = nullptr);
@@ -161,6 +173,66 @@ public:
     Q_INVOKABLE void dismissRecovered();
 
     /*********************************************************************
+     * Practice
+     *
+     * While Practice is on, every output of the show keeps sending the picture
+     * it had when Practice began: keys, faders and cues can be tried on the
+     * console and nothing reaches the stage. Nothing is stored either. When it
+     * ends, the console is first put back where it was; the outputs are let go
+     * once the signal is the held picture again, so the stage does not move.
+     * Left alone for ten minutes, Practice ends by itself.
+     *********************************************************************/
+public:
+    bool practice() const;
+    bool practiceEnding() const;
+
+    Q_INVOKABLE void startPractice();
+    Q_INVOKABLE void endPractice();
+
+    /** How many outputs are held right now (0 when Practice is off) */
+    Q_INVOKABLE int heldOutputs() const;
+
+    /** Called by a console widget before it stores a look. True when the store must not
+     *  happen (Practice is on); the person is told why */
+    Q_INVOKABLE bool storeBlocked();
+
+signals:
+    void practiceChanged();
+
+public:
+    /** DMXSource: at the end of Practice, the channels that keep the last value written to them
+     *  (colours, beams, positions that nothing running holds) are written back to what they
+     *  were when Practice began */
+    void writeDMX(MasterTimer *timer, QList<Universe *> universes) override;
+
+private:
+    void holdOutputs(bool hold);
+    QList<QByteArray> outputPicture() const;
+    void checkPracticeRelease();
+    /** The channels that differ from the picture taken when Practice began and can be written back */
+    QList<SceneValue> practiceLeftovers() const;
+
+private:
+    bool m_practice = false;
+    bool m_practiceEnding = false;
+    ConsoleState m_practiceState;
+    QList<QByteArray> m_practicePicture;
+    /** the same moment before the grand master, to write channels back from */
+    QList<QByteArray> m_practiceBefore;
+    bool m_practicePutBackDone = false;
+
+    /* handed to the engine: what to write back, and when to let go of it again */
+    QMutex m_putBackMutex;
+    QList<SceneValue> m_putBack;
+    int m_putBackState = 0;   // 0 nothing, 1 write, 2 written, 3 let go
+    QMap<quint32, QSharedPointer<GenericFader> > m_putBackFaders;
+    QList<QByteArray> m_practiceLast;
+    int m_practiceStable = 0;
+    QElapsedTimer m_practiceEndTimer;
+    QTimer m_practiceIdle;
+    QTimer m_practiceRelease;
+
+    /*********************************************************************
      * The keeper's setup of the service screen
      *********************************************************************/
 public:
@@ -171,7 +243,9 @@ public:
 signals:
     /** A person touched the console (every touch, also those that count as one for Undo) */
     void touched();
-    /** Whoever holds the take-over $id is to give it back (an empty id: all of them) */
+    /** Whoever holds the take-over $id is to give it back (an empty id: all of them).
+     *  "practice:start" and "practice:end" tell the same listeners to remember what they
+     *  hold, and to put exactly that back */
     void externalRelease(QString id);
     void takeOversChanged();
     void undoChanged();

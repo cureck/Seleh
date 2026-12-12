@@ -153,6 +153,17 @@ public:
 
     Q_INVOKABLE void releaseAll();
 
+    /*********************************************************************
+     * For "Why is that light on?"
+     *********************************************************************/
+public:
+    /** The lights behind a mark, and the name of the mark */
+    QList<quint32> fixturesOfMark(const QString &id) const;
+    QString labelOfMark(const QString &id) const;
+
+    /** What the map holds for a light, in words ("level 75%, warm white"), or nothing */
+    QString heldSummary(quint32 fixtureId) const;
+
 signals:
     void mapChanged();
     void marksChanged();
@@ -244,6 +255,7 @@ private:
     QSet<QString> m_selected;
     QString m_selectedGroup;
     QHash<quint32, Taken> m_taken;
+    QHash<quint32, Taken> m_beforePractice;
 
     /* handed to the engine */
     mutable QMutex m_mutex;
