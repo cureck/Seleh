@@ -28,8 +28,8 @@
   },
   {
    "do": "expectText",
-   "text": "Selah build 7",
-   "note": "the newest published build that is newer than this one"
+   "text": "Build 7: a newer build for the tests",
+   "note": "the newest build that passed, was meant to be handed out, and is newer than this one"
   },
   {
    "do": "expectText",
@@ -38,10 +38,10 @@
   },
   {
    "do": "expectText",
-   "text": "selah {",
+   "text": "Co-Authored-By",
    "contains": true,
    "absent": true,
-   "note": "the line meant for the app is not shown"
+   "note": "the trailer lines of the commit are not shown"
   },
   {
    "do": "expectText",

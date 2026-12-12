@@ -200,14 +200,14 @@ The map lives in the show file, as plugin parameters of the universe's OSC outpu
     `//Button[@Caption="Go"]` (any depth), `Engine/Fixture[ID="21"]` (a child
     element's text), `Step[2]` (position).
 - New build notice: a build made by the workflow knows its revision and commit
-  time. It reads the list of published builds (GitHub releases of this
-  repository tagged "selah-build-<n>") shortly after the start and every six
-  hours, and shows "New build ready" in the status line and the Actions menu
-  when one is newer. It opens the download page when asked. Nothing is ever
+  time. It reads the list of successful runs of the build workflow shortly after
+  the start and every six hours, and shows "New build ready" in the status line
+  and the Actions menu when a run is newer and its commit message starts with
+  "Build <number>" (the builds meant to be handed out). It opens the page of that
+  run when asked; the disk image is under "Artifacts" there. Nothing is ever
   downloaded or installed by Selah, a console-only start does not mention it,
   and "Skip this build" silences it for that build. A build made by hand does
-  not look. Pushing a tag "selah-build-<n>" makes the workflow publish that
-  build as a pre-release.
+  not look.
 
 ## Icons
 

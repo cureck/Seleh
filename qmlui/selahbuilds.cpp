@@ -41,8 +41,7 @@
   #define SELAH_BUILD_REV ""
 #endif
 
-#define KDefaultFeed     "https://api.github.com/repos/cureck/Seleh/releases?per_page=10"
-#define KTagPrefix       "selah-build-"
+#define KDefaultFeed     "https://api.github.com/repos/cureck/Seleh/actions/runs?status=success&event=push&per_page=30"
 #define KSettingSkipped  "selah/skippedBuild"
 #define KFirstCheckMs    20 * 1000
 #define KCheckEveryMs    6 * 60 * 60 * 1000
@@ -133,41 +132,47 @@ void BuildNotice::check()
 
 void BuildNotice::readFeed(const QByteArray &data)
 {
-    static const QRegularExpression marker("<!--\\s*selah\\s*(\\{.*?\\})\\s*-->");
+    /* The list is what GitHub gives for the runs of the build workflow. A run counts
+     * when it succeeded, belongs to the Selah workflow, and its commit is one that
+     * was meant to be handed out: its message starts with "Build <number>" */
+    static const QRegularExpression buildSubject("^Build\\s+\\d+\\b");
+    static const QRegularExpression trailers("^(Co-Authored-By|Claude-Session):.*$",
+                                             QRegularExpression::MultilineOption);
 
     qint64 newestTime = m_ownTime;
     bool found = false;
     QString title, notes, rev;
     QUrl page;
 
-    const QJsonArray releases = QJsonDocument::fromJson(data).array();
-    for (const QJsonValue &value : releases)
+    const QJsonArray runs = QJsonDocument::fromJson(data).object().value("workflow_runs").toArray();
+    for (const QJsonValue &value : runs)
     {
-        QJsonObject release = value.toObject();
-        if (release.value("draft").toBool() || release.value("tag_name").toString().startsWith(KTagPrefix) == false)
+        QJsonObject run = value.toObject();
+        if (run.value("conclusion").toString() != "success" || run.value("name").toString().startsWith("Selah") == false)
             continue;
 
         /* only pages of the project itself are ever opened */
-        if (QUrl(release.value("html_url").toString()).host() != "github.com")
+        QUrl url(run.value("html_url").toString());
+        if (url.host() != "github.com")
             continue;
 
-        QString body = release.value("body").toString();
-        QRegularExpressionMatch match = marker.match(body);
-        if (match.hasMatch() == false)
+        QJsonObject commit = run.value("head_commit").toObject();
+        QString message = commit.value("message").toString();
+        if (buildSubject.match(message).hasMatch() == false)
             continue;
 
-        QJsonObject facts = QJsonDocument::fromJson(match.captured(1).toUtf8()).object();
-        qint64 time = qint64(facts.value("time").toDouble());
+        qint64 time = QDateTime::fromString(commit.value("timestamp").toString(), Qt::ISODate).toSecsSinceEpoch();
         if (time <= newestTime)
             continue;
 
         newestTime = time;
         found = true;
-        title = release.value("name").toString(release.value("tag_name").toString());
-        rev = facts.value("rev").toString();
-        page = QUrl(release.value("html_url").toString());
-        notes = body;
-        notes.remove(marker);
+        rev = run.value("head_sha").toString().left(7);
+        page = url;
+        int lineEnd = message.indexOf('\n');
+        title = lineEnd < 0 ? message : message.left(lineEnd);
+        notes = lineEnd < 0 ? QString() : message.mid(lineEnd + 1);
+        notes.remove(trailers);
         notes = notes.trimmed();
     }
 

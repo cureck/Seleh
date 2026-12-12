@@ -4,8 +4,9 @@
 
   Modified for Selah (2026): new file.
 
-  Says when a newer build of Selah has been published. It only says so and
-  opens the download page when asked: Selah never installs anything by itself.
+  Says when a newer build of Selah has been made by the build workflow. It
+  only says so and opens the page of that build when asked: Selah never
+  downloads or installs anything by itself.
 
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
@@ -60,7 +61,7 @@ public:
     /** Do not mention this build again */
     Q_INVOKABLE void skipThisBuild();
 
-    /** Work through a list of published builds (the JSON GitHub gives for releases) */
+    /** Work through a list of builds (the JSON GitHub gives for the runs of a workflow) */
     void readFeed(const QByteArray &data);
 
 signals:

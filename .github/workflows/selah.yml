@@ -9,8 +9,6 @@ name: Selah macOS build
 on:
   push:
     branches: ["selah/**", "main"]
-    # a tag "selah-build-<n>" also publishes the build (see "Publish the build")
-    tags: ["selah-build-*"]
   workflow_dispatch:
 
 # a newer push to the same branch replaces a build still in progress
@@ -85,8 +83,6 @@ jobs:
     needs: tests
     runs-on: macos-15
     name: Selah macOS app
-    permissions:
-      contents: write   # to publish a build when a "selah-build-<n>" tag is pushed
     env:
       QT_VERSION: "6.10.2"
       MACOS_KEYCHAIN: build.keychain
@@ -271,30 +267,6 @@ jobs:
         with:
           name: Selah-Console-${{env.GIT_REV}}
           path: Selah-Console.zip
-
-      - name: Publish the build
-        # Only for a tag "selah-build-<n>". The disk image and the launcher go on a
-        # release page, where they can be downloaded without a GitHub login, and the
-        # app's "new build ready" notice (qmlui/selahbuilds.cpp) reads the list of
-        # these releases. The last line of the notes is for the app: which revision
-        # this is and when it was committed.
-        if: ${{ startsWith(github.ref, 'refs/tags/selah-build-') }}
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |-
-          TAG="${GITHUB_REF_NAME}"
-          N="${TAG#selah-build-}"
-          {
-            git log -1 --format=%B | sed '/^Co-Authored-By:/d;/^Claude-Session:/d'
-            echo
-            echo "Test build, signed ad hoc: macOS asks for a one-time approval. Not for use on the day of a service before it has been tried."
-            echo
-            echo "<!-- selah {\"rev\":\"${GIT_REV}\",\"time\":${GIT_TIME},\"build\":\"${N}\"} -->"
-          } > "$RUNNER_TEMP/notes.md"
-          cp Selah_macOS.dmg "$RUNNER_TEMP/Selah-build-${N}.dmg"
-          gh release create "$TAG" "$RUNNER_TEMP/Selah-build-${N}.dmg" Selah-Console.zip \
-            --title "Selah build ${N}" --notes-file "$RUNNER_TEMP/notes.md" --prerelease
 
       - name: Cleanup keychain
         shell: bash
